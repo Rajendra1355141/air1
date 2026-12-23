@@ -249,9 +249,9 @@ details summary::-webkit-details-marker{display:none}
     <p class="muted">Questions come from MathonGo PYQ PDFs. Answer keys are MathonGo's (Units &amp; Dimensions checked by hand). April 2026 papers and a few 2021 July/August questions are not included yet.</p>
     <p class="muted">To install: open in Chrome → menu (⋮) → Add to Home screen. Progress is saved separately on each phone.</p>
     <h3>Backup</h3><p class="muted">Everything (stars, to-do, test history, revision dates, mistake tags) is saved only in this browser. Download a backup now and then, and restore it if you change phone or clear the browser.</p>
-    <div class="row"><button class="red" id="bkDl">Download backup</button><button id="bkUp">Restore backup</button><input type="file" id="bkFile" accept=".json,application/json" class="hidden"></div>
-    <details style="margin-top:14px"><summary class="muted" style="font-size:13px">Advanced options</summary><p class="muted" style="font-size:13px">Deletes this profile's progress on this phone. Download a backup first.</p>
-    <button id="resetAll">Clear all data on this phone</button></details>
+    <div class="row"><button class="red" id="bkDl">Download backup</button><button id="bkSh">Send to Drive / Gmail</button><button id="bkUp">Restore backup</button><input type="file" id="bkFile" accept=".json,application/json" class="hidden"></div>
+    <details style="margin-top:14px"><summary class="muted" style="font-size:13px">Advanced options</summary><p class="muted" style="font-size:13px">Deletes only this profile's past tests (the list under Past tests). Stars, to-do, mistake tags and analysis stay.</p>
+    <button id="resetAll">Delete past tests</button></details>
   </section>
 </main>
 
@@ -514,10 +514,13 @@ function drawNotes(){const k=$('nSel').value,c=NT.ch[k];if(!c)return;CURCH=k;con
 /* ---------- info ---------- */
 function renderInfo(){$('iCount').textContent=basePool().length+' ('+NAMES[WHO]+'\'s chapters)';$('iTable').innerHTML=['phy','chem','math'].map(s=>`<b>${SUBN[s]}:</b> `+CH.filter(c=>c[2]===s).map(c=>`${esc(c[1].replace(' (required extra)',''))} ${QS.filter(q=>q.ch===c[0]).length}`).join(' · ')).join('<br>')}
 $('bkDl').onclick=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('air1_'))o[k]=localStorage.getItem(k)}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'air1',at:new Date().toISOString(),data:o})],{type:'application/json'}));a.download='air1-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove()};
+function bkBlob(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('air1_'))o[k]=localStorage.getItem(k)}return new Blob([JSON.stringify({app:'air1',at:new Date().toISOString(),data:o})],{type:'application/json'})}
+$('bkSh').onclick=async()=>{const f=new File([bkBlob()],'air1-backup-'+new Date().toISOString().slice(0,10)+'.json',{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Air 1 backup'})}catch(e){}}else modal('Sharing is not supported in this browser. Use Download backup, then upload the file to Drive.',[['OK','',null]])};
 $('bkUp').onclick=()=>$('bkFile').click();
 $('bkFile').onchange=async()=>{const f=$('bkFile').files[0];if(!f)return;let j;try{j=JSON.parse(await f.text())}catch(e){modal('This file is not an Air 1 backup.',[['OK','',null]]);return}if(!j||j.app!=='air1'||!j.data){modal('This file is not an Air 1 backup.',[['OK','',null]]);return}
   modal(`Restore the backup from ${String(j.at||'').slice(0,10)}? It replaces the progress now on this phone (both profiles).`,[['Yes, restore','red',()=>{Object.keys(localStorage).filter(k=>k.startsWith('air1_')).forEach(k=>localStorage.removeItem(k));Object.entries(j.data).forEach(([k,v])=>{if(k.startsWith('air1_'))localStorage.setItem(k,v)});location.reload()}],['No','',null]]);$('bkFile').value=''};
-$('resetAll').onclick=()=>modal('All data for this profile on this phone (to-do ticks, test history, stars, mistake tags) will be deleted. Continue?',[['Yes, delete','red',()=>{['todo','hist','exam','star','why','att','srev','rev'].forEach(k=>LS.del(k));show('test')}],['No','',null]]);
+$('resetAll').onclick=()=>modal('Delete all past tests of this profile? Stars, to-do, mistake tags and analysis are kept.',[['Yes, delete','red',()=>{LS.del('hist');show('test')}],['No','',null]]);
 
 const NAMES={raj:'Rajendra',ab:'Abhay'};
 function pickWho(first){modal(first?'Who is using Air 1 on this phone? Each person gets their own chapters, tests and progress.':'Switch profile? Your progress stays saved for each profile.',[['Rajendra',WHO==='raj'?'pri':'',()=>setWho('raj')],['Abhay',WHO==='ab'?'pri':'',()=>setWho('ab')]].concat(first?[]:[['Cancel','',null]]))}
