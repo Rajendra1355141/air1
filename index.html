@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="hi-Latn">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Air 1</title>
-<meta name="claude:search" content="Air 1 is a personal JEE Main practice app. It holds previous-year questions as a timed mock test with a question palette and answer check, a prerequisite map of chapters, and a chapter to-do list with saved progress. It looks like a clean exam interface in black, white and red.">
+<meta name="claude:search" content="Air 1 is a personal JEE Main practice app with previous-year questions from safe-zone chapters. It runs chapter tests and full 75-question mocks in an interface modelled on the NTA computer-based test, with a question palette, mark for review and answer check. It also has a chapter prerequisite map and a to-do list with saved progress.">
 <meta name="theme-color" content="#111418">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -13,16 +13,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--card:light-dark(#f3f4f6,#171b22);--card2:light-dark(#fff,#1e242d);--ink:light-dark(#111418,#eef1f5);--ink2:light-dark(#5b6470,#98a2b0);--line:light-dark(#d6dae0,#2d3542);--red:#e4002b;--ok:light-dark(#0f7a3e,#4fd18b);--bad:light-dark(#c4001f,#ff6b7f);--mark:light-dark(#6d28d9,#b69cff);--bl:light-dark(#2b59c3,#7ea2ff)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--card:light-dark(#f3f4f6,#171b22);--card2:light-dark(#fff,#1e242d);--ink:light-dark(#111418,#eef1f5);--ink2:light-dark(#5b6470,#98a2b0);--line:light-dark(#d6dae0,#2d3542);--red:#e4002b;--ok:light-dark(#0f7a3e,#4fd18b);--bad:light-dark(#c4001f,#ff6b7f);--bl:light-dark(#2b59c3,#7ea2ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 14px;font-weight:600}
-button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 button.red{background:var(--red);color:#fff;border-color:var(--red)}
+button:disabled{opacity:.45;cursor:default}
 h1,h2,h3{margin:0;line-height:1.1}
 h2{font:800 26px/1.05 Archivo,sans-serif;font-stretch:112%}
 h3{font-size:17px}
@@ -33,6 +34,8 @@ main{max-width:860px;margin:0 auto;padding:16px 14px;display:flex;flex-direction
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .hidden{display:none!important}
+select.sel{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card2);padding:8px 10px;font-size:16px}
+label.fld{display:flex;flex-direction:column;gap:4px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -49,75 +52,141 @@ nav.tabs button svg{width:22px;height:22px}
 nav.tabs button[aria-current=page]{color:var(--ink)}
 nav.tabs button[aria-current=page] svg{color:var(--red)}
 </style>
-<header class="top"><div><span class="logo">Air 1<i></i></span><span class="muted" id="sub">Safe zone practice</span></div></header>
+<header class="top" id="topbar"><div><span class="logo">Air 1<i></i></span><span class="muted">Safe zone practice</span></div></header>
 
 <main id="v-test">
-  <section class="card" id="setup">
+  <section class="card">
     <h2>Mock test</h2>
-    <p class="muted">JEE Main timing: 2.4 min har sawal (180 min / 75). Marking +4 / −1, numerical me bhi −1.</p>
+    <p class="muted">JEE Main pattern: +4 for correct, −1 for wrong (numerical too), 0 if not attempted.</p>
     <div class="row seg" role="group" aria-label="Test type">
-      <button id="m-ch" aria-pressed="true">Chapter-wise</button>
-      <button id="m-mix" aria-pressed="false">Mixed (safe zone)</button>
+      <button data-m="ch" aria-pressed="true">Chapter test</button>
+      <button data-m="sub" aria-pressed="false">Subject test</button>
+      <button data-m="full" aria-pressed="false">Full mock (75 Q)</button>
     </div>
-    <label id="chWrap" style="display:flex;flex-direction:column;gap:4px"><span class="muted">Chapter</span><select id="chSel" style="width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card2);padding:8px 10px;font-size:16px"></select></label>
-    <div class="row seg" role="group" aria-label="Kitne sawal" id="nSeg">
-      <button data-n="10" aria-pressed="false">10</button>
-      <button data-n="25" aria-pressed="true">25</button>
-      <button data-n="50" aria-pressed="false">50</button>
-      <button data-n="0" aria-pressed="false">Saare</button>
+    <div id="chBox" class="row" style="flex-direction:column;align-items:stretch">
+      <label class="fld"><span class="muted">Chapter</span><select id="chSel" class="sel"></select></label>
+      <label class="fld"><span class="muted">Template</span><select id="tpSel" class="sel"></select></label>
     </div>
-    <div class="row seg" role="group" aria-label="Kaun se saal">
-      <button id="y-all" aria-pressed="true">2002–2026</button>
-      <button id="y-new" aria-pressed="false">Sirf 2019–2026</button>
+    <label class="fld hidden" id="subBox"><span class="muted">Subject</span><select id="subSel" class="sel"><option value="phy">Physics</option><option value="chem">Chemistry</option><option value="math">Mathematics</option></select></label>
+    <div class="row seg" role="group" aria-label="Number of questions" id="nSeg">
+      <button data-n="10" aria-pressed="false">10</button><button data-n="25" aria-pressed="true">25</button><button data-n="50" aria-pressed="false">50</button><button data-n="0" aria-pressed="false">All</button>
+    </div>
+    <div class="row seg" role="group" aria-label="Years">
+      <button data-y="all" aria-pressed="true">2002–2026</button><button data-y="new" aria-pressed="false">2019–2026 only</button>
     </div>
     <p id="pool" class="muted"></p>
-    <div class="row"><button class="red" id="start">Test shuru karo</button><button id="resume" class="hidden">Adhoora test jaari rakho</button></div>
+    <div class="row"><button class="red" id="start">Start test</button><button id="resume" class="hidden">Resume unfinished test</button></div>
   </section>
-  <section class="card" id="hist"><h3>Pichhle tests</h3><div id="histList" class="muted">Abhi koi test nahi diya.</div></section>
+  <section class="card"><h3>Past tests</h3><div id="histList" class="muted">No tests yet.</div></section>
 </main>
 
+<!-- ===== NTA-style exam ===== -->
 <style>
-#v-exam{max-width:860px;margin:0 auto;padding:10px 12px;display:flex;flex-direction:column;gap:12px}
-.ebar{display:flex;align-items:center;gap:10px;justify-content:space-between;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:4}
-.timer{font:700 22px/1 Archivo,sans-serif;font-variant-numeric:tabular-nums}
-.timer.low{color:var(--red)}
-.qhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.qimg{background:#fff;border-radius:10px;border:1px solid var(--line);overflow-x:auto}
+#v-ins,#v-exam{position:fixed;inset:0;z-index:30;background:#fff;color:#222;color-scheme:light;display:flex;flex-direction:column;font:15px/1.45 Arial,Helvetica,sans-serif}
+.nh{background:#0d4f8b;color:#fff;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;display:flex;align-items:center;gap:10px;justify-content:space-between}
+.nh b{font-size:15px}
+.nh .tl{background:#fff;color:#0d4f8b;border-radius:4px;padding:3px 8px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nh .tl.low{color:#c4001f}
+.nsec{display:flex;gap:0;background:#e9eef5;border-bottom:1px solid #b9c6d6;overflow-x:auto}
+.nsec button{border:0;border-right:1px solid #b9c6d6;border-radius:0;background:transparent;color:#0d4f8b;font:600 14px Arial,sans-serif;min-height:40px;padding:6px 14px;white-space:nowrap}
+.nsec button[aria-pressed=true]{background:#0d4f8b;color:#fff}
+.nbody{flex:1;display:flex;min-height:0}
+.nq{flex:1;overflow-y:auto;padding:10px 12px 16px;display:flex;flex-direction:column;gap:10px}
+.nqh{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ccc;padding-bottom:6px;gap:8px}
+.nqh b{font-size:16px}
+.nqh span{font-size:13px;color:#555}
+.qimg{overflow-x:auto;border:1px solid #ddd;border-radius:4px;background:#fff}
 .qimg img{display:block;width:100%;min-width:560px;height:auto}
 .qimg.fit img{min-width:0}
-.zhint{font-size:13px;color:var(--ink2)}
-.qtxt{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16.5px}
-.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.opts button{font-size:18px}
-.opts button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.topt{display:flex;flex-direction:column;gap:8px}
-.topt button{text-align:left;font-weight:500}
-.topt button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.numin{display:flex;gap:8px}
-.numin input{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card2);padding:8px 12px;font-size:18px}
-.enav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
-.pal button{padding:0;font-size:14px;min-height:40px}
-.pal .ans{background:var(--ok);color:#fff;border-color:var(--ok)}
-.pal .vis{background:var(--bad);color:#fff;border-color:var(--bad)}
-.pal .mk{background:var(--mark);color:#fff;border-color:var(--mark)}
-.pal .mk.ans{box-shadow:inset 0 -5px 0 var(--ok)}
-.pal .cur{outline:3px solid var(--red);outline-offset:1px}
-.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;color:var(--ink2)}
-.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
-.modal>div{background:var(--bg);border-radius:14px;padding:18px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:12px}
+.zh{font-size:12.5px;color:#777}
+.qtxt{border:1px solid #ddd;border-radius:4px;padding:10px;font-size:16px}
+.nopts{display:flex;flex-direction:column;gap:6px}
+.nopts label{display:flex;align-items:center;gap:10px;border:1px solid #ccd;border-radius:4px;padding:8px 10px;min-height:44px;cursor:pointer;font-size:16px}
+.nopts input{width:20px;height:20px;accent-color:#0d4f8b}
+.nopts label.on{background:#eaf2fb;border-color:#0d4f8b}
+.nnum{display:flex;flex-direction:column;gap:8px;max-width:320px}
+.nnum input{min-height:44px;border:1px solid #888;border-radius:4px;padding:6px 10px;font-size:18px;background:#fff;color:#111}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.kp button{min-height:42px;border-radius:4px;border:1px solid #aab;background:#f3f5f8;color:#111;font:600 16px Arial,sans-serif;padding:0}
+.nact{border-top:1px solid #ccc;background:#f4f6f9;padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
+.nact .r{display:flex;flex-wrap:wrap;gap:6px}
+.nact button{border-radius:4px;font:700 13px Arial,sans-serif;text-transform:uppercase;min-height:42px;padding:6px 10px;border:1px solid #999;background:#fff;color:#222}
+.b-sn{background:#2e8b2e!important;color:#fff!important;border-color:#2e8b2e!important}
+.b-smr{background:#f08c00!important;color:#fff!important;border-color:#f08c00!important}
+.b-mrn{background:#1d5fbf!important;color:#fff!important;border-color:#1d5fbf!important}
+.b-sub{background:#2e8b2e!important;color:#fff!important;border-color:#2e8b2e!important;margin-left:auto}
+.npal{width:300px;border-left:1px solid #ccc;background:#f7f9fc;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:10px}
+.npal h4{margin:0;font:700 14px Arial,sans-serif;background:#0d4f8b;color:#fff;padding:6px 8px;border-radius:3px}
+.lg{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12.5px}
+.lg div{display:flex;align-items:center;gap:6px}
+.pg{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.st{width:40px;height:36px;display:flex;align-items:center;justify-content:center;font:700 13px Arial,sans-serif;border:1px solid #999;background:#e8e8e8;color:#222;padding:0;min-height:0;border-radius:3px;position:relative}
+.st.s-nv{background:#e8e8e8}
+.st.s-na{background:#d9342b;color:#fff;border-color:#b02a22;border-radius:3px 3px 14px 14px}
+.st.s-an{background:#2e9e3e;color:#fff;border-color:#25832f;border-radius:14px 14px 3px 3px}
+.st.s-mr{background:#6b3fa0;color:#fff;border-color:#55307f;border-radius:50%}
+.st.s-am{background:#6b3fa0;color:#fff;border-color:#55307f;border-radius:50%}
+.st.s-am::after{content:"";position:absolute;right:-2px;bottom:-2px;width:12px;height:12px;border-radius:50%;background:#2e9e3e;border:2px solid #fff}
+.lg .st{width:28px;height:24px;font-size:11px}
+.st.cur{outline:3px solid #f08c00;outline-offset:1px}
+.palbtn{display:none}
+@media(max-width:820px){
+  .npal{position:fixed;top:0;right:0;bottom:0;width:min(330px,88vw);z-index:40;box-shadow:-6px 0 20px rgba(0,0,0,.25);transform:translateX(105%);transition:transform .2s}
+  .npal.open{transform:none}
+  .palbtn{display:inline-flex;align-items:center;min-height:34px;padding:4px 10px;border-radius:4px;border:1px solid #fff;background:transparent;color:#fff;font:700 13px Arial,sans-serif}
+}
+.ins{flex:1;overflow-y:auto;padding:14px;max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.ins h3{font:700 18px Arial,sans-serif;color:#0d4f8b}
+.ins ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.ins .agree{display:flex;gap:10px;align-items:flex-start;border:1px solid #ccd;padding:10px;border-radius:4px}
+.ins .agree input{width:22px;height:22px;flex:none}
+.nm{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px}
+.nm>div{background:#fff;color:#222;border-radius:6px;max-width:520px;width:100%;padding:16px;display:flex;flex-direction:column;gap:12px;font:15px Arial,sans-serif}
+.nm table{border-collapse:collapse;width:100%;font-size:13.5px}
+.nm th,.nm td{border:1px solid #ccc;padding:5px;text-align:center}
+.nm th{background:#e9eef5}
 </style>
-<section id="v-exam" class="hidden">
-  <div class="ebar"><span class="timer" id="timer">00:00</span><span class="muted" id="ecount"></span><button class="red" id="submitBtn">Submit</button></div>
-  <div class="qhead"><h3 id="qno">Q1</h3><span class="muted" id="qtype"></span></div>
-  <div id="qbody"></div>
-  <div id="ansArea"></div>
-  <div class="row"><button id="clearBtn">Clear</button><button id="markBtn">Mark for review</button></div>
-  <div class="enav"><button id="prevBtn">← Pichhla</button><button class="pri" id="nextBtn">Save &amp; Next →</button></div>
-  <div class="leg"><span><i style="background:var(--ok)"></i>Answered</span><span><i style="background:var(--bad)"></i>Dekha, answer nahi</span><span><i style="background:var(--mark)"></i>Review</span><span><i style="background:var(--card);border:1px solid var(--line)"></i>Nahi dekha</span></div>
-  <div class="pal" id="pal"></div>
+<section id="v-ins" class="hidden">
+  <div class="nh"><b>Air 1 · JEE Main (B.E./B.Tech) — Mock</b><span class="tl" id="insTime"></span></div>
+  <div class="ins">
+    <h3>General Instructions</h3>
+    <ol>
+      <li>The clock on the top right shows the time left. The test submits itself when the timer reaches zero.</li>
+      <li>The Question Palette shows the status of each question:
+        <div class="lg" style="margin-top:6px"><div><span class="st s-nv">1</span>Not Visited</div><div><span class="st s-na">2</span>Not Answered</div><div><span class="st s-an">3</span>Answered</div><div><span class="st s-mr">4</span>Marked for Review</div><div style="grid-column:1/-1"><span class="st s-am">5</span>Answered &amp; Marked for Review (will be evaluated)</div></div></li>
+      <li>Choose an option, then click <b>SAVE &amp; NEXT</b> to save it. Moving away without saving does not save the answer.</li>
+      <li><b>SAVE &amp; MARK FOR REVIEW</b> saves the answer and marks it. <b>MARK FOR REVIEW &amp; NEXT</b> marks the question without saving a new answer.</li>
+      <li>For numerical questions, type the value using the keypad.</li>
+      <li>Marking: +4 for correct, −1 for incorrect, 0 for unattempted.</li>
+    </ol>
+    <p id="insInfo" style="font-weight:700"></p>
+    <label class="agree"><input type="checkbox" id="agree"><span>I have read and understood the instructions. I am ready to begin.</span></label>
+    <div class="row"><button class="b-sn" id="proceed" disabled style="border-radius:4px;font:700 14px Arial,sans-serif">PROCEED</button><button id="insBack" style="border-radius:4px">Back</button></div>
+  </div>
 </section>
+
+<section id="v-exam" class="hidden">
+  <div class="nh"><b id="exName">Mock</b><span style="display:flex;gap:8px;align-items:center"><span class="tl" id="timer">00:00:00</span><button class="palbtn" id="palToggle">☰ Palette</button></span></div>
+  <div class="nsec" id="secs"></div>
+  <div class="nbody">
+    <div class="nq">
+      <div class="nqh"><b id="qno">Question 1:</b><span id="qtype"></span></div>
+      <div id="qbody"></div>
+      <div id="ansArea"></div>
+    </div>
+    <aside class="npal" id="npal">
+      <h4 id="palHead">Physics</h4>
+      <div class="lg" id="lgCounts"></div>
+      <div class="pg" id="pal"></div>
+      <button class="b-sub" id="submitBtn2" style="border-radius:4px;font:700 13px Arial,sans-serif">SUBMIT</button>
+    </aside>
+  </div>
+  <div class="nact">
+    <div class="r"><button class="b-sn" id="bSN">Save &amp; Next</button><button id="bCL">Clear</button><button class="b-smr" id="bSMR">Save &amp; Mark for Review</button><button class="b-mrn" id="bMRN">Mark for Review &amp; Next</button></div>
+    <div class="r"><button id="bBK">&lt;&lt; Back</button><button id="bNX">Next &gt;&gt;</button><button class="b-sub" id="submitBtn">Submit</button></div>
+  </div>
+</section>
+<div id="nmodal" class="nm hidden" role="dialog" aria-modal="true"><div id="nmBox"></div></div>
 
 <style>
 .big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -125,16 +194,18 @@ nav.tabs button[aria-current=page] svg{color:var(--red)}
 .big b{display:block;font:800 26px/1.1 Archivo,sans-serif}
 .big span{font-size:13px;color:var(--ink2)}
 .rv{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--card2)}
-.rv .tag{font-size:13.5px;font-weight:600;padding:2px 8px;border-radius:7px;display:inline-block}
+.rv .qimg{border-color:var(--line)}
+.tag{font-size:13.5px;font-weight:600;padding:2px 8px;border-radius:7px;display:inline-block}
 .t-ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
 .t-bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
 .t-na{background:var(--card);color:var(--ink2)}
+.sbt{width:100%;border-collapse:collapse;font-size:14px}.sbt td,.sbt th{border-bottom:1px solid var(--line);padding:6px;text-align:left}
 @media(max-width:480px){.big{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <main id="v-result" class="hidden">
-  <section class="card"><h2 id="rScore"></h2><div class="big" id="rBig"></div><p class="muted" id="rTime"></p>
-    <div class="row"><button class="pri" id="rWrong">Galat + chhode hue dobara do</button><button id="rBack">Wapas</button></div></section>
-  <div class="row seg" role="group" aria-label="Filter"><button id="f-all" aria-pressed="true">Saare</button><button id="f-bad" aria-pressed="false">Sirf galat / chhode</button></div>
+  <section class="card"><h2 id="rScore"></h2><div class="big" id="rBig"></div><table class="sbt" id="rSec"></table><p class="muted" id="rTime"></p>
+    <div class="row"><button class="pri" id="rWrong">Retry wrong + skipped</button><button id="rBack">Back</button></div></section>
+  <div class="row seg" role="group" aria-label="Filter"><button data-f="all" aria-pressed="true">All</button><button data-f="bad" aria-pressed="false">Wrong / skipped only</button></div>
   <div id="rList" style="display:flex;flex-direction:column;gap:10px"></div>
 </main>
 
@@ -161,11 +232,11 @@ nav.tabs button[aria-current=page] svg{color:var(--red)}
 </style>
 <main id="v-map" class="hidden">
   <h2>Prerequisite map</h2>
-  <div class="row seg" role="group" aria-label="Subject"><button data-s="phy" aria-pressed="true">Physics</button><button data-s="chem" aria-pressed="false">Chemistry</button><button data-s="math" aria-pressed="false">Maths</button></div>
-  <div class="mleg"><span><i class="dot" style="background:var(--red)"></i>Mera safe zone</span><span><i class="dot" style="background:var(--bl)"></i>Zaroori extra (sirf template part)</span><span><i class="dot" style="background:var(--ink2)"></i>Basic</span><span><i class="ln"></i>Required</span><span><i class="ln h"></i>Helpful</span></div>
+  <div class="row seg" role="group" aria-label="Subject" id="mSeg"><button data-s="phy" aria-pressed="true">Physics</button><button data-s="chem" aria-pressed="false">Chemistry</button><button data-s="math" aria-pressed="false">Maths</button></div>
+  <div class="mleg"><span><i class="dot" style="background:var(--red)"></i>My safe zone</span><span><i class="dot" style="background:var(--bl)"></i>Required extra (template part only)</span><span><i class="dot" style="background:var(--ink2)"></i>Basic</span><span><i class="ln"></i>Required</span><span><i class="ln h"></i>Helpful</span></div>
   <div class="mwrap"><svg id="g" role="img" aria-label="Prerequisite graph"></svg></div>
-  <p class="muted">Bayen se dayen padho. Chapter pe tap karo, uski chain aur neeche templates dikhenge.</p>
-  <section class="card" id="mInfo"><p class="muted">Kisi chapter pe tap karo.</p></section>
+  <p class="muted">Read left to right. Tap a chapter to highlight its chain and see its templates below.</p>
+  <section class="card" id="mInfo"><p class="muted">Tap a chapter.</p></section>
 </main>
 
 <style>
@@ -181,30 +252,31 @@ details summary{cursor:pointer;list-style:none}
 details summary::-webkit-details-marker{display:none}
 </style>
 <main id="v-todo" class="hidden">
-  <h2>To-do (sequence me)</h2>
-  <section class="card"><div class="row" style="justify-content:space-between"><b id="tAll"></b><span class="muted">Is phone me save hota hai</span></div><div class="bar"><i id="tBar" style="width:0"></i></div></section>
-  <div class="row seg" role="group" aria-label="Subject"><button data-t="phy" aria-pressed="true">Physics</button><button data-t="chem" aria-pressed="false">Chemistry</button><button data-t="math" aria-pressed="false">Maths</button></div>
+  <h2>To-do (in sequence)</h2>
+  <section class="card"><div class="row" style="justify-content:space-between"><b id="tAll"></b><span class="muted">Saved on this phone</span></div><div class="bar"><i id="tBar" style="width:0"></i></div></section>
+  <div class="row seg" role="group" aria-label="Subject" id="tSeg"><button data-t="phy" aria-pressed="true">Physics</button><button data-t="chem" aria-pressed="false">Chemistry</button><button data-t="math" aria-pressed="false">Maths</button></div>
   <div class="sub" id="todoList"></div>
 </main>
 
-<nav class="tabs" aria-label="Sections">
+<main id="v-info" class="hidden">
+  <h2>About Air 1</h2>
+  <section class="card">
+    <p>The app has <b id="iCount"></b> previous-year questions from the safe-zone template topics (2002 – Jan 2026).</p>
+    <div id="iTable" class="muted"></div>
+    <p class="muted">Questions come from MathonGo PYQ PDFs. Answer keys are MathonGo's (Units &amp; Dimensions checked by hand). April 2026 papers and a few 2021 July/August questions are not included yet.</p>
+    <p class="muted">To install: open in Chrome → menu (⋮) → Add to Home screen. Progress is saved separately on each phone.</p>
+    <button id="resetAll">Clear all data on this phone</button>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="Sections" id="tabs">
   <button data-v="test" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Test</button>
   <button data-v="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7 7.5l4 8.5M17 7.5l-4 8.5"/></svg>Map</button>
   <button data-v="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l2 2 3-3M4 13l2 2 3-3M12 7h8M12 14h8M12 20h8"/></svg>To-do</button>
   <button data-v="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Info</button>
 </nav>
 
-<main id="v-info" class="hidden">
-  <h2>Air 1 ke baare me</h2>
-  <section class="card">
-    <p>Abhi app me <b id="iCount"></b> sawal hain: <b>Units &amp; Dimensions</b> ke saare template PYQs (2002–2026 Jan). Baaki safe zone chapters ek-ek karke judenge.</p>
-    <p class="muted">Sawal MathonGo ki PYQ PDFs se liye gaye hain. Answer key khud solve karke check ki hai. 2026 January ke sawal typed text me hain.</p>
-    <p class="muted">Home screen pe lagane ke liye: Chrome menu (⋮) → "Add to Home screen". Progress har phone me alag save hota hai.</p>
-    <button id="resetAll">Is phone ka saara data mitao</button>
-  </section>
-</main>
-
-<div id="modal" class="modal hidden" role="dialog" aria-modal="true"><div><p id="mText"></p><div class="row" id="mBtns"></div></div></div>
+<div id="modal" class="nm hidden" role="dialog" aria-modal="true"><div><p id="mText"></p><div class="row" id="mBtns"></div></div></div>
 
 <script src="data.js"></script>
 <script src="mapdata.js"></script>
@@ -213,100 +285,116 @@ details summary::-webkit-details-marker{display:none}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('air1_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('air1_'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('air1_'+k)}catch(e){}}};
-const QS=window.QS||[];
-const SEC_PER_Q=144;
-
-// Safe zone chapters (sequence) — id, naam, subject, map id, PYQ count (template), test key
+const QS=window.QS||[];const byId=Object.fromEntries(QS.map(q=>[q.id,q]));
+const SEC=144;const SUBN={phy:'Physics',chem:'Chemistry',math:'Mathematics'};
 const CH=[
- ['units','Units & Dimensions','phy','uni',115],['els','Electrostatics','phy','els',185],['emw','EM Waves','phy','emw',108],['ray','Ray Optics','phy','ray',128],['wop','Wave Optics','phy','wop',54],['dua','Dual Nature','phy','dua',118],['sem','Semiconductors','phy','sem',81],
- ['mol','Mole Concept (zaroori extra)','chem','mol',139],['atm','Atomic Structure','chem','atm',125],['per','Periodic Table','chem','per',143],['bon','Chemical Bonding (zaroori extra)','chem','bon',136],['dfb','d & f Block (zaroori extra)','chem','dfb',48],['coo','Coordination Compounds','chem','coo',191],['sol','Solutions','chem','sol',165],['kin','Chemical Kinetics','chem','kin',131],['hyd','Hydrocarbons (zaroori extra)','chem','hyd',64],['ami','Amines (zaroori extra)','chem','ami',24],['poc','POC','chem','poc',138],['bio','Biomolecules','chem','bio',176],
- ['seq','Sequence & Series','math','seq',137],['pnc','P&C','math','pnc',100],['bin','Binomial','math','bin',127],['mat','Matrices + Determinants','math','mat',123],['d3','3D + Vectors','math','d3',292]];
-const avail=k=>QS.filter(q=>q.ch===k);
+ ['units','Units & Dimensions','phy','uni'],['els','Electrostatics','phy','els'],['emw','EM Waves','phy','emw'],['ray','Ray Optics','phy','ray'],['wop','Wave Optics','phy','wop'],['dua','Dual Nature','phy','dua'],['sem','Semiconductors','phy','sem'],
+ ['mol','Mole Concept (required extra)','chem','mol'],['atm','Atomic Structure','chem','atm'],['per','Periodic Table','chem','per'],['bon','Chemical Bonding (required extra)','chem','bon'],['dfb','d & f Block (required extra)','chem','dfb'],['coo','Coordination Compounds','chem','coo'],['sol','Solutions','chem','sol'],['kin','Chemical Kinetics','chem','kin'],['hyd','Hydrocarbons (required extra)','chem','hyd'],['ami','Amines (required extra)','chem','ami'],['poc','POC','chem','poc'],['bio','Biomolecules','chem','bio'],
+ ['seq','Sequence & Series','math','seq'],['pnc','P&C','math','pnc'],['bin','Binomial','math','bin'],['mat','Matrices + Determinants','math','mat'],['d3','3D + Vectors','math','d3']];
+const chName=k=>(CH.find(c=>c[0]===k)||[,k])[1];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=s=>{s=Math.max(0,s);return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':')};
 
 /* ---------- views ---------- */
-let view='test';
-function show(v){view=v;['test','map','todo','info'].forEach(x=>$('v-'+x).classList.toggle('hidden',x!==v));
-  $('v-exam').classList.add('hidden');$('v-result').classList.add('hidden');
-  document.querySelectorAll('nav.tabs button').forEach(x=>{if(x.dataset.v===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
-  document.querySelector('nav.tabs').classList.remove('hidden');
-  if(v==='map')drawMap();if(v==='todo')renderTodo();if(v==='test')renderSetup();window.scrollTo(0,0);}
-document.querySelectorAll('nav.tabs button').forEach(x=>x.addEventListener('click',()=>show(x.dataset.v)));
-function modal(text,btns){$('mText').textContent=text;$('mBtns').innerHTML='';btns.forEach(([l,cls,fn])=>{const e=document.createElement('button');e.textContent=l;if(cls)e.className=cls;e.onclick=()=>{$('modal').classList.add('hidden');fn&&fn()};$('mBtns').appendChild(e)});$('modal').classList.remove('hidden');}
+function show(v){['test','map','todo','info','result'].forEach(x=>$('v-'+x).classList.toggle('hidden',x!==v));
+  ['v-ins','v-exam'].forEach(x=>$(x).classList.add('hidden'));$('tabs').classList.remove('hidden');$('topbar').classList.remove('hidden');
+  document.querySelectorAll('#tabs button').forEach(x=>{if(x.dataset.v===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
+  if(v==='map')drawMap();if(v==='todo')renderTodo();if(v==='test')renderSetup();if(v==='info')renderInfo();window.scrollTo(0,0)}
+document.querySelectorAll('#tabs button').forEach(x=>x.addEventListener('click',()=>show(x.dataset.v)));
+function modal(text,btns){$('mText').textContent=text;$('mBtns').innerHTML='';btns.forEach(([l,cls,fn])=>{const e=document.createElement('button');e.textContent=l;if(cls)e.className=cls;e.onclick=()=>{$('modal').classList.add('hidden');fn&&fn()};$('mBtns').appendChild(e)});$('modal').classList.remove('hidden')}
+function segBind(boxSel,attr,fn){document.querySelectorAll(boxSel+' button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(boxSel+' button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));fn(b.dataset[attr])}))}
 
 /* ---------- setup ---------- */
 let mode='ch',nPick=25,yNew=false;
-function seg(ids,on){ids.forEach(i=>$(i).setAttribute('aria-pressed',String(i===on)))}
-$('m-ch').onclick=()=>{mode='ch';seg(['m-ch','m-mix'],'m-ch');renderSetup()};
-$('m-mix').onclick=()=>{mode='mix';seg(['m-ch','m-mix'],'m-mix');renderSetup()};
-$('y-all').onclick=()=>{yNew=false;seg(['y-all','y-new'],'y-all');renderSetup()};
-$('y-new').onclick=()=>{yNew=true;seg(['y-all','y-new'],'y-new');renderSetup()};
-document.querySelectorAll('#nSeg button').forEach(x=>x.onclick=()=>{nPick=+x.dataset.n;document.querySelectorAll('#nSeg button').forEach(y=>y.setAttribute('aria-pressed',String(y===x)));renderSetup()});
-$('chSel').innerHTML=CH.map(c=>{const n=avail(c[0]).length;return `<option value="${c[0]}"${n?'':' disabled'}>${esc(c[1])} — ${n?n+' sawal':'jald aayega'}</option>`}).join('');
-$('chSel').onchange=renderSetup;
-function pool(){let p=mode==='ch'?avail($('chSel').value):QS.slice();if(yNew)p=p.filter(q=>q.y>=2019);return p}
+segBind('#v-test .seg[aria-label="Test type"]','m',v=>{mode=v;renderSetup()});
+segBind('#nSeg','n',v=>{nPick=+v;renderSetup()});
+segBind('#v-test .seg[aria-label="Years"]','y',v=>{yNew=v==='new';renderSetup()});
+$('chSel').innerHTML=['phy','chem','math'].map(s=>`<optgroup label="${SUBN[s]}">`+CH.filter(c=>c[2]===s).map(c=>`<option value="${c[0]}">${esc(c[1])} — ${QS.filter(q=>q.ch===c[0]).length} Q</option>`).join('')+'</optgroup>').join('');
+function fillTpl(){const t=[...new Set(QS.filter(q=>q.ch===$('chSel').value).map(q=>q.tpl))];$('tpSel').innerHTML='<option value="">All templates</option>'+t.map(x=>`<option>${esc(x)}</option>`).join('')}
+$('chSel').onchange=()=>{fillTpl();renderSetup()};$('tpSel').onchange=renderSetup;$('subSel').onchange=renderSetup;fillTpl();
+function basePool(){let p=QS;if(yNew)p=p.filter(q=>q.y>=2019);return p}
+function pool(){let p=basePool();if(mode==='ch'){p=p.filter(q=>q.ch===$('chSel').value);if($('tpSel').value)p=p.filter(q=>q.tpl===$('tpSel').value)}else if(mode==='sub')p=p.filter(q=>q.sub===$('subSel').value);return p}
 function renderSetup(){
-  $('chWrap').classList.toggle('hidden',mode!=='ch');
-  const p=pool(),n=nPick&&nPick<p.length?nPick:p.length;
-  $('pool').textContent=`${p.length} sawal available · test me ${n} sawal · time ${Math.round(n*SEC_PER_Q/60)} min`;
+  $('chBox').classList.toggle('hidden',mode!=='ch');$('subBox').classList.toggle('hidden',mode!=='sub');$('nSeg').classList.toggle('hidden',mode==='full');
+  if(mode==='full'){$('pool').textContent=`75 questions (25 each: 20 MCQ + 5 numerical) from all safe-zone chapters · 180 min`}
+  else{const p=pool(),n=nPick&&nPick<p.length?nPick:p.length;$('pool').textContent=`${p.length} available · this test: ${n} questions · ${Math.round(n*SEC/60)} min`}
   $('resume').classList.toggle('hidden',!LS.get('exam',null));
-  const H=LS.get('hist',[]);
-  $('histList').innerHTML=H.length?H.slice().reverse().slice(0,15).map(h=>`<div>${esc(h.d)} · ${esc(h.name)} · <b>${h.score}/${h.max}</b> (${h.c} sahi, ${h.w} galat)</div>`).join(''):'Abhi koi test nahi diya.';
-}
-const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-$('start').onclick=()=>{const p=shuffle(pool());const n=nPick&&nPick<p.length?nPick:p.length;if(!n)return;
-  const name=mode==='ch'?CH.find(c=>c[0]===$('chSel').value)[1]:'Mixed safe zone';startExam(p.slice(0,n).map(q=>q.id),name)};
+  const H=LS.get('hist',[]);$('histList').innerHTML=H.length?H.slice().reverse().slice(0,20).map(h=>`<div>${esc(h.d)} · ${esc(h.name)} · <b>${h.score}/${h.max}</b> (${h.c} correct, ${h.w} wrong)</div>`).join(''):'No tests yet.'}
+function pickFull(){const secs=[],ids=[];['phy','chem','math'].forEach(s=>{const p=basePool().filter(q=>q.sub===s);const mc=shuffle(p.filter(q=>q.t==='mcq')),nu=shuffle(p.filter(q=>q.t==='num'));let a=mc.slice(0,20),b=nu.slice(0,5);if(b.length<5)a=mc.slice(0,25-b.length);const st=ids.length;[...a,...b].forEach(q=>ids.push(q.id));secs.push({n:SUBN[s],a:st,b:ids.length})});return{ids,secs}}
+$('start').onclick=()=>{let cfg;
+  if(mode==='full'){const f=pickFull();cfg={ids:f.ids,secs:f.secs,name:'Full Mock (JEE Main pattern)',time:180*60}}
+  else{const p=shuffle(pool().slice());const n=nPick&&nPick<p.length?nPick:p.length;if(!n)return;const ids=p.slice(0,n).sort((x,y)=>byId[x.id].sub.localeCompare(byId[y.id].sub)).map(q=>q.id);
+    const secs=[];['phy','chem','math'].forEach(s=>{const a=ids.findIndex(i=>byId[i].sub===s);if(a<0)return;let b=a;while(b<ids.length&&byId[ids[b]].sub===s)b++;secs.push({n:SUBN[s],a,b})});
+    cfg={ids,secs,name:mode==='ch'?chName($('chSel').value)+($('tpSel').value?' · '+$('tpSel').value:''):SUBN[$('subSel').value]+' test',time:n*SEC}}
+  showIns(cfg)};
 $('resume').onclick=()=>{ex=LS.get('exam',null);if(ex)openExam()};
+
+/* ---------- instructions ---------- */
+let pending=null;
+function showIns(cfg){pending=cfg;$('v-ins').classList.remove('hidden');$('tabs').classList.add('hidden');$('agree').checked=false;$('proceed').disabled=true;
+  $('insTime').textContent='Duration: '+Math.round(cfg.time/60)+' min';$('insInfo').textContent=`${cfg.name} — ${cfg.ids.length} questions`}
+$('agree').onchange=()=>$('proceed').disabled=!$('agree').checked;
+$('insBack').onclick=()=>show('test');
+$('proceed').onclick=()=>{const c=pending;ex={ids:c.ids,secs:c.secs,name:c.name,cur:0,ans:{},mk:{},vis:{0:1},sel:{},left:c.time,total:c.time};save();openExam()};
 
 /* ---------- exam ---------- */
 let ex=null,tick=null;
-const byId=Object.fromEntries(QS.map(q=>[q.id,q]));
-function startExam(ids,name){ex={ids,name,cur:0,ans:{},mk:{},vis:{0:1},left:ids.length*SEC_PER_Q,total:ids.length*SEC_PER_Q,started:Date.now()};save();openExam()}
 function save(){LS.set('exam',ex)}
-function openExam(){['test','map','todo','info'].forEach(x=>$('v-'+x).classList.add('hidden'));$('v-result').classList.add('hidden');$('v-exam').classList.remove('hidden');document.querySelector('nav.tabs').classList.add('hidden');
-  clearInterval(tick);tick=setInterval(()=>{ex.left--;if(ex.left%5===0)save();drawTimer();if(ex.left<=0){clearInterval(tick);finish()}},1000);drawTimer();drawQ()}
-function drawTimer(){const s=Math.max(0,ex.left);$('timer').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');$('timer').classList.toggle('low',s<120)}
-function drawQ(){const i=ex.cur,q=byId[ex.ids[i]];ex.vis[i]=1;
-  $('qno').textContent='Q'+(i+1);$('ecount').textContent=(i+1)+' / '+ex.ids.length;$('qtype').textContent=q.t==='num'?'Numerical':'Single correct';
-  $('qbody').innerHTML=q.img?`<div class="qimg${LS.get('fit',false)?' fit':''}" id="qi"><img src="${esc(q.img)}" alt="Question ${i+1}"></div><p class="zhint">Sawal pe tap: bada / screen-fit · sideways scroll ho sakta hai</p>`:`<div class="qtxt">${q.txt}</div>`;
+function openExam(){$('v-ins').classList.add('hidden');['test','map','todo','info','result'].forEach(x=>$('v-'+x).classList.add('hidden'));$('tabs').classList.add('hidden');$('v-exam').classList.remove('hidden');
+  $('exName').textContent=ex.name;clearInterval(tick);tick=setInterval(()=>{ex.left--;if(ex.left%5===0)save();$('timer').textContent=fmt(ex.left);$('timer').classList.toggle('low',ex.left<300);if(ex.left<=0){clearInterval(tick);finish()}},1000);$('timer').textContent=fmt(ex.left);drawQ()}
+const secOf=i=>ex.secs.find(s=>i>=s.a&&i<s.b)||ex.secs[0];
+function status(i){const a=ex.ans[i]!=null,m=ex.mk[i];if(m&&a)return'am';if(m)return'mr';if(a)return'an';if(ex.vis[i])return'na';return'nv'}
+function drawSecs(){const cs=secOf(ex.cur);$('secs').innerHTML=ex.secs.map((s,k)=>`<button data-k="${k}" aria-pressed="${s===cs}">${esc(s.n)}</button>`).join('');
+  $('secs').querySelectorAll('button').forEach(b=>b.onclick=()=>{goto(ex.secs[+b.dataset.k].a)})}
+function drawQ(){const i=ex.cur,q=byId[ex.ids[i]];ex.vis[i]=1;const s=secOf(i);
+  $('qno').textContent=`Question ${i-s.a+1}:`;$('qtype').textContent=q.t==='num'?'Numerical value':'Single correct (MCQ)';
+  const fit=LS.get('fit',false);
+  $('qbody').innerHTML=q.img?`<div class="qimg${fit?' fit':''}" id="qi"><img src="${esc(q.img)}" alt="Question"></div><div class="zh">Tap the question to switch between zoomed / fit to screen.</div>`:`<div class="qtxt">${q.txt}</div>`;
   if($('qi'))$('qi').onclick=()=>{const f=!LS.get('fit',false);LS.set('fit',f);$('qi').classList.toggle('fit',f)};
-  const a=ex.ans[i];
-  if(q.t==='num'){$('ansArea').innerHTML=`<div class="numin"><input id="numIn" inputmode="decimal" placeholder="Answer likho" value="${a!=null?esc(a):''}"><button id="numOk" class="pri">Save</button></div>`;
-    $('numOk').onclick=()=>{const v=$('numIn').value.trim();if(v)ex.ans[i]=v;else delete ex.ans[i];save();pal()};}
-  else if(q.opt){$('ansArea').innerHTML=`<div class="topt">${q.opt.map((o,k)=>`<button data-k="${k+1}" aria-pressed="${a==String(k+1)}">(${k+1}) ${esc(o)}</button>`).join('')}</div>`;}
-  else{$('ansArea').innerHTML=`<div class="opts">${[1,2,3,4].map(k=>`<button data-k="${k}" aria-pressed="${a==String(k)}">(${k})</button>`).join('')}</div>`;}
-  $('ansArea').querySelectorAll('button[data-k]').forEach(btn=>btn.onclick=()=>{ex.ans[i]=btn.dataset.k;$('ansArea').querySelectorAll('button[data-k]').forEach(x=>x.setAttribute('aria-pressed',String(x===btn)));save();pal()});
-  $('markBtn').textContent=ex.mk[i]?'Review hatao':'Mark for review';$('prevBtn').disabled=i===0;
-  $('nextBtn').textContent=i===ex.ids.length-1?'Save':'Save & Next →';save();pal();}
-function pal(){$('pal').innerHTML=ex.ids.map((_,k)=>{let c=[];if(ex.ans[k]!=null)c.push('ans');else if(ex.vis[k])c.push('vis');if(ex.mk[k])c.push('mk');if(k===ex.cur)c.push('cur');return `<button class="${c.join(' ')}" data-k="${k}" aria-label="Question ${k+1}">${k+1}</button>`}).join('');
-  $('pal').querySelectorAll('button').forEach(x=>x.onclick=()=>{stashNum();ex.cur=+x.dataset.k;drawQ();window.scrollTo(0,0)})}
-function stashNum(){const n=$('numIn');if(n){const v=n.value.trim();if(v)ex.ans[ex.cur]=v;else delete ex.ans[ex.cur]}}
-$('prevBtn').onclick=()=>{stashNum();if(ex.cur>0){ex.cur--;drawQ();window.scrollTo(0,0)}};
-$('nextBtn').onclick=()=>{stashNum();if(ex.cur<ex.ids.length-1){ex.cur++;drawQ();window.scrollTo(0,0)}else{save();pal()}};
-$('clearBtn').onclick=()=>{delete ex.ans[ex.cur];drawQ()};
-$('markBtn').onclick=()=>{stashNum();ex.mk[ex.cur]=!ex.mk[ex.cur];drawQ()};
-$('submitBtn').onclick=()=>{stashNum();const left=ex.ids.length-Object.keys(ex.ans).length;modal(`Submit karna hai? ${left} sawal abhi bhi khaali hain.`,[['Haan, submit','red',finish],['Nahi','',null]])};
+  const cur=ex.sel[i]!=null?ex.sel[i]:ex.ans[i];
+  if(q.t==='num'){$('ansArea').innerHTML=`<div class="nnum"><input id="numIn" inputmode="none" readonly value="${cur!=null?esc(cur):''}" aria-label="Answer"><div class="kp">${['7','8','9','⌫','4','5','6','C','1','2','3','-','0','.'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div></div>`;
+    $('ansArea').querySelectorAll('.kp button').forEach(b=>b.onclick=()=>{let v=$('numIn').value;const k=b.dataset.k;if(k==='⌫')v=v.slice(0,-1);else if(k==='C')v='';else if(k==='-')v=v.startsWith('-')?v.slice(1):'-'+v;else if(k==='.'){if(!v.includes('.'))v+='.'}else v+=k;$('numIn').value=v;ex.sel[i]=v;save()})}
+  else{const opts=q.opt||['1','2','3','4'];$('ansArea').innerHTML=`<div class="nopts">${opts.map((o,k)=>`<label class="${String(cur)===String(k+1)?'on':''}"><input type="radio" name="op" value="${k+1}" ${String(cur)===String(k+1)?'checked':''}>(${k+1})${q.opt?' '+esc(o):''}</label>`).join('')}</div>`;
+    $('ansArea').querySelectorAll('input').forEach(r=>r.onchange=()=>{ex.sel[i]=r.value;$('ansArea').querySelectorAll('label').forEach(l=>l.classList.toggle('on',l.contains(r)));save()})}
+  $('bBK').disabled=i===0;$('bNX').disabled=i===ex.ids.length-1;drawSecs();pal();save()}
+function pal(){const s=secOf(ex.cur);$('palHead').textContent=s.n;const cnt={nv:0,na:0,an:0,mr:0,am:0};for(let k=s.a;k<s.b;k++)cnt[status(k)]++;
+  $('lgCounts').innerHTML=`<div><span class="st s-an">${cnt.an}</span>Answered</div><div><span class="st s-na">${cnt.na}</span>Not Answered</div><div><span class="st s-nv">${cnt.nv}</span>Not Visited</div><div><span class="st s-mr">${cnt.mr}</span>Marked</div><div style="grid-column:1/-1"><span class="st s-am">${cnt.am}</span>Answered &amp; Marked</div>`;
+  let h='';for(let k=s.a;k<s.b;k++)h+=`<button class="st s-${status(k)}${k===ex.cur?' cur':''}" data-k="${k}" aria-label="Question ${k-s.a+1}">${k-s.a+1}</button>`;$('pal').innerHTML=h;
+  $('pal').querySelectorAll('button').forEach(b=>b.onclick=()=>{goto(+b.dataset.k);$('npal').classList.remove('open')})}
+function goto(i){if(i<0||i>=ex.ids.length)return;delete ex.sel[ex.cur];ex.cur=i;drawQ();document.querySelector('.nq').scrollTop=0}
+function commit(){const i=ex.cur,v=ex.sel[i];if(v!=null&&String(v).trim()!=='')ex.ans[i]=String(v).trim();delete ex.sel[i]}
+$('bSN').onclick=()=>{commit();ex.mk[ex.cur]=false;if(ex.cur<ex.ids.length-1)goto(ex.cur+1);else drawQ()};
+$('bSMR').onclick=()=>{commit();ex.mk[ex.cur]=true;if(ex.cur<ex.ids.length-1)goto(ex.cur+1);else drawQ()};
+$('bMRN').onclick=()=>{ex.mk[ex.cur]=true;if(ex.cur<ex.ids.length-1)goto(ex.cur+1);else{delete ex.sel[ex.cur];drawQ()}};
+$('bCL').onclick=()=>{delete ex.ans[ex.cur];delete ex.sel[ex.cur];drawQ()};
+$('bBK').onclick=()=>goto(ex.cur-1);$('bNX').onclick=()=>goto(ex.cur+1);
+$('palToggle').onclick=()=>$('npal').classList.toggle('open');
+function askSubmit(){const rows=ex.secs.map(s=>{const c={nv:0,na:0,an:0,mr:0,am:0};for(let k=s.a;k<s.b;k++)c[status(k)]++;return`<tr><td>${esc(s.n)}</td><td>${s.b-s.a}</td><td>${c.an}</td><td>${c.na}</td><td>${c.mr}</td><td>${c.am}</td><td>${c.nv}</td></tr>`}).join('');
+  $('nmBox').innerHTML=`<b>Exam Summary</b><div style="overflow-x:auto"><table><tr><th>Section</th><th>Qs</th><th>Answered</th><th>Not Ans.</th><th>Marked</th><th>Ans.+Marked</th><th>Not Visited</th></tr>${rows}</table></div><p>Are you sure you want to submit? You cannot change answers after this.</p><div class="row"><button class="b-sn" id="ySub" style="border-radius:4px">YES, SUBMIT</button><button id="nSub" style="border-radius:4px">NO</button></div>`;
+  $('nmodal').classList.remove('hidden');$('ySub').onclick=()=>{$('nmodal').classList.add('hidden');finish()};$('nSub').onclick=()=>$('nmodal').classList.add('hidden')}
+$('submitBtn').onclick=askSubmit;$('submitBtn2').onclick=askSubmit;
 const same=(q,a)=>q.t==='num'?Math.abs(parseFloat(a)-parseFloat(q.a))<1e-6:String(a)===String(q.a);
-function finish(){clearInterval(tick);stashNum();let c=0,w=0,u=0;const res=ex.ids.map((id,k)=>{const q=byId[id],a=ex.ans[k];const st=a==null?'na':same(q,a)?'ok':'bad';if(st==='ok')c++;else if(st==='bad')w++;else u++;return{id,a,st}});
-  const r={name:ex.name,res,c,w,u,score:4*c-w,max:4*ex.ids.length,used:ex.total-Math.max(0,ex.left),d:new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short'})};
-  const H=LS.get('hist',[]);H.push({d:r.d,name:r.name,score:r.score,max:r.max,c,w});LS.set('hist',H.slice(-50));LS.set('last',r);LS.del('exam');ex=null;showResult(r)}
+function finish(){clearInterval(tick);let c=0,w=0,u=0;const res=ex.ids.map((id,k)=>{const q=byId[id],a=ex.ans[k];const st=a==null?'na':same(q,a)?'ok':'bad';if(st==='ok')c++;else if(st==='bad')w++;else u++;return{id,a,st}});
+  const sec=ex.secs.map(s=>{let sc=0,cc=0,ww=0;for(let k=s.a;k<s.b;k++){if(res[k].st==='ok'){sc+=4;cc++}else if(res[k].st==='bad'){sc--;ww++}}return{n:s.n,sc,cc,ww,max:4*(s.b-s.a)}});
+  const r={name:ex.name,res,c,w,u,sec,score:4*c-w,max:4*ex.ids.length,used:ex.total-Math.max(0,ex.left),d:new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short'})};
+  const H=LS.get('hist',[]);H.push({d:r.d,name:r.name,score:r.score,max:r.max,c,w});LS.set('hist',H.slice(-60));LS.del('exam');ex=null;showResult(r)}
 let rf='all',lastR=null;
-function showResult(r){lastR=r;['test','map','todo','info'].forEach(x=>$('v-'+x).classList.add('hidden'));$('v-exam').classList.add('hidden');$('v-result').classList.remove('hidden');document.querySelector('nav.tabs').classList.remove('hidden');
-  $('rScore').textContent=`${r.score} / ${r.max}`;
-  const att=r.c+r.w;$('rBig').innerHTML=[[r.c,'Sahi'],[r.w,'Galat'],[r.u,'Chhode'],[att?Math.round(100*r.c/att)+'%':'—','Accuracy']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
-  $('rTime').textContent=`${r.name} · time liya ${Math.floor(r.used/60)} min ${r.used%60} s`;
-  drawR();window.scrollTo(0,0)}
+function showResult(r){lastR=r;show('result');
+  $('rScore').textContent=`Score ${r.score} / ${r.max}`;const att=r.c+r.w;
+  $('rBig').innerHTML=[[r.c,'Correct'],[r.w,'Wrong'],[r.u,'Skipped'],[att?Math.round(100*r.c/att)+'%':'—','Accuracy']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  $('rSec').innerHTML='<tr><th>Section</th><th>Score</th><th>Correct</th><th>Wrong</th></tr>'+r.sec.map(s=>`<tr><td>${esc(s.n)}</td><td>${s.sc}/${s.max}</td><td>${s.cc}</td><td>${s.ww}</td></tr>`).join('');
+  $('rTime').textContent=`${r.name} · time used ${Math.floor(r.used/60)} min ${r.used%60} s`;drawR()}
 function drawR(){const r=lastR;$('rList').innerHTML=r.res.map((x,k)=>({x,k})).filter(o=>rf==='all'||o.x.st!=='ok').map(({x,k})=>{const q=byId[x.id];
-  const tg=x.st==='ok'?'<span class="tag t-ok">Sahi</span>':x.st==='bad'?'<span class="tag t-bad">Galat</span>':'<span class="tag t-na">Chhoda</span>';
-  return `<div class="rv"><div class="row" style="justify-content:space-between"><b>Q${k+1} · ${esc(q.lab)}</b>${tg}</div>${q.img?`<div class="qimg"><img loading="lazy" src="${esc(q.img)}" alt=""></div>`:`<div class="qtxt">${q.txt}</div>`}<div class="muted">Tumhara: <b>${x.a!=null?esc(x.a):'—'}</b> · Sahi answer: <b>${esc(q.a)}</b>${q.opt?' — '+esc(q.opt[+q.a-1]):''}</div></div>`}).join('')||'<p class="muted">Sab sahi! 🎯</p>'}
-$('f-all').onclick=()=>{rf='all';seg(['f-all','f-bad'],'f-all');drawR()};
-$('f-bad').onclick=()=>{rf='bad';seg(['f-all','f-bad'],'f-bad');drawR()};
+  const tg=x.st==='ok'?'<span class="tag t-ok">Correct</span>':x.st==='bad'?'<span class="tag t-bad">Wrong</span>':'<span class="tag t-na">Skipped</span>';
+  return `<div class="rv"><div class="row" style="justify-content:space-between"><b>Q${k+1} · ${esc(q.lab)}</b>${tg}</div><div class="muted">${esc(chName(q.ch))} · ${esc(q.tpl||'')}</div>${q.img?`<div class="qimg"><img loading="lazy" src="${esc(q.img)}" alt=""></div>`:`<div class="qtxt">${q.txt}</div>`}<div class="muted">Your answer: <b>${x.a!=null?esc(x.a):'—'}</b> · Correct answer: <b>${esc(q.a)}</b>${q.opt?' — '+esc(q.opt[+q.a-1]):''}</div></div>`}).join('')||'<p class="muted">All correct!</p>'}
+segBind('#v-result .seg','f',v=>{rf=v;drawR()});
 $('rBack').onclick=()=>show('test');
-$('rWrong').onclick=()=>{const ids=lastR.res.filter(x=>x.st!=='ok').map(x=>x.id);if(ids.length)startExam(shuffle(ids),'Galat wale dobara')};
+$('rWrong').onclick=()=>{const ids=lastR.res.filter(x=>x.st!=='ok').map(x=>x.id);if(!ids.length)return;const sorted=shuffle(ids).sort((a,b)=>byId[a].sub.localeCompare(byId[b].sub));const secs=[];['phy','chem','math'].forEach(s=>{const a=sorted.findIndex(i=>byId[i].sub===s);if(a<0)return;let b=a;while(b<sorted.length&&byId[sorted[b]].sub===s)b++;secs.push({n:SUBN[s],a,b})});showIns({ids:sorted,secs,name:'Retry: wrong + skipped',time:sorted.length*SEC})};
 
 /* ---------- map ---------- */
 const KEEP={chem:['log','goc','fg','mol','atm','kin','hyd','ami','per','dfb','sol','bio','bon','poc','coo'],phy:['mt','tr','uni','els','ray','sem','emw','wop','dua'],math:['seq','pnc','mat','bin','d3']};
 const NS='http://www.w3.org/2000/svg';let msub='phy',msel=null,mcur=null;
-document.querySelectorAll('#v-map .seg button').forEach(x=>x.onclick=()=>{msub=x.dataset.s;document.querySelectorAll('#v-map .seg button').forEach(y=>y.setAttribute('aria-pressed',String(y===x)));drawMap()});
+segBind('#mSeg','s',v=>{msub=v;drawMap()});
 function mdata(){const d=window.MAPD[msub],k=new Set(KEEP[msub]);const ns=d.n.filter(n=>k.has(n[0])),es=d.e.filter(e=>k.has(e[0])&&k.has(e[1]));const lv={};
   const get=id=>{if(lv[id]!=null)return lv[id];const n=ns.find(x=>x[0]===id);const ps=es.filter(e=>e[1]===id);if(n[2]==='b'&&!ps.length)return lv[id]=0;lv[id]=ps.length?1+Math.max(...ps.map(e=>get(e[0]))):1;return lv[id]};ns.forEach(n=>get(n[0]));return{ns,es,lv,c:d.c}}
 function mk(n,a,p,t){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;(p||$('g')).appendChild(e);return e}
@@ -321,33 +409,32 @@ function drawMap(){const svg=$('g');mcur=mdata();const{ns,es,lv}=mcur;while(svg.
     let l1='',l2='';for(const w of n[1].split(' ')){if((l1+' '+w).trim().length<=18&&!l2)l1=(l1+' '+w).trim();else l2=(l2+' '+w).trim()}if(l2.length>20)l2=l2.slice(0,19)+'…';
     if(l2){mk('text',{x:p.x+25,y:p.y+20},g,l1);mk('text',{x:p.x+25,y:p.y+36},g,l2)}else mk('text',{x:p.x+25,y:p.y+28},g,l1);
     g.onclick=()=>mpick(n[0]);g.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();mpick(n[0])}}});
-  msel=null;svg.classList.remove('dim');$('mInfo').innerHTML='<p class="muted">Kisi chapter pe tap karo.</p>'}
+  msel=null;svg.classList.remove('dim');$('mInfo').innerHTML='<p class="muted">Tap a chapter.</p>'}
 function chain(id,up){const out=new Set(),st=[id];while(st.length){const x=st.pop();mcur.es.forEach(e=>{const f=up?e[1]:e[0],t=up?e[0]:e[1];if(f===x&&!out.has(t)){out.add(t);st.push(t)}})}return out}
-const TG={b:['b','BASIC'],s:['s','ISI CH'],f:['f','FORMULA']};
+const TG={b:['b','BASIC'],s:['s','SAME CH'],f:['f','FORMULA']};
 function mpick(id){const svg=$('g');if(msel===id){drawMap();return}msel=id;const all=new Set([id,...chain(id,true),...chain(id,false)]);svg.classList.add('dim');
   svg.querySelectorAll('.nd').forEach(g=>{g.classList.toggle('on',all.has(g.dataset.id));g.classList.toggle('sel',g.dataset.id===id)});
   svg.querySelectorAll('.ed').forEach(p=>p.classList.toggle('on',all.has(p.dataset.a)&&all.has(p.dataset.b)));
   const n=mcur.ns.find(x=>x[0]===id),tps=mcur.c[id]||[],pre=mcur.es.filter(e=>e[1]===id).map(e=>mcur.ns.find(x=>x[0]===e[0])[1]+(e[2]==='h'?' (helpful)':''));
-  $('mInfo').innerHTML=`<h3>${esc(n[1])}</h3><p class="muted"><b>Pehle:</b> ${pre.length?esc(pre.join(', ')):'kuch nahi'}</p>`+(tps.length?tps.map(t=>`<div class="tpl"><b>${esc(t[0])}</b>${t[1].length?`<div class="pr">${t[1].map(p=>`<span class="tg ${p[0]==='o'?'o':TG[p[0]][0]}">${esc(p[0]==='o'?p[2].toUpperCase():TG[p[0]][1])}</span><span>${esc(p[1])}</span>`).join('')}</div>`:'<span class="muted">Kuch pehle nahi chahiye.</span>'}</div>`).join(''):'<p class="muted">Basic topic — sirf template wala hissa aana chahiye.</p>')}
+  $('mInfo').innerHTML=`<h3>${esc(n[1])}</h3><p class="muted"><b>Before this:</b> ${pre.length?esc(pre.join(', ')):'nothing'}</p>`+(tps.length?tps.map(t=>`<div class="tpl"><b>${esc(t[0])}</b>${t[1].length?`<div class="pr">${t[1].map(p=>`<span class="tg ${p[0]==='o'?'o':TG[p[0]][0]}">${esc(p[0]==='o'?p[2].toUpperCase():TG[p[0]][1])}</span><span>${esc(p[1])}</span>`).join('')}</div>`:'<span class="muted">No prerequisite.</span>'}</div>`).join(''):'<p class="muted">Basic topic — only the part used by the templates is needed.</p>')}
 
 /* ---------- to-do ---------- */
-const STEP0={phy:['Vectors: add, dot, cross','Basic integration (∫xⁿ dx)','Trig basics (sin, cos, cos²)'],chem:['log / ln basics','GOC + IUPAC basics','Functional groups pehchanna'],math:[]};
-let tsub='phy';
-document.querySelectorAll('#v-todo .seg button').forEach(x=>x.onclick=()=>{tsub=x.dataset.t;document.querySelectorAll('#v-todo .seg button').forEach(y=>y.setAttribute('aria-pressed',String(y===x)));renderTodo()});
+const STEP0={phy:['Vectors: addition, dot, cross','Basic integration (∫xⁿ dx)','Trig basics (sin, cos, cos²)'],chem:['log / ln basics','GOC + IUPAC basics','Identifying functional groups'],math:[]};
+let tsub='phy';segBind('#tSeg','t',v=>{tsub=v;renderTodo()});
 function items(){const out=[];['phy','chem','math'].forEach(s=>{STEP0[s].forEach((t,i)=>out.push({s,ch:'Step 0 — Basics',k:`b_${s}_${i}`,t}));
-  CH.filter(c=>c[2]===s).forEach(c=>{const tp=(window.MAPD[s].c[c[3]]||[]);tp.forEach((t,i)=>out.push({s,ch:c[1],cid:c[0],k:`t_${c[0]}_${i}`,t:'Template: '+t[0]}));out.push({s,ch:c[1],cid:c[0],k:`p_${c[0]}`,t:`PYQ test (${c[4]} sawal) — 90%+ sahi`})})});return out}
-function renderTodo(){const D=LS.get('todo',{}),all=items(),done=all.filter(i=>D[i.k]).length;$('tAll').textContent=`${done} / ${all.length} kaam ho gaye`;$('tBar').style.width=(all.length?100*done/all.length:0)+'%';
+  CH.filter(c=>c[2]===s).forEach(c=>{const tp=(window.MAPD[s].c[c[3]]||[]);tp.forEach((t,i)=>out.push({s,ch:c[1],k:`t_${c[0]}_${i}`,t:'Template: '+t[0]}));out.push({s,ch:c[1],k:`p_${c[0]}`,t:`PYQ chapter test (${QS.filter(q=>q.ch===c[0]).length} Q) — 90%+ correct`})})});return out}
+function renderTodo(){const D=LS.get('todo',{}),all=items(),done=all.filter(i=>D[i.k]).length;$('tAll').textContent=`${done} / ${all.length} done`;$('tBar').style.width=(all.length?100*done/all.length:0)+'%';
   const grp={};all.filter(i=>i.s===tsub).forEach(i=>(grp[i.ch]=grp[i.ch]||[]).push(i));
   $('todoList').innerHTML=Object.entries(grp).map(([ch,its],n)=>{const d=its.filter(i=>D[i.k]).length;return `<details class="chc" ${d<its.length&&n<3?'open':''}><summary><h3><span>${esc(ch)}</span><span class="muted">${d}/${its.length}</span></h3><div class="bar" style="margin-top:6px"><i style="width:${100*d/its.length}%"></i></div></summary>${its.map(i=>`<label class="ck ${D[i.k]?'done':''}"><input type="checkbox" data-k="${esc(i.k)}" ${D[i.k]?'checked':''}><span>${esc(i.t)}</span></label>`).join('')}</details>`}).join('');
   $('todoList').querySelectorAll('input').forEach(x=>x.onchange=()=>{const D=LS.get('todo',{});if(x.checked)D[x.dataset.k]=1;else delete D[x.dataset.k];LS.set('todo',D);const open=[...$('todoList').querySelectorAll('details')].map(d=>d.open);renderTodo();$('todoList').querySelectorAll('details').forEach((d,i)=>d.open=open[i])})}
 
 /* ---------- info ---------- */
-$('iCount').textContent=QS.length;
-$('resetAll').onclick=()=>modal('Is phone ka saara data (to-do ticks, test history) mit jayega. Pakka?',[['Haan, mitao','red',()=>{['todo','hist','last','exam'].forEach(k=>LS.del(k));show('test')}],['Nahi','',null]]);
+function renderInfo(){$('iCount').textContent=QS.length;$('iTable').innerHTML=['phy','chem','math'].map(s=>`<b>${SUBN[s]}:</b> `+CH.filter(c=>c[2]===s).map(c=>`${esc(c[1].replace(' (required extra)',''))} ${QS.filter(q=>q.ch===c[0]).length}`).join(' · ')).join('<br>')}
+$('resetAll').onclick=()=>modal('All data on this phone (to-do ticks, test history) will be deleted. Continue?',[['Yes, delete','red',()=>{['todo','hist','exam'].forEach(k=>LS.del(k));show('test')}],['No','',null]]);
 
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 show('test');
-if(LS.get('exam',null))modal('Ek test adhoora hai. Jaari rakhein?',[['Haan','pri',()=>{ex=LS.get('exam',null);openExam()}],['Baad me','',null]]);
+if(LS.get('exam',null))modal('You have an unfinished test. Resume it?',[['Resume','pri',()=>{ex=LS.get('exam',null);openExam()}],['Later','',null]]);
 }
 </script>
 </body>
