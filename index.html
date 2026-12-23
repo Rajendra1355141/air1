@@ -250,7 +250,8 @@ details summary::-webkit-details-marker{display:none}
     <p class="muted">To install: open in Chrome → menu (⋮) → Add to Home screen. Progress is saved separately on each phone.</p>
     <h3>Backup</h3><p class="muted">Everything (stars, to-do, test history, revision dates, mistake tags) is saved only in this browser. Download a backup now and then, and restore it if you change phone or clear the browser.</p>
     <div class="row"><button class="red" id="bkDl">Download backup</button><button id="bkUp">Restore backup</button><input type="file" id="bkFile" accept=".json,application/json" class="hidden"></div>
-    <button id="resetAll">Clear all data on this phone</button>
+    <details style="margin-top:14px"><summary class="muted" style="font-size:13px">Advanced options</summary><p class="muted" style="font-size:13px">Deletes this profile's progress on this phone. Download a backup first.</p>
+    <button id="resetAll">Clear all data on this phone</button></details>
   </section>
 </main>
 
@@ -316,12 +317,19 @@ function fillTpl(){const ch=$('chSel').value,N=window.NOTES||{ch:{}};const cc=N.
 $('chSel').onchange=()=>{fillTpl();renderSetup()};$('tpSel').onchange=renderSetup;$('subSel').onchange=renderSetup;fillTpl();
 function basePool(){let p=QS.filter(q=>CHK.has(q.ch));if(yNew)p=p.filter(q=>q.y>=2019);return p}
 function pool(){let p=basePool();if(mode==='ch'){p=p.filter(q=>q.ch===$('chSel').value);{const v=$('tpSel').value;if(v.startsWith('c:'))p=p.filter(q=>qConcepts(q.id).includes(v.slice(2)));else if(v)p=p.filter(q=>q.tpl===v)}}else if(mode==='sub')p=p.filter(q=>q.sub===$('subSel').value);return p}
-function renderSetup(){
+function fixOldHist(){const H=LS.get('hist',[]);if(!H.some(h=>!h.res))return;const A=LS.get('att',{}),G={};
+  Object.entries(A).forEach(([id,L])=>L.forEach(([st,t,ts])=>(G[ts]=G[ts]||[]).push([id,null,st,t])));const gs=Object.keys(G).map(Number).sort((a,b)=>a-b);
+  const used=new Set(H.filter(h=>h.ts).map(h=>h.ts));let gi=gs.length-1,ch=false;
+  for(let i=H.length-1;i>=0&&gi>=0;i--){const h=H[i];if(h.res){if(h.ts)while(gi>=0&&gs[gi]>=h.ts)gi--;continue}
+    while(gi>=0&&used.has(gs[gi]))gi--;if(gi<0)break;const g=G[gs[gi]],c=g.filter(x=>x[2]==='ok').length,w=g.filter(x=>x[2]==='bad').length;
+    if(g.length*4===h.max&&c===h.c&&w===h.w){h.res=g.sort((a,b)=>byId[a[0]]&&byId[b[0]]?byId[a[0]].sub.localeCompare(byId[b[0]].sub):0);h.u=g.length-c-w;h.old=1;h.ts=gs[gi];ch=true;gi--}}
+  if(ch)LS.set('hist',H)}
+function renderSetup(){fixOldHist();
   $('chBox').classList.toggle('hidden',mode!=='ch');$('subBox').classList.toggle('hidden',mode!=='sub');$('nSeg').classList.toggle('hidden',mode==='full');
   if(mode==='full'){$('pool').textContent=`75 questions (25 each: 20 MCQ + 5 numerical) from all safe-zone chapters · 180 min`}
   else{const p=pool(),n=nPick&&nPick<p.length?nPick:p.length;$('pool').textContent=`${p.length} available · this test: ${n} questions · ${Math.round(n*SEC/60)} min`}
   $('resume').classList.toggle('hidden',!LS.get('exam',null));
-  renderAna();const H=LS.get('hist',[]);$('histList').innerHTML=H.length?H.map((h,i)=>[h,i]).reverse().map(([h,i])=>`<div class="hrow"><span>${esc(h.d)} · ${esc(h.name)} · <b>${h.score}/${h.max}</b> (${h.c} correct, ${h.w} wrong)</span>${h.res?`<button class="gon" data-hist="${i}">Open solutions →</button>`:'<span class="muted" style="font-size:12px">(old test, solutions not saved)</span>'}</div>`).join(''):'No tests yet.';$('histList').querySelectorAll('[data-hist]').forEach(b=>b.onclick=()=>{const h=LS.get('hist',[])[+b.dataset.hist];if(!h||!h.res)return;showResult({name:h.name,d:h.d,c:h.c,w:h.w,u:h.u??0,sec:h.sec||[],score:h.score,max:h.max,used:h.used||0,res:h.res.filter(x=>byId[x[0]]).map(x=>({id:x[0],a:x[1],st:x[2],t:x[3]}))})})}
+  renderAna();const H=LS.get('hist',[]);$('histList').innerHTML=H.length?H.map((h,i)=>[h,i]).reverse().map(([h,i])=>`<div class="hrow"><span>${esc(h.d)} · ${esc(h.name)} · <b>${h.score}/${h.max}</b> (${h.c} correct, ${h.w} wrong)</span>${h.res?`<button class="gon" data-hist="${i}">Open solutions →</button>`:'<span class="muted" style="font-size:12px">(taken before tests were saved, cannot reopen)</span>'}</div>`).join(''):'No tests yet.';$('histList').querySelectorAll('[data-hist]').forEach(b=>b.onclick=()=>{const h=LS.get('hist',[])[+b.dataset.hist];if(!h||!h.res)return;showResult({old:h.old,name:h.name,d:h.d,c:h.c,w:h.w,u:h.u??0,sec:h.sec||[],score:h.score,max:h.max,used:h.used||0,res:h.res.filter(x=>byId[x[0]]).map(x=>({id:x[0],a:x[1],st:x[2],t:x[3]}))})})}
 function pickFull(){const secs=[],ids=[];['phy','chem','math'].forEach(s=>{const p=basePool().filter(q=>q.sub===s);const mc=shuffle(p.filter(q=>q.t==='mcq')),nu=shuffle(p.filter(q=>q.t==='num'));let a=mc.slice(0,20),b=nu.slice(0,5);if(b.length<5)a=mc.slice(0,25-b.length);const st=ids.length;[...a,...b].forEach(q=>ids.push(q.id));secs.push({n:SUBN[s],a:st,b:ids.length})});return{ids,secs}}
 $('start').onclick=()=>{let cfg;
   if(mode==='full'){const f=pickFull();cfg={ids:f.ids,secs:f.secs,name:'Full Mock (JEE Main pattern)',time:180*60}}
@@ -363,7 +371,7 @@ const same=(q,a)=>q.t==='num'?Math.abs(parseFloat(a)-parseFloat(q.a))<1e-6:Strin
 function finish(){clearInterval(tick);stashNum();let c=0,w=0,u=0;const res=ex.ids.map((id,k)=>{const q=byId[id],a=ex.ans[k];const st=a==null?'na':same(q,a)?'ok':'bad';if(st==='ok')c++;else if(st==='bad')w++;else u++;return{id,a,st,t:(ex.tq||{})[k]||0}});
   const sec=ex.secs.map(s=>{let sc=0,cc=0,ww=0;for(let k=s.a;k<s.b;k++){if(res[k].st==='ok'){sc+=4;cc++}else if(res[k].st==='bad'){sc--;ww++}}return{n:s.n,sc,cc,ww,max:4*(s.b-s.a)}});
   const r={name:ex.name,res,c,w,u,sec,score:4*c-w,max:4*ex.ids.length,used:ex.total-Math.max(0,ex.left),d:new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short'})};
-  recordAtt(res);const H=LS.get('hist',[]);H.push({d:r.d,name:r.name,score:r.score,max:r.max,c,w,u:r.u,used:r.used,sec:r.sec,res:r.res.map(x=>[x.id,x.a,x.st,x.t])});LS.set('hist',H.slice(-60));LS.del('exam');ex=null;showResult(r)}
+  recordAtt(res);const H=LS.get('hist',[]);H.push({ts:recordAtt.ts||Date.now(),d:r.d,name:r.name,score:r.score,max:r.max,c,w,u:r.u,used:r.used,sec:r.sec,res:r.res.map(x=>[x.id,x.a,x.st,x.t])});LS.set('hist',H.slice(-60));LS.del('exam');ex=null;showResult(r)}
 let rf='all',lastR=null;
 function showResult(r){lastR=r;show('result');
   $('rScore').textContent=`Score ${r.score} / ${r.max}`;const att=r.c+r.w;
@@ -373,7 +381,7 @@ function showResult(r){lastR=r;show('result');
 
 /* ---------- tracking: attempts, spaced revision, mistakes, time ---------- */
 const DAY=864e5,IV=[1,3,7,21];
-function recordAtt(res){const A=LS.get('att',{}),S=LS.get('star',{}),V=LS.get('srev',{}),now=Date.now();
+function recordAtt(res){const A=LS.get('att',{}),S=LS.get('star',{}),V=LS.get('srev',{}),now=Date.now();recordAtt.ts=now;
   res.forEach(x=>{(A[x.id]=A[x.id]||[]).push([x.st,x.t,now]);A[x.id]=A[x.id].slice(-10);
     if(S[x.id]&&x.st!=='na'){const v=V[x.id]||{n:0};if(x.st==='ok'){v.n=Math.min(v.n+1,IV.length);v.due=v.n>=IV.length?null:now+IV[v.n]*DAY}else{v.n=0;v.due=now+DAY}V[x.id]=v}});
   LS.set('att',A);LS.set('srev',V)}
@@ -426,7 +434,7 @@ $('starDue').onchange=renderStar;$('starSub').onchange=()=>{$('starCh').value=''
 $('starGo').onclick=()=>{const ch=$('starCh').value;const ids=starIds();if(!ids.length)return;const sorted=shuffle(ids).sort((a,b)=>byId[a].sub.localeCompare(byId[b].sub));const secs=[];['phy','chem','math'].forEach(s=>{const a=sorted.findIndex(i=>byId[i].sub===s);if(a<0)return;let b=a;while(b<sorted.length&&byId[sorted[b]].sub===s)b++;secs.push({n:SUBN[s],a,b})});showIns({ids:sorted,secs,name:'Starred revision'+(ch?' · '+chName(ch):'')+($('starCon').value?' · '+$('starCon').value:''),time:sorted.length*SEC})};
 function drawR(){const r=lastR;$('rList').innerHTML=r.res.map((x,k)=>({x,k})).filter(o=>rf==='all'||o.x.st!=='ok').map(({x,k})=>{const q=byId[x.id];
   const tg=x.st==='ok'?'<span class="tag t-ok">Correct</span>':x.st==='bad'?'<span class="tag t-bad">Wrong</span>':'<span class="tag t-na">Skipped</span>';
-  return `<div class="rv"><div class="row" style="justify-content:space-between"><b>Q${k+1} · ${esc(q.lab)}</b><span class="row" style="gap:6px">${starBtn(q.id)}${tg}</span></div><div class="muted">${esc(chName(q.ch))} · ${esc(q.tpl||'')}</div>${q.img?`<div class="qimg"><img loading="lazy" src="${esc(q.img)}" alt=""></div>`:`<div class="qtxt">${q.txt}</div>`}<div class="muted">Your answer: <b>${x.a!=null?esc(x.a):'—'}</b> · Correct answer: <b>${esc(q.a)}</b>${q.opt?' — '+esc(q.opt[+q.a-1]):''} · Time: <b>${fmtT(x.t||0)}</b>${(x.t||0)>SEC+36?' <span class="tag t-bad">Slow</span>':''}</div>${x.st!=='ok'?whyBtns(q.id):''}${qNote(q.id,x.st!=='ok')}</div>`}).join('')||'<p class="muted">All correct!</p>'}
+  return `<div class="rv"><div class="row" style="justify-content:space-between"><b>Q${k+1} · ${esc(q.lab)}</b><span class="row" style="gap:6px">${starBtn(q.id)}${tg}</span></div><div class="muted">${esc(chName(q.ch))} · ${esc(q.tpl||'')}</div>${q.img?`<div class="qimg"><img loading="lazy" src="${esc(q.img)}" alt=""></div>`:`<div class="qtxt">${q.txt}</div>`}<div class="muted">Your answer: <b>${x.a!=null?esc(x.a):(r.old&&x.st!=='na'?(x.st==='ok'?'correct (option not saved)':'wrong (option not saved)'):'—')}</b> · Correct answer: <b>${esc(q.a)}</b>${q.opt?' — '+esc(q.opt[+q.a-1]):''} · Time: <b>${fmtT(x.t||0)}</b>${(x.t||0)>SEC+36?' <span class="tag t-bad">Slow</span>':''}</div>${x.st!=='ok'?whyBtns(q.id):''}${qNote(q.id,x.st!=='ok')}</div>`}).join('')||'<p class="muted">All correct!</p>'}
 segBind('#v-result .seg','f',v=>{rf=v;drawR()});
 $('rBack').onclick=()=>show('test');
 $('rWrong').onclick=()=>{const ids=lastR.res.filter(x=>x.st!=='ok').map(x=>x.id);if(!ids.length)return;const sorted=shuffle(ids).sort((a,b)=>byId[a].sub.localeCompare(byId[b].sub));const secs=[];['phy','chem','math'].forEach(s=>{const a=sorted.findIndex(i=>byId[i].sub===s);if(a<0)return;let b=a;while(b<sorted.length&&byId[sorted[b]].sub===s)b++;secs.push({n:SUBN[s],a,b})});showIns({ids:sorted,secs,name:'Retry: wrong + skipped',time:sorted.length*SEC})};
@@ -482,7 +490,7 @@ function goNote(ch,c){const fromV=show.cur;backY=['result','star'].includes(from
   const el=[...$('nBody').querySelectorAll('.ni')].find(x=>x.dataset.id===c);if(!el)return;let d=el.closest('details');while(d){d.open=true;d=d.parentElement.closest('details')}
   el.classList.add('hl');setTimeout(()=>window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-80),60);
   let b=$('backR');if(backY!=null){if(!b){b=document.createElement('button');b.id='backR';document.body.appendChild(b)}b.textContent=fromV==='star'?'← Back to starred':'← Back to result';b.classList.remove('hidden');b.onclick=()=>{b.classList.add('hidden');if(fromV==='result'){show('result');drawR()}else show('star');setTimeout(()=>window.scrollTo(0,backY),50)}}}
-document.addEventListener('click',e=>{const g=e.target.closest('.gon');if(g){e.preventDefault();e.stopPropagation();goNote(g.dataset.ch,g.dataset.c);return}const b=e.target.closest('.cb');if(b){e.preventDefault();showRef(b.dataset.ch,b.dataset.c)}});
+document.addEventListener('click',e=>{const g=e.target.closest('.gon[data-c]');if(g){e.preventDefault();e.stopPropagation();goNote(g.dataset.ch,g.dataset.c);return}const b=e.target.closest('.cb');if(b){e.preventDefault();showRef(b.dataset.ch,b.dataset.c)}});
 function qNote(id,open){const n=NT.q[id];if(!n)return '';CURCH=byId[id].ch;const RX=REFIX[CURCH]||{};
   const codes=[...new Set(n.b.join(' ').match(/\[([A-Z]+\d+)\]/g)||[])].map(x=>x.slice(1,-1)).filter(c=>RX[c]);
   return `<details class="nb" ${open?'open':''}><summary>Notes for this question</summary>
