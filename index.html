@@ -46,7 +46,7 @@ header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1p
 header.top div{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:10px}
 .logo{font:800 26px/1 Archivo,sans-serif;font-stretch:112%;letter-spacing:-.5px}
 .logo i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-left:2px}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 nav.tabs button{border:0;background:none;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink2);min-height:52px}
 nav.tabs button svg{width:22px;height:22px}
 nav.tabs button[aria-current=page]{color:var(--ink)}
@@ -259,6 +259,23 @@ details summary::-webkit-details-marker{display:none}
   <div class="sub" id="todoList"></div>
 </main>
 
+<style>
+.nb{border:1px solid var(--line);border-radius:12px;background:var(--card2);padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.nb summary{font-weight:700;cursor:pointer;min-height:32px;display:flex;align-items:center}
+.nb ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:15px}
+.nb .ki{font-weight:600}
+.nb .trk{font-size:14.5px;background:color-mix(in srgb,var(--bl) 12%,transparent);border-radius:8px;padding:6px 8px}
+.code{font-size:12px;font-weight:700;color:var(--bl);white-space:nowrap}
+.ni{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;padding:8px 0;border-top:1px solid var(--line)}
+.ni:first-of-type{border-top:0}
+</style>
+<main id="v-notes" class="hidden">
+  <h2>Revision notes</h2>
+  <label class="fld"><span class="muted">Chapter</span><select id="nSel" class="sel"></select></label>
+  <section class="card" id="nHead"></section>
+  <div id="nBody" style="display:flex;flex-direction:column;gap:12px"></div>
+</main>
+
 <main id="v-info" class="hidden">
   <h2>About Air 1</h2>
   <section class="card">
@@ -273,6 +290,7 @@ details summary::-webkit-details-marker{display:none}
 
 <nav class="tabs" aria-label="Sections" id="tabs">
   <button data-v="test" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Test</button>
+  <button data-v="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>Notes</button>
   <button data-v="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7 7.5l4 8.5M17 7.5l-4 8.5"/></svg>Map</button>
   <button data-v="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l2 2 3-3M4 13l2 2 3-3M12 7h8M12 14h8M12 20h8"/></svg>To-do</button>
   <button data-v="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Info</button>
@@ -282,12 +300,13 @@ details summary::-webkit-details-marker{display:none}
 
 <script src="data.js"></script>
 <script src="mapdata.js"></script>
+<script src="notes.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let WHO='raj';try{WHO=localStorage.getItem('air1_who')||''}catch(e){}
-const PK=k=>(WHO==='ab'&&['todo','hist','exam'].includes(k))?k+'_ab':k;
+const PK=k=>(WHO==='ab'&&['todo','hist','exam','rev'].includes(k))?k+'_ab':k;
 const LS={get(k,d){try{const v=localStorage.getItem('air1_'+PK(k));return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('air1_'+PK(k),JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('air1_'+PK(k))}catch(e){}}};
 const QS=window.QS||[];const byId=Object.fromEntries(QS.map(q=>[q.id,q]));
 const SEC=144;const SUBN={phy:'Physics',chem:'Chemistry',math:'Mathematics'};
@@ -305,10 +324,10 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()
 const fmt=s=>{s=Math.max(0,s);return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':')};
 
 /* ---------- views ---------- */
-function show(v){['test','map','todo','info','result'].forEach(x=>$('v-'+x).classList.toggle('hidden',x!==v));
+function show(v){['test','notes','map','todo','info','result'].forEach(x=>$('v-'+x).classList.toggle('hidden',x!==v));
   ['v-ins','v-exam'].forEach(x=>$(x).classList.add('hidden'));$('tabs').classList.remove('hidden');$('topbar').classList.remove('hidden');
   document.querySelectorAll('#tabs button').forEach(x=>{if(x.dataset.v===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
-  if(v==='map')drawMap();if(v==='todo')renderTodo();if(v==='test')renderSetup();if(v==='info')renderInfo();window.scrollTo(0,0)}
+  if(v==='notes')renderNotes();if(v==='map')drawMap();if(v==='todo')renderTodo();if(v==='test')renderSetup();if(v==='info')renderInfo();window.scrollTo(0,0)}
 document.querySelectorAll('#tabs button').forEach(x=>x.addEventListener('click',()=>show(x.dataset.v)));
 function modal(text,btns){$('mText').textContent=text;$('mBtns').innerHTML='';btns.forEach(([l,cls,fn])=>{const e=document.createElement('button');e.textContent=l;if(cls)e.className=cls;e.onclick=()=>{$('modal').classList.add('hidden');fn&&fn()};$('mBtns').appendChild(e)});$('modal').classList.remove('hidden')}
 function segBind(boxSel,attr,fn){document.querySelectorAll(boxSel+' button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(boxSel+' button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));fn(b.dataset[attr])}))}
@@ -349,7 +368,7 @@ $('proceed').onclick=()=>{const c=pending;ex={ids:c.ids,secs:c.secs,name:c.name,
 /* ---------- exam ---------- */
 let ex=null,tick=null;
 function save(){LS.set('exam',ex)}
-function openExam(){$('v-ins').classList.add('hidden');['test','map','todo','info','result'].forEach(x=>$('v-'+x).classList.add('hidden'));$('tabs').classList.add('hidden');$('v-exam').classList.remove('hidden');
+function openExam(){$('v-ins').classList.add('hidden');['test','notes','map','todo','info','result'].forEach(x=>$('v-'+x).classList.add('hidden'));$('tabs').classList.add('hidden');$('v-exam').classList.remove('hidden');
   $('exName').textContent=ex.name;clearInterval(tick);tick=setInterval(()=>{ex.left--;if(ex.left%5===0)save();$('timer').textContent=fmt(ex.left);$('timer').classList.toggle('low',ex.left<300);if(ex.left<=0){clearInterval(tick);finish()}},1000);$('timer').textContent=fmt(ex.left);drawQ()}
 const secOf=i=>ex.secs.find(s=>i>=s.a&&i<s.b)||ex.secs[0];
 function status(i){const a=ex.ans[i]!=null,m=ex.mk[i];if(m&&a)return'am';if(m)return'mr';if(a)return'an';if(ex.vis[i])return'na';return'nv'}
@@ -395,7 +414,7 @@ function showResult(r){lastR=r;show('result');
   $('rTime').textContent=`${r.name} · time used ${Math.floor(r.used/60)} min ${r.used%60} s`;drawR()}
 function drawR(){const r=lastR;$('rList').innerHTML=r.res.map((x,k)=>({x,k})).filter(o=>rf==='all'||o.x.st!=='ok').map(({x,k})=>{const q=byId[x.id];
   const tg=x.st==='ok'?'<span class="tag t-ok">Correct</span>':x.st==='bad'?'<span class="tag t-bad">Wrong</span>':'<span class="tag t-na">Skipped</span>';
-  return `<div class="rv"><div class="row" style="justify-content:space-between"><b>Q${k+1} · ${esc(q.lab)}</b>${tg}</div><div class="muted">${esc(chName(q.ch))} · ${esc(q.tpl||'')}</div>${q.img?`<div class="qimg"><img loading="lazy" src="${esc(q.img)}" alt=""></div>`:`<div class="qtxt">${q.txt}</div>`}<div class="muted">Your answer: <b>${x.a!=null?esc(x.a):'—'}</b> · Correct answer: <b>${esc(q.a)}</b>${q.opt?' — '+esc(q.opt[+q.a-1]):''}</div></div>`}).join('')||'<p class="muted">All correct!</p>'}
+  return `<div class="rv"><div class="row" style="justify-content:space-between"><b>Q${k+1} · ${esc(q.lab)}</b>${tg}</div><div class="muted">${esc(chName(q.ch))} · ${esc(q.tpl||'')}</div>${q.img?`<div class="qimg"><img loading="lazy" src="${esc(q.img)}" alt=""></div>`:`<div class="qtxt">${q.txt}</div>`}<div class="muted">Your answer: <b>${x.a!=null?esc(x.a):'—'}</b> · Correct answer: <b>${esc(q.a)}</b>${q.opt?' — '+esc(q.opt[+q.a-1]):''}</div>${qNote(q.id,x.st!=='ok')}</div>`}).join('')||'<p class="muted">All correct!</p>'}
 segBind('#v-result .seg','f',v=>{rf=v;drawR()});
 $('rBack').onclick=()=>show('test');
 $('rWrong').onclick=()=>{const ids=lastR.res.filter(x=>x.st!=='ok').map(x=>x.id);if(!ids.length)return;const sorted=shuffle(ids).sort((a,b)=>byId[a].sub.localeCompare(byId[b].sub));const secs=[];['phy','chem','math'].forEach(s=>{const a=sorted.findIndex(i=>byId[i].sub===s);if(a<0)return;let b=a;while(b<sorted.length&&byId[sorted[b]].sub===s)b++;secs.push({n:SUBN[s],a,b})});showIns({ids:sorted,secs,name:'Retry: wrong + skipped',time:sorted.length*SEC})};
@@ -437,13 +456,30 @@ function renderTodo(){const D=LS.get('todo',{}),all=items(),done=all.filter(i=>D
   $('todoList').innerHTML=Object.entries(grp).map(([ch,its],n)=>{const d=its.filter(i=>D[i.k]).length;return `<details class="chc" ${d<its.length&&n<3?'open':''}><summary><h3><span>${esc(ch)}</span><span class="muted">${d}/${its.length}</span></h3><div class="bar" style="margin-top:6px"><i style="width:${100*d/its.length}%"></i></div></summary>${its.map(i=>`<label class="ck ${D[i.k]?'done':''}"><input type="checkbox" data-k="${esc(i.k)}" ${D[i.k]?'checked':''}><span>${esc(i.t)}</span></label>`).join('')}</details>`}).join('');
   $('todoList').querySelectorAll('input').forEach(x=>x.onchange=()=>{const D=LS.get('todo',{});if(x.checked)D[x.dataset.k]=1;else delete D[x.dataset.k];LS.set('todo',D);const open=[...$('todoList').querySelectorAll('details')].map(d=>d.open);renderTodo();$('todoList').querySelectorAll('details').forEach((d,i)=>d.open=open[i])})}
 
+/* ---------- notes ---------- */
+const NT=window.NOTES||{q:{},ch:{}};
+const fmtCodes=t=>esc(t).replace(/\[([BCTD]\d+)\]/g,'<span class="code">$1</span>');
+function qNote(id,open){const n=NT.q[id];if(!n)return '';
+  return `<details class="nb" ${open?'open':''}><summary>Notes for this question</summary><div class="ki">${esc(n.k)}</div><ul>${n.p.map(x=>`<li>${fmtCodes(x)}</li>`).join('')}</ul>${n.tr?`<div class="trk"><b>Trick:</b> ${esc(n.tr)}</div>`:''}</details>`}
+function renderNotes(){const ks=Object.keys(NT.ch).filter(k=>CHK.has(k));
+  $('nSel').innerHTML=ks.map(k=>`<option value="${k}">${esc(NT.ch[k].title)}</option>`).join('')+CH.filter(c=>!NT.ch[c[0]]).map(c=>`<option disabled>${esc(c[1])} — coming soon</option>`).join('');
+  if(!ks.length){$('nHead').innerHTML='<p class="muted">No notes yet.</p>';$('nBody').innerHTML='';return}
+  if(!ks.includes($('nSel').value))$('nSel').value=ks[0];drawNotes()}
+$('nSel').onchange=drawNotes;
+function drawNotes(){const k=$('nSel').value,c=NT.ch[k];if(!c)return;const R=LS.get('rev',{}),today=new Date().toISOString().slice(0,10),done=R[k]===today;
+  const ids=Object.keys(NT.q).filter(id=>byId[id]&&byId[id].ch===k);
+  $('nHead').innerHTML=`<h3>${esc(c.title)}</h3><p class="muted">${esc(c.note||'')}</p><div class="row"><button class="${done?'':'pri'}" id="revBtn">${done?'Revised today ✓':'Mark revised today'}</button>${ids.length?`<button class="red" id="nPrac">Practice these ${ids.length} questions</button>`:''}</div>${R[k]&&!done?`<p class="muted">Last revised: ${esc(R[k])}</p>`:''}`;
+  $('revBtn').onclick=()=>{const R=LS.get('rev',{});R[k]=today;LS.set('rev',R);drawNotes()};
+  if($('nPrac'))$('nPrac').onclick=()=>{const sub=byId[ids[0]].sub;showIns({ids:shuffle(ids.slice()),secs:[{n:SUBN[sub],a:0,b:ids.length}],name:c.title+' — practice',time:ids.length*SEC})};
+  $('nBody').innerHTML=c.sec.map(s=>`<section class="card"><h3>${esc(s.h)}</h3><div>${s.items.map(i=>`<div class="ni"><span class="code">${esc(i.id)}</span><div><b>${esc(i.t)}</b><div style="font-size:15px">${esc(i.b)}</div></div></div>`).join('')}</div></section>`).join('')}
+
 /* ---------- info ---------- */
 function renderInfo(){$('iCount').textContent=basePool().length+' ('+NAMES[WHO]+'\'s chapters)';$('iTable').innerHTML=['phy','chem','math'].map(s=>`<b>${SUBN[s]}:</b> `+CH.filter(c=>c[2]===s).map(c=>`${esc(c[1].replace(' (required extra)',''))} ${QS.filter(q=>q.ch===c[0]).length}`).join(' · ')).join('<br>')}
 $('resetAll').onclick=()=>modal('All data on this phone (to-do ticks, test history) will be deleted. Continue?',[['Yes, delete','red',()=>{['todo','hist','exam'].forEach(k=>LS.del(k));show('test')}],['No','',null]]);
 
 const NAMES={raj:'Rajendra',ab:'Abhay'};
 function pickWho(first){modal(first?'Who is using Air 1 on this phone? Each person gets their own chapters, tests and progress.':'Switch profile? Your progress stays saved for each profile.',[['Rajendra',WHO==='raj'?'pri':'',()=>setWho('raj')],['Abhay',WHO==='ab'?'pri':'',()=>setWho('ab')]].concat(first?[]:[['Cancel','',null]]))}
-function setWho(w){try{localStorage.setItem('air1_who',w)}catch(e){}if(w!==WHO)location.reload()}
+function setWho(w){try{localStorage.setItem('air1_who',w)}catch(e){}if(w!==WHO)location.reload();else $('who').textContent=NAMES[w]+' ⇄'}
 if(WHO==='ab')$('mNote').classList.remove('hidden');
 $('who').textContent=(NAMES[WHO]||'Choose')+' ⇄';$('who').onclick=()=>pickWho(false);
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
