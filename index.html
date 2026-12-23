@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Air 1</title>
+<meta name="claude:search" content="Air 1 is a personal JEE Main practice app. It holds previous-year questions as a timed mock test with a question palette and answer check, a prerequisite map of chapters, and a chapter to-do list with saved progress. It looks like a clean exam interface in black, white and red.">
+<meta name="theme-color" content="#111418">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--card:light-dark(#f3f4f6,#171b22);--card2:light-dark(#fff,#1e242d);--ink:light-dark(#111418,#eef1f5);--ink2:light-dark(#5b6470,#98a2b0);--line:light-dark(#d6dae0,#2d3542);--red:#e4002b;--ok:light-dark(#0f7a3e,#4fd18b);--bad:light-dark(#c4001f,#ff6b7f);--mark:light-dark(#6d28d9,#b69cff);--bl:light-dark(#2b59c3,#7ea2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 14px;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.red{background:var(--red);color:#fff;border-color:var(--red)}
+h1,h2,h3{margin:0;line-height:1.1}
+h2{font:800 26px/1.05 Archivo,sans-serif;font-stretch:112%}
+h3{font-size:17px}
+p{margin:0}
+.muted{color:var(--ink2);font-size:14.5px}
+main{max-width:860px;margin:0 auto;padding:16px 14px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 14px 8px}
+header.top div{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.logo{font:800 26px/1 Archivo,sans-serif;font-stretch:112%;letter-spacing:-.5px}
+.logo i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-left:2px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{border:0;background:none;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink2);min-height:52px}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button[aria-current=page]{color:var(--ink)}
+nav.tabs button[aria-current=page] svg{color:var(--red)}
+</style>
+<header class="top"><div><span class="logo">Air 1<i></i></span><span class="muted" id="sub">Safe zone practice</span></div></header>
+
+<main id="v-test">
+  <section class="card" id="setup">
+    <h2>Mock test</h2>
+    <p class="muted">JEE Main timing: 2.4 min har sawal (180 min / 75). Marking +4 / −1, numerical me bhi −1.</p>
+    <div class="row seg" role="group" aria-label="Test type">
+      <button id="m-ch" aria-pressed="true">Chapter-wise</button>
+      <button id="m-mix" aria-pressed="false">Mixed (safe zone)</button>
+    </div>
+    <label id="chWrap" style="display:flex;flex-direction:column;gap:4px"><span class="muted">Chapter</span><select id="chSel" style="width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card2);padding:8px 10px;font-size:16px"></select></label>
+    <div class="row seg" role="group" aria-label="Kitne sawal" id="nSeg">
+      <button data-n="10" aria-pressed="false">10</button>
+      <button data-n="25" aria-pressed="true">25</button>
+      <button data-n="50" aria-pressed="false">50</button>
+      <button data-n="0" aria-pressed="false">Saare</button>
+    </div>
+    <div class="row seg" role="group" aria-label="Kaun se saal">
+      <button id="y-all" aria-pressed="true">2002–2026</button>
+      <button id="y-new" aria-pressed="false">Sirf 2019–2026</button>
+    </div>
+    <p id="pool" class="muted"></p>
+    <div class="row"><button class="red" id="start">Test shuru karo</button><button id="resume" class="hidden">Adhoora test jaari rakho</button></div>
+  </section>
+  <section class="card" id="hist"><h3>Pichhle tests</h3><div id="histList" class="muted">Abhi koi test nahi diya.</div></section>
+</main>
+
+<style>
+#v-exam{max-width:860px;margin:0 auto;padding:10px 12px;display:flex;flex-direction:column;gap:12px}
+.ebar{display:flex;align-items:center;gap:10px;justify-content:space-between;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:4}
+.timer{font:700 22px/1 Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.timer.low{color:var(--red)}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.qimg{background:#fff;border-radius:10px;border:1px solid var(--line);overflow-x:auto}
+.qimg img{display:block;width:100%;min-width:560px;height:auto}
+.qimg.fit img{min-width:0}
+.zhint{font-size:13px;color:var(--ink2)}
+.qtxt{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16.5px}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.opts button{font-size:18px}
+.opts button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.topt{display:flex;flex-direction:column;gap:8px}
+.topt button{text-align:left;font-weight:500}
+.topt button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.numin{display:flex;gap:8px}
+.numin input{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card2);padding:8px 12px;font-size:18px}
+.enav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
+.pal button{padding:0;font-size:14px;min-height:40px}
+.pal .ans{background:var(--ok);color:#fff;border-color:var(--ok)}
+.pal .vis{background:var(--bad);color:#fff;border-color:var(--bad)}
+.pal .mk{background:var(--mark);color:#fff;border-color:var(--mark)}
+.pal .mk.ans{box-shadow:inset 0 -5px 0 var(--ok)}
+.pal .cur{outline:3px solid var(--red);outline-offset:1px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;color:var(--ink2)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.modal>div{background:var(--bg);border-radius:14px;padding:18px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:12px}
+</style>
+<section id="v-exam" class="hidden">
+  <div class="ebar"><span class="timer" id="timer">00:00</span><span class="muted" id="ecount"></span><button class="red" id="submitBtn">Submit</button></div>
+  <div class="qhead"><h3 id="qno">Q1</h3><span class="muted" id="qtype"></span></div>
+  <div id="qbody"></div>
+  <div id="ansArea"></div>
+  <div class="row"><button id="clearBtn">Clear</button><button id="markBtn">Mark for review</button></div>
+  <div class="enav"><button id="prevBtn">← Pichhla</button><button class="pri" id="nextBtn">Save &amp; Next →</button></div>
+  <div class="leg"><span><i style="background:var(--ok)"></i>Answered</span><span><i style="background:var(--bad)"></i>Dekha, answer nahi</span><span><i style="background:var(--mark)"></i>Review</span><span><i style="background:var(--card);border:1px solid var(--line)"></i>Nahi dekha</span></div>
+  <div class="pal" id="pal"></div>
+</section>
+
+<style>
+.big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.big div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.big b{display:block;font:800 26px/1.1 Archivo,sans-serif}
+.big span{font-size:13px;color:var(--ink2)}
+.rv{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--card2)}
+.rv .tag{font-size:13.5px;font-weight:600;padding:2px 8px;border-radius:7px;display:inline-block}
+.t-ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.t-bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.t-na{background:var(--card);color:var(--ink2)}
+@media(max-width:480px){.big{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<main id="v-result" class="hidden">
+  <section class="card"><h2 id="rScore"></h2><div class="big" id="rBig"></div><p class="muted" id="rTime"></p>
+    <div class="row"><button class="pri" id="rWrong">Galat + chhode hue dobara do</button><button id="rBack">Wapas</button></div></section>
+  <div class="row seg" role="group" aria-label="Filter"><button id="f-all" aria-pressed="true">Saare</button><button id="f-bad" aria-pressed="false">Sirf galat / chhode</button></div>
+  <div id="rList" style="display:flex;flex-direction:column;gap:10px"></div>
+</main>
+
+<style>
+.mwrap{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow-x:auto}
+#g{display:block}
+.lv{font:600 13px Archivo,sans-serif;fill:var(--ink2)}
+.nd rect{fill:var(--card2);stroke:var(--line);stroke-width:1.5}
+.nd.sz rect{stroke:var(--red)}.nd.a rect{stroke:var(--bl)}.nd.b rect{stroke-dasharray:5 4}
+.nd text{font:600 13px Archivo,sans-serif;fill:var(--ink);pointer-events:none}
+.nd circle{pointer-events:none}.nd{cursor:pointer}
+.ed{fill:none;stroke:var(--ink2);stroke-width:1.6;opacity:.75}.ed.h{stroke-dasharray:6 5}
+.dim .nd,.dim .ed{opacity:.18}.dim .on{opacity:1}
+.nd.sel rect{stroke:#f0b429;stroke-width:3.5}.ed.on{stroke:#f0b429;stroke-width:2.6}
+.mleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--ink2);align-items:center}
+.mleg span{display:flex;gap:6px;align-items:center}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block}
+.ln{width:30px;border-top:3px solid var(--ink);display:inline-block}.ln.h{border-top-style:dashed}
+.tpl{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card2);display:flex;flex-direction:column;gap:6px}
+.pr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:14.5px}
+.tg{font-size:12px;font-weight:700;padding:2px 7px;border-radius:6px;white-space:nowrap;height:max-content}
+.tg.b{background:var(--card);color:var(--ink2);border:1px solid var(--line)}.tg.s{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.tg.o{background:color-mix(in srgb,var(--bl) 18%,transparent);color:var(--bl)}.tg.f{background:#fbefd2;color:#7a5200}
+</style>
+<main id="v-map" class="hidden">
+  <h2>Prerequisite map</h2>
+  <div class="row seg" role="group" aria-label="Subject"><button data-s="phy" aria-pressed="true">Physics</button><button data-s="chem" aria-pressed="false">Chemistry</button><button data-s="math" aria-pressed="false">Maths</button></div>
+  <div class="mleg"><span><i class="dot" style="background:var(--red)"></i>Mera safe zone</span><span><i class="dot" style="background:var(--bl)"></i>Zaroori extra (sirf template part)</span><span><i class="dot" style="background:var(--ink2)"></i>Basic</span><span><i class="ln"></i>Required</span><span><i class="ln h"></i>Helpful</span></div>
+  <div class="mwrap"><svg id="g" role="img" aria-label="Prerequisite graph"></svg></div>
+  <p class="muted">Bayen se dayen padho. Chapter pe tap karo, uski chain aur neeche templates dikhenge.</p>
+  <section class="card" id="mInfo"><p class="muted">Kisi chapter pe tap karo.</p></section>
+</main>
+
+<style>
+.sub{display:flex;flex-direction:column;gap:10px}
+.chc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.chc h3{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red)}
+.ck{display:flex;gap:10px;align-items:flex-start;font-size:15px;padding:4px 0;cursor:pointer}
+.ck input{width:22px;height:22px;flex:none;accent-color:var(--red);margin-top:1px}
+.ck.done span{color:var(--ink2);text-decoration:line-through}
+details summary{cursor:pointer;list-style:none}
+details summary::-webkit-details-marker{display:none}
+</style>
+<main id="v-todo" class="hidden">
+  <h2>To-do (sequence me)</h2>
+  <section class="card"><div class="row" style="justify-content:space-between"><b id="tAll"></b><span class="muted">Is phone me save hota hai</span></div><div class="bar"><i id="tBar" style="width:0"></i></div></section>
+  <div class="row seg" role="group" aria-label="Subject"><button data-t="phy" aria-pressed="true">Physics</button><button data-t="chem" aria-pressed="false">Chemistry</button><button data-t="math" aria-pressed="false">Maths</button></div>
+  <div class="sub" id="todoList"></div>
+</main>
+
+<nav class="tabs" aria-label="Sections">
+  <button data-v="test" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Test</button>
+  <button data-v="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7 7.5l4 8.5M17 7.5l-4 8.5"/></svg>Map</button>
+  <button data-v="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l2 2 3-3M4 13l2 2 3-3M12 7h8M12 14h8M12 20h8"/></svg>To-do</button>
+  <button data-v="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Info</button>
+</nav>
+
+<main id="v-info" class="hidden">
+  <h2>Air 1 ke baare me</h2>
+  <section class="card">
+    <p>Abhi app me <b id="iCount"></b> sawal hain: <b>Units &amp; Dimensions</b> ke saare template PYQs (2002–2026 Jan). Baaki safe zone chapters ek-ek karke judenge.</p>
+    <p class="muted">Sawal MathonGo ki PYQ PDFs se liye gaye hain. Answer key khud solve karke check ki hai. 2026 January ke sawal typed text me hain.</p>
+    <p class="muted">Home screen pe lagane ke liye: Chrome menu (⋮) → "Add to Home screen". Progress har phone me alag save hota hai.</p>
+    <button id="resetAll">Is phone ka saara data mitao</button>
+  </section>
+</main>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true"><div><p id="mText"></p><div class="row" id="mBtns"></div></div></div>
+
+<script src="data.js"></script>
+<script src="mapdata.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem('air1_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('air1_'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('air1_'+k)}catch(e){}}};
+const QS=window.QS||[];
+const SEC_PER_Q=144;
+
+// Safe zone chapters (sequence) — id, naam, subject, map id, PYQ count (template), test key
+const CH=[
+ ['units','Units & Dimensions','phy','uni',115],['els','Electrostatics','phy','els',185],['emw','EM Waves','phy','emw',108],['ray','Ray Optics','phy','ray',128],['wop','Wave Optics','phy','wop',54],['dua','Dual Nature','phy','dua',118],['sem','Semiconductors','phy','sem',81],
+ ['mol','Mole Concept (zaroori extra)','chem','mol',139],['atm','Atomic Structure','chem','atm',125],['per','Periodic Table','chem','per',143],['bon','Chemical Bonding (zaroori extra)','chem','bon',136],['dfb','d & f Block (zaroori extra)','chem','dfb',48],['coo','Coordination Compounds','chem','coo',191],['sol','Solutions','chem','sol',165],['kin','Chemical Kinetics','chem','kin',131],['hyd','Hydrocarbons (zaroori extra)','chem','hyd',64],['ami','Amines (zaroori extra)','chem','ami',24],['poc','POC','chem','poc',138],['bio','Biomolecules','chem','bio',176],
+ ['seq','Sequence & Series','math','seq',137],['pnc','P&C','math','pnc',100],['bin','Binomial','math','bin',127],['mat','Matrices + Determinants','math','mat',123],['d3','3D + Vectors','math','d3',292]];
+const avail=k=>QS.filter(q=>q.ch===k);
+
+/* ---------- views ---------- */
+let view='test';
+function show(v){view=v;['test','map','todo','info'].forEach(x=>$('v-'+x).classList.toggle('hidden',x!==v));
+  $('v-exam').classList.add('hidden');$('v-result').classList.add('hidden');
+  document.querySelectorAll('nav.tabs button').forEach(x=>{if(x.dataset.v===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
+  document.querySelector('nav.tabs').classList.remove('hidden');
+  if(v==='map')drawMap();if(v==='todo')renderTodo();if(v==='test')renderSetup();window.scrollTo(0,0);}
+document.querySelectorAll('nav.tabs button').forEach(x=>x.addEventListener('click',()=>show(x.dataset.v)));
+function modal(text,btns){$('mText').textContent=text;$('mBtns').innerHTML='';btns.forEach(([l,cls,fn])=>{const e=document.createElement('button');e.textContent=l;if(cls)e.className=cls;e.onclick=()=>{$('modal').classList.add('hidden');fn&&fn()};$('mBtns').appendChild(e)});$('modal').classList.remove('hidden');}
+
+/* ---------- setup ---------- */
+let mode='ch',nPick=25,yNew=false;
+function seg(ids,on){ids.forEach(i=>$(i).setAttribute('aria-pressed',String(i===on)))}
+$('m-ch').onclick=()=>{mode='ch';seg(['m-ch','m-mix'],'m-ch');renderSetup()};
+$('m-mix').onclick=()=>{mode='mix';seg(['m-ch','m-mix'],'m-mix');renderSetup()};
+$('y-all').onclick=()=>{yNew=false;seg(['y-all','y-new'],'y-all');renderSetup()};
+$('y-new').onclick=()=>{yNew=true;seg(['y-all','y-new'],'y-new');renderSetup()};
+document.querySelectorAll('#nSeg button').forEach(x=>x.onclick=()=>{nPick=+x.dataset.n;document.querySelectorAll('#nSeg button').forEach(y=>y.setAttribute('aria-pressed',String(y===x)));renderSetup()});
+$('chSel').innerHTML=CH.map(c=>{const n=avail(c[0]).length;return `<option value="${c[0]}"${n?'':' disabled'}>${esc(c[1])} — ${n?n+' sawal':'jald aayega'}</option>`}).join('');
+$('chSel').onchange=renderSetup;
+function pool(){let p=mode==='ch'?avail($('chSel').value):QS.slice();if(yNew)p=p.filter(q=>q.y>=2019);return p}
+function renderSetup(){
+  $('chWrap').classList.toggle('hidden',mode!=='ch');
+  const p=pool(),n=nPick&&nPick<p.length?nPick:p.length;
+  $('pool').textContent=`${p.length} sawal available · test me ${n} sawal · time ${Math.round(n*SEC_PER_Q/60)} min`;
+  $('resume').classList.toggle('hidden',!LS.get('exam',null));
+  const H=LS.get('hist',[]);
+  $('histList').innerHTML=H.length?H.slice().reverse().slice(0,15).map(h=>`<div>${esc(h.d)} · ${esc(h.name)} · <b>${h.score}/${h.max}</b> (${h.c} sahi, ${h.w} galat)</div>`).join(''):'Abhi koi test nahi diya.';
+}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+$('start').onclick=()=>{const p=shuffle(pool());const n=nPick&&nPick<p.length?nPick:p.length;if(!n)return;
+  const name=mode==='ch'?CH.find(c=>c[0]===$('chSel').value)[1]:'Mixed safe zone';startExam(p.slice(0,n).map(q=>q.id),name)};
+$('resume').onclick=()=>{ex=LS.get('exam',null);if(ex)openExam()};
+
+/* ---------- exam ---------- */
+let ex=null,tick=null;
+const byId=Object.fromEntries(QS.map(q=>[q.id,q]));
+function startExam(ids,name){ex={ids,name,cur:0,ans:{},mk:{},vis:{0:1},left:ids.length*SEC_PER_Q,total:ids.length*SEC_PER_Q,started:Date.now()};save();openExam()}
+function save(){LS.set('exam',ex)}
+function openExam(){['test','map','todo','info'].forEach(x=>$('v-'+x).classList.add('hidden'));$('v-result').classList.add('hidden');$('v-exam').classList.remove('hidden');document.querySelector('nav.tabs').classList.add('hidden');
+  clearInterval(tick);tick=setInterval(()=>{ex.left--;if(ex.left%5===0)save();drawTimer();if(ex.left<=0){clearInterval(tick);finish()}},1000);drawTimer();drawQ()}
+function drawTimer(){const s=Math.max(0,ex.left);$('timer').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');$('timer').classList.toggle('low',s<120)}
+function drawQ(){const i=ex.cur,q=byId[ex.ids[i]];ex.vis[i]=1;
+  $('qno').textContent='Q'+(i+1);$('ecount').textContent=(i+1)+' / '+ex.ids.length;$('qtype').textContent=q.t==='num'?'Numerical':'Single correct';
+  $('qbody').innerHTML=q.img?`<div class="qimg${LS.get('fit',false)?' fit':''}" id="qi"><img src="${esc(q.img)}" alt="Question ${i+1}"></div><p class="zhint">Sawal pe tap: bada / screen-fit · sideways scroll ho sakta hai</p>`:`<div class="qtxt">${q.txt}</div>`;
+  if($('qi'))$('qi').onclick=()=>{const f=!LS.get('fit',false);LS.set('fit',f);$('qi').classList.toggle('fit',f)};
+  const a=ex.ans[i];
+  if(q.t==='num'){$('ansArea').innerHTML=`<div class="numin"><input id="numIn" inputmode="decimal" placeholder="Answer likho" value="${a!=null?esc(a):''}"><button id="numOk" class="pri">Save</button></div>`;
+    $('numOk').onclick=()=>{const v=$('numIn').value.trim();if(v)ex.ans[i]=v;else delete ex.ans[i];save();pal()};}
+  else if(q.opt){$('ansArea').innerHTML=`<div class="topt">${q.opt.map((o,k)=>`<button data-k="${k+1}" aria-pressed="${a==String(k+1)}">(${k+1}) ${esc(o)}</button>`).join('')}</div>`;}
+  else{$('ansArea').innerHTML=`<div class="opts">${[1,2,3,4].map(k=>`<button data-k="${k}" aria-pressed="${a==String(k)}">(${k})</button>`).join('')}</div>`;}
+  $('ansArea').querySelectorAll('button[data-k]').forEach(btn=>btn.onclick=()=>{ex.ans[i]=btn.dataset.k;$('ansArea').querySelectorAll('button[data-k]').forEach(x=>x.setAttribute('aria-pressed',String(x===btn)));save();pal()});
+  $('markBtn').textContent=ex.mk[i]?'Review hatao':'Mark for review';$('prevBtn').disabled=i===0;
+  $('nextBtn').textContent=i===ex.ids.length-1?'Save':'Save & Next →';save();pal();}
+function pal(){$('pal').innerHTML=ex.ids.map((_,k)=>{let c=[];if(ex.ans[k]!=null)c.push('ans');else if(ex.vis[k])c.push('vis');if(ex.mk[k])c.push('mk');if(k===ex.cur)c.push('cur');return `<button class="${c.join(' ')}" data-k="${k}" aria-label="Question ${k+1}">${k+1}</button>`}).join('');
+  $('pal').querySelectorAll('button').forEach(x=>x.onclick=()=>{stashNum();ex.cur=+x.dataset.k;drawQ();window.scrollTo(0,0)})}
+function stashNum(){const n=$('numIn');if(n){const v=n.value.trim();if(v)ex.ans[ex.cur]=v;else delete ex.ans[ex.cur]}}
+$('prevBtn').onclick=()=>{stashNum();if(ex.cur>0){ex.cur--;drawQ();window.scrollTo(0,0)}};
+$('nextBtn').onclick=()=>{stashNum();if(ex.cur<ex.ids.length-1){ex.cur++;drawQ();window.scrollTo(0,0)}else{save();pal()}};
+$('clearBtn').onclick=()=>{delete ex.ans[ex.cur];drawQ()};
+$('markBtn').onclick=()=>{stashNum();ex.mk[ex.cur]=!ex.mk[ex.cur];drawQ()};
+$('submitBtn').onclick=()=>{stashNum();const left=ex.ids.length-Object.keys(ex.ans).length;modal(`Submit karna hai? ${left} sawal abhi bhi khaali hain.`,[['Haan, submit','red',finish],['Nahi','',null]])};
+const same=(q,a)=>q.t==='num'?Math.abs(parseFloat(a)-parseFloat(q.a))<1e-6:String(a)===String(q.a);
+function finish(){clearInterval(tick);stashNum();let c=0,w=0,u=0;const res=ex.ids.map((id,k)=>{const q=byId[id],a=ex.ans[k];const st=a==null?'na':same(q,a)?'ok':'bad';if(st==='ok')c++;else if(st==='bad')w++;else u++;return{id,a,st}});
+  const r={name:ex.name,res,c,w,u,score:4*c-w,max:4*ex.ids.length,used:ex.total-Math.max(0,ex.left),d:new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short'})};
+  const H=LS.get('hist',[]);H.push({d:r.d,name:r.name,score:r.score,max:r.max,c,w});LS.set('hist',H.slice(-50));LS.set('last',r);LS.del('exam');ex=null;showResult(r)}
+let rf='all',lastR=null;
+function showResult(r){lastR=r;['test','map','todo','info'].forEach(x=>$('v-'+x).classList.add('hidden'));$('v-exam').classList.add('hidden');$('v-result').classList.remove('hidden');document.querySelector('nav.tabs').classList.remove('hidden');
+  $('rScore').textContent=`${r.score} / ${r.max}`;
+  const att=r.c+r.w;$('rBig').innerHTML=[[r.c,'Sahi'],[r.w,'Galat'],[r.u,'Chhode'],[att?Math.round(100*r.c/att)+'%':'—','Accuracy']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  $('rTime').textContent=`${r.name} · time liya ${Math.floor(r.used/60)} min ${r.used%60} s`;
+  drawR();window.scrollTo(0,0)}
+function drawR(){const r=lastR;$('rList').innerHTML=r.res.map((x,k)=>({x,k})).filter(o=>rf==='all'||o.x.st!=='ok').map(({x,k})=>{const q=byId[x.id];
+  const tg=x.st==='ok'?'<span class="tag t-ok">Sahi</span>':x.st==='bad'?'<span class="tag t-bad">Galat</span>':'<span class="tag t-na">Chhoda</span>';
+  return `<div class="rv"><div class="row" style="justify-content:space-between"><b>Q${k+1} · ${esc(q.lab)}</b>${tg}</div>${q.img?`<div class="qimg"><img loading="lazy" src="${esc(q.img)}" alt=""></div>`:`<div class="qtxt">${q.txt}</div>`}<div class="muted">Tumhara: <b>${x.a!=null?esc(x.a):'—'}</b> · Sahi answer: <b>${esc(q.a)}</b>${q.opt?' — '+esc(q.opt[+q.a-1]):''}</div></div>`}).join('')||'<p class="muted">Sab sahi! 🎯</p>'}
+$('f-all').onclick=()=>{rf='all';seg(['f-all','f-bad'],'f-all');drawR()};
+$('f-bad').onclick=()=>{rf='bad';seg(['f-all','f-bad'],'f-bad');drawR()};
+$('rBack').onclick=()=>show('test');
+$('rWrong').onclick=()=>{const ids=lastR.res.filter(x=>x.st!=='ok').map(x=>x.id);if(ids.length)startExam(shuffle(ids),'Galat wale dobara')};
+
+/* ---------- map ---------- */
+const KEEP={chem:['log','goc','fg','mol','atm','kin','hyd','ami','per','dfb','sol','bio','bon','poc','coo'],phy:['mt','tr','uni','els','ray','sem','emw','wop','dua'],math:['seq','pnc','mat','bin','d3']};
+const NS='http://www.w3.org/2000/svg';let msub='phy',msel=null,mcur=null;
+document.querySelectorAll('#v-map .seg button').forEach(x=>x.onclick=()=>{msub=x.dataset.s;document.querySelectorAll('#v-map .seg button').forEach(y=>y.setAttribute('aria-pressed',String(y===x)));drawMap()});
+function mdata(){const d=window.MAPD[msub],k=new Set(KEEP[msub]);const ns=d.n.filter(n=>k.has(n[0])),es=d.e.filter(e=>k.has(e[0])&&k.has(e[1]));const lv={};
+  const get=id=>{if(lv[id]!=null)return lv[id];const n=ns.find(x=>x[0]===id);const ps=es.filter(e=>e[1]===id);if(n[2]==='b'&&!ps.length)return lv[id]=0;lv[id]=ps.length?1+Math.max(...ps.map(e=>get(e[0]))):1;return lv[id]};ns.forEach(n=>get(n[0]));return{ns,es,lv,c:d.c}}
+function mk(n,a,p,t){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;(p||$('g')).appendChild(e);return e}
+function drawMap(){const svg=$('g');mcur=mdata();const{ns,es,lv}=mcur;while(svg.firstChild)svg.removeChild(svg.firstChild);
+  const BW=170,BH=46,CW=206,RH=60,PX=10,PY=32,pos={},cols={};ns.forEach(n=>(cols[lv[n[0]]]=cols[lv[n[0]]]||[]).push(n));const L=Math.max(...Object.keys(cols).map(Number));let rows=0;
+  for(let l=0;l<=L;l++){(cols[l]||[]).sort((a,b)=>a[3]-b[3]).forEach((n,i)=>pos[n[0]]={x:PX+l*CW,y:PY+i*RH});rows=Math.max(rows,(cols[l]||[]).length)}
+  const W=PX*2+L*CW+BW,H=PY+rows*RH;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('width',W);svg.setAttribute('height',H);
+  for(let l=0;l<=L;l++)mk('text',{x:PX+l*CW+BW/2,y:20,'text-anchor':'middle','class':'lv'},null,l===0?'Foundation':'Level '+l);
+  es.forEach(e=>{const a=pos[e[0]],b=pos[e[1]],x1=a.x+BW,y1=a.y+BH/2,x2=b.x,y2=b.y+BH/2,m=(x1+x2)/2;mk('path',{d:`M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}`,'class':'ed'+(e[2]==='h'?' h':''),'data-a':e[0],'data-b':e[1]})});
+  ns.forEach(n=>{const p=pos[n[0]],g=mk('g',{'class':'nd '+n[2],'data-id':n[0],tabindex:0,role:'button','aria-label':n[1]});mk('rect',{x:p.x,y:p.y,width:BW,height:BH,rx:9},g);
+    mk('circle',{cx:p.x+13,cy:p.y+BH/2,r:5,fill:n[2]==='sz'?'var(--red)':n[2]==='a'?'var(--bl)':'var(--ink2)'},g);
+    let l1='',l2='';for(const w of n[1].split(' ')){if((l1+' '+w).trim().length<=18&&!l2)l1=(l1+' '+w).trim();else l2=(l2+' '+w).trim()}if(l2.length>20)l2=l2.slice(0,19)+'…';
+    if(l2){mk('text',{x:p.x+25,y:p.y+20},g,l1);mk('text',{x:p.x+25,y:p.y+36},g,l2)}else mk('text',{x:p.x+25,y:p.y+28},g,l1);
+    g.onclick=()=>mpick(n[0]);g.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();mpick(n[0])}}});
+  msel=null;svg.classList.remove('dim');$('mInfo').innerHTML='<p class="muted">Kisi chapter pe tap karo.</p>'}
+function chain(id,up){const out=new Set(),st=[id];while(st.length){const x=st.pop();mcur.es.forEach(e=>{const f=up?e[1]:e[0],t=up?e[0]:e[1];if(f===x&&!out.has(t)){out.add(t);st.push(t)}})}return out}
+const TG={b:['b','BASIC'],s:['s','ISI CH'],f:['f','FORMULA']};
+function mpick(id){const svg=$('g');if(msel===id){drawMap();return}msel=id;const all=new Set([id,...chain(id,true),...chain(id,false)]);svg.classList.add('dim');
+  svg.querySelectorAll('.nd').forEach(g=>{g.classList.toggle('on',all.has(g.dataset.id));g.classList.toggle('sel',g.dataset.id===id)});
+  svg.querySelectorAll('.ed').forEach(p=>p.classList.toggle('on',all.has(p.dataset.a)&&all.has(p.dataset.b)));
+  const n=mcur.ns.find(x=>x[0]===id),tps=mcur.c[id]||[],pre=mcur.es.filter(e=>e[1]===id).map(e=>mcur.ns.find(x=>x[0]===e[0])[1]+(e[2]==='h'?' (helpful)':''));
+  $('mInfo').innerHTML=`<h3>${esc(n[1])}</h3><p class="muted"><b>Pehle:</b> ${pre.length?esc(pre.join(', ')):'kuch nahi'}</p>`+(tps.length?tps.map(t=>`<div class="tpl"><b>${esc(t[0])}</b>${t[1].length?`<div class="pr">${t[1].map(p=>`<span class="tg ${p[0]==='o'?'o':TG[p[0]][0]}">${esc(p[0]==='o'?p[2].toUpperCase():TG[p[0]][1])}</span><span>${esc(p[1])}</span>`).join('')}</div>`:'<span class="muted">Kuch pehle nahi chahiye.</span>'}</div>`).join(''):'<p class="muted">Basic topic — sirf template wala hissa aana chahiye.</p>')}
+
+/* ---------- to-do ---------- */
+const STEP0={phy:['Vectors: add, dot, cross','Basic integration (∫xⁿ dx)','Trig basics (sin, cos, cos²)'],chem:['log / ln basics','GOC + IUPAC basics','Functional groups pehchanna'],math:[]};
+let tsub='phy';
+document.querySelectorAll('#v-todo .seg button').forEach(x=>x.onclick=()=>{tsub=x.dataset.t;document.querySelectorAll('#v-todo .seg button').forEach(y=>y.setAttribute('aria-pressed',String(y===x)));renderTodo()});
+function items(){const out=[];['phy','chem','math'].forEach(s=>{STEP0[s].forEach((t,i)=>out.push({s,ch:'Step 0 — Basics',k:`b_${s}_${i}`,t}));
+  CH.filter(c=>c[2]===s).forEach(c=>{const tp=(window.MAPD[s].c[c[3]]||[]);tp.forEach((t,i)=>out.push({s,ch:c[1],cid:c[0],k:`t_${c[0]}_${i}`,t:'Template: '+t[0]}));out.push({s,ch:c[1],cid:c[0],k:`p_${c[0]}`,t:`PYQ test (${c[4]} sawal) — 90%+ sahi`})})});return out}
+function renderTodo(){const D=LS.get('todo',{}),all=items(),done=all.filter(i=>D[i.k]).length;$('tAll').textContent=`${done} / ${all.length} kaam ho gaye`;$('tBar').style.width=(all.length?100*done/all.length:0)+'%';
+  const grp={};all.filter(i=>i.s===tsub).forEach(i=>(grp[i.ch]=grp[i.ch]||[]).push(i));
+  $('todoList').innerHTML=Object.entries(grp).map(([ch,its],n)=>{const d=its.filter(i=>D[i.k]).length;return `<details class="chc" ${d<its.length&&n<3?'open':''}><summary><h3><span>${esc(ch)}</span><span class="muted">${d}/${its.length}</span></h3><div class="bar" style="margin-top:6px"><i style="width:${100*d/its.length}%"></i></div></summary>${its.map(i=>`<label class="ck ${D[i.k]?'done':''}"><input type="checkbox" data-k="${esc(i.k)}" ${D[i.k]?'checked':''}><span>${esc(i.t)}</span></label>`).join('')}</details>`}).join('');
+  $('todoList').querySelectorAll('input').forEach(x=>x.onchange=()=>{const D=LS.get('todo',{});if(x.checked)D[x.dataset.k]=1;else delete D[x.dataset.k];LS.set('todo',D);const open=[...$('todoList').querySelectorAll('details')].map(d=>d.open);renderTodo();$('todoList').querySelectorAll('details').forEach((d,i)=>d.open=open[i])})}
+
+/* ---------- info ---------- */
+$('iCount').textContent=QS.length;
+$('resetAll').onclick=()=>modal('Is phone ka saara data (to-do ticks, test history) mit jayega. Pakka?',[['Haan, mitao','red',()=>{['todo','hist','last','exam'].forEach(k=>LS.del(k));show('test')}],['Nahi','',null]]);
+
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+show('test');
+if(LS.get('exam',null))modal('Ek test adhoora hai. Jaari rakhein?',[['Haan','pri',()=>{ex=LS.get('exam',null);openExam()}],['Baad me','',null]]);
+}
+</script>
+</body>
+</html>
