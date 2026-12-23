@@ -79,7 +79,7 @@ nav.tabs button[aria-current=page] svg{color:var(--red)}
     <div class="row"><button class="red" id="start">Start test</button><button id="resume" class="hidden">Resume unfinished test</button></div>
   </section>
   <section class="card"><h3>📊 My analysis</h3><div id="anaBox"></div></section>
-  <section class="card"><h3>Past tests</h3><div id="histList" class="muted">No tests yet.</div></section>
+  <section class="card"><h3>Past tests</h3><p class="muted" style="margin:0">Tap “Open solutions” to see any old test again with answers, notes and basics.</p><div id="histList" class="muted">No tests yet.</div></section>
 </main>
 
 <!-- ===== exam ===== -->
@@ -209,6 +209,7 @@ details summary::-webkit-details-marker{display:none}
 .nh2{font-weight:700;font-size:14px;color:var(--ink2);margin-top:4px}
 .sgh{margin:14px 0 4px;font-size:18px}.sgc{font-weight:700;color:var(--bl);margin:10px 0 4px;font-size:14px}#starBtns.hidden{display:none!important}
 .why{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}.why .muted{width:100%;font-size:13px}#anaBox h4{margin:12px 0 6px}
+.hrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}.hrow .gon{margin:0;padding:6px 10px;font-size:13px}
 .gon{border:0;background:var(--bl);color:#fff;border-radius:6px;padding:2px 8px;min-height:0;font:700 12px Archivo,sans-serif;margin-left:6px;cursor:pointer;vertical-align:middle}.ni.hl{outline:3px solid var(--bl);outline-offset:4px;border-radius:8px}#backR{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:50;background:var(--bl);color:#fff;border:0;border-radius:99px;padding:10px 18px;font-weight:700;box-shadow:0 4px 14px #0004}
 .st{border:1px solid var(--line);background:var(--card2);border-radius:8px;padding:3px 9px;min-height:0;font:700 13px Archivo,sans-serif;cursor:pointer;color:var(--ink2)}.st.on{background:#fbefd2;color:#7a5200;border-color:#e3b341}
 .cb{border:0;background:none;padding:0 2px;min-height:0;font:700 12px Archivo,sans-serif;color:var(--bl);text-decoration:underline;cursor:pointer}
@@ -320,7 +321,7 @@ function renderSetup(){
   if(mode==='full'){$('pool').textContent=`75 questions (25 each: 20 MCQ + 5 numerical) from all safe-zone chapters · 180 min`}
   else{const p=pool(),n=nPick&&nPick<p.length?nPick:p.length;$('pool').textContent=`${p.length} available · this test: ${n} questions · ${Math.round(n*SEC/60)} min`}
   $('resume').classList.toggle('hidden',!LS.get('exam',null));
-  renderAna();const H=LS.get('hist',[]);$('histList').innerHTML=H.length?H.slice().reverse().slice(0,20).map(h=>`<div>${esc(h.d)} · ${esc(h.name)} · <b>${h.score}/${h.max}</b> (${h.c} correct, ${h.w} wrong)</div>`).join(''):'No tests yet.'}
+  renderAna();const H=LS.get('hist',[]);$('histList').innerHTML=H.length?H.map((h,i)=>[h,i]).reverse().map(([h,i])=>`<div class="hrow"><span>${esc(h.d)} · ${esc(h.name)} · <b>${h.score}/${h.max}</b> (${h.c} correct, ${h.w} wrong)</span>${h.res?`<button class="gon" data-hist="${i}">Open solutions →</button>`:'<span class="muted" style="font-size:12px">(old test, solutions not saved)</span>'}</div>`).join(''):'No tests yet.';$('histList').querySelectorAll('[data-hist]').forEach(b=>b.onclick=()=>{const h=LS.get('hist',[])[+b.dataset.hist];if(!h||!h.res)return;showResult({name:h.name,d:h.d,c:h.c,w:h.w,u:h.u??0,sec:h.sec||[],score:h.score,max:h.max,used:h.used||0,res:h.res.filter(x=>byId[x[0]]).map(x=>({id:x[0],a:x[1],st:x[2],t:x[3]}))})})}
 function pickFull(){const secs=[],ids=[];['phy','chem','math'].forEach(s=>{const p=basePool().filter(q=>q.sub===s);const mc=shuffle(p.filter(q=>q.t==='mcq')),nu=shuffle(p.filter(q=>q.t==='num'));let a=mc.slice(0,20),b=nu.slice(0,5);if(b.length<5)a=mc.slice(0,25-b.length);const st=ids.length;[...a,...b].forEach(q=>ids.push(q.id));secs.push({n:SUBN[s],a:st,b:ids.length})});return{ids,secs}}
 $('start').onclick=()=>{let cfg;
   if(mode==='full'){const f=pickFull();cfg={ids:f.ids,secs:f.secs,name:'Full Mock (JEE Main pattern)',time:180*60}}
@@ -362,7 +363,7 @@ const same=(q,a)=>q.t==='num'?Math.abs(parseFloat(a)-parseFloat(q.a))<1e-6:Strin
 function finish(){clearInterval(tick);stashNum();let c=0,w=0,u=0;const res=ex.ids.map((id,k)=>{const q=byId[id],a=ex.ans[k];const st=a==null?'na':same(q,a)?'ok':'bad';if(st==='ok')c++;else if(st==='bad')w++;else u++;return{id,a,st,t:(ex.tq||{})[k]||0}});
   const sec=ex.secs.map(s=>{let sc=0,cc=0,ww=0;for(let k=s.a;k<s.b;k++){if(res[k].st==='ok'){sc+=4;cc++}else if(res[k].st==='bad'){sc--;ww++}}return{n:s.n,sc,cc,ww,max:4*(s.b-s.a)}});
   const r={name:ex.name,res,c,w,u,sec,score:4*c-w,max:4*ex.ids.length,used:ex.total-Math.max(0,ex.left),d:new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short'})};
-  recordAtt(res);const H=LS.get('hist',[]);H.push({d:r.d,name:r.name,score:r.score,max:r.max,c,w});LS.set('hist',H.slice(-60));LS.del('exam');ex=null;showResult(r)}
+  recordAtt(res);const H=LS.get('hist',[]);H.push({d:r.d,name:r.name,score:r.score,max:r.max,c,w,u:r.u,used:r.used,sec:r.sec,res:r.res.map(x=>[x.id,x.a,x.st,x.t])});LS.set('hist',H.slice(-60));LS.del('exam');ex=null;showResult(r)}
 let rf='all',lastR=null;
 function showResult(r){lastR=r;show('result');
   $('rScore').textContent=`Score ${r.score} / ${r.max}`;const att=r.c+r.w;
