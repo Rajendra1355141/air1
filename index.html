@@ -52,7 +52,7 @@ nav.tabs button svg{width:22px;height:22px}
 nav.tabs button[aria-current=page]{color:var(--ink)}
 nav.tabs button[aria-current=page] svg{color:var(--red)}
 </style>
-<header class="top" id="topbar"><div><span class="logo">Air 1<i></i></span><span class="muted">Safe zone practice</span></div></header>
+<header class="top" id="topbar"><div><span class="logo">Air 1<i></i></span><span class="muted">Safe zone practice</span><button id="who" style="margin-left:auto;min-height:36px;padding:4px 12px;font-size:14px"></button></div></header>
 
 <main id="v-test">
   <section class="card">
@@ -236,6 +236,7 @@ nav.tabs button[aria-current=page] svg{color:var(--red)}
   <div class="mleg"><span><i class="dot" style="background:var(--red)"></i>My safe zone</span><span><i class="dot" style="background:var(--bl)"></i>Required extra (template part only)</span><span><i class="dot" style="background:var(--ink2)"></i>Basic</span><span><i class="ln"></i>Required</span><span><i class="ln h"></i>Helpful</span></div>
   <div class="mwrap"><svg id="g" role="img" aria-label="Prerequisite graph"></svg></div>
   <p class="muted">Read left to right. Tap a chapter to highlight its chain and see its templates below.</p>
+  <p class="muted hidden" id="mNote">This map covers the chapters shared with Rajendra. Abhay's other chapters (Current Electricity, Magnetism, Electrochemistry, DE, etc.) are not on the map yet; their templates are in the To-do tab.</p>
   <section class="card" id="mInfo"><p class="muted">Tap a chapter.</p></section>
 </main>
 
@@ -263,6 +264,7 @@ details summary::-webkit-details-marker{display:none}
   <section class="card">
     <p>The app has <b id="iCount"></b> previous-year questions from the safe-zone template topics (2002 – Jan 2026).</p>
     <div id="iTable" class="muted"></div>
+    <p class="muted">For Abhay's extra chapters (Errors, Capacitance, Current Electricity, Magnetism, Thermo + KTG, Fluids, Atoms + Nuclei, Electrochemistry, Chemical Thermo, DE, Definite Integration, Probability, Complex, Sets &amp; Relations) the questions are from 2019 – Jan 2026.</p>
     <p class="muted">Questions come from MathonGo PYQ PDFs. Answer keys are MathonGo's (Units &amp; Dimensions checked by hand). April 2026 papers and a few 2021 July/August questions are not included yet.</p>
     <p class="muted">To install: open in Chrome → menu (⋮) → Add to Home screen. Progress is saved separately on each phone.</p>
     <button id="resetAll">Clear all data on this phone</button>
@@ -284,13 +286,20 @@ details summary::-webkit-details-marker{display:none}
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LS={get(k,d){try{const v=localStorage.getItem('air1_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('air1_'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('air1_'+k)}catch(e){}}};
+let WHO='raj';try{WHO=localStorage.getItem('air1_who')||''}catch(e){}
+const PK=k=>(WHO==='ab'&&['todo','hist','exam'].includes(k))?k+'_ab':k;
+const LS={get(k,d){try{const v=localStorage.getItem('air1_'+PK(k));return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('air1_'+PK(k),JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('air1_'+PK(k))}catch(e){}}};
 const QS=window.QS||[];const byId=Object.fromEntries(QS.map(q=>[q.id,q]));
 const SEC=144;const SUBN={phy:'Physics',chem:'Chemistry',math:'Mathematics'};
-const CH=[
+const RAJ=[
  ['units','Units & Dimensions','phy','uni'],['els','Electrostatics','phy','els'],['emw','EM Waves','phy','emw'],['ray','Ray Optics','phy','ray'],['wop','Wave Optics','phy','wop'],['dua','Dual Nature','phy','dua'],['sem','Semiconductors','phy','sem'],
  ['mol','Mole Concept (required extra)','chem','mol'],['atm','Atomic Structure','chem','atm'],['per','Periodic Table','chem','per'],['bon','Chemical Bonding (required extra)','chem','bon'],['dfb','d & f Block (required extra)','chem','dfb'],['coo','Coordination Compounds','chem','coo'],['sol','Solutions','chem','sol'],['kin','Chemical Kinetics','chem','kin'],['hyd','Hydrocarbons (required extra)','chem','hyd'],['ami','Amines (required extra)','chem','ami'],['poc','POC','chem','poc'],['bio','Biomolecules','chem','bio'],
  ['seq','Sequence & Series','math','seq'],['pnc','P&C','math','pnc'],['bin','Binomial','math','bin'],['mat','Matrices + Determinants','math','mat'],['d3','3D + Vectors','math','d3']];
+const EXTRA={err:['Errors & Measurements','phy'],cap:['Capacitance','phy'],cur:['Current Electricity','phy'],mag:['Magnetic Effects + Magnetism','phy'],thk:['Thermodynamics + KTG','phy'],flu:['Fluids','phy'],atn:['Atoms + Nuclei','phy'],
+ ech:['Electrochemistry','chem'],cth:['Thermodynamics + Thermochemistry','chem'],dif:['Differential Equations','math'],dei:['Definite Integration','math'],prb:['Probability','math'],cpx:['Complex Numbers','math'],rel:['Sets & Relations','math']};
+const ABO=['units','err','sem','ray','wop','dua','atn','els','cap','cur','emw','mag','thk','flu','atm','mol','kin','sol','coo','per','bon','dfb','ech','cth','poc','bio','ami','hyd','d3','seq','bin','mat','pnc','prb','dif','dei','cpx','rel'];
+const CH=WHO==='ab'?ABO.map(k=>{const r=RAJ.find(c=>c[0]===k);return r?[k,r[1].replace(' (required extra)',''),r[2],r[3]]:[k,EXTRA[k][0],EXTRA[k][1],null]}):RAJ;
+const CHK=new Set(CH.map(c=>c[0]));
 const chName=k=>(CH.find(c=>c[0]===k)||[,k])[1];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const fmt=s=>{s=Math.max(0,s);return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':')};
@@ -312,7 +321,7 @@ segBind('#v-test .seg[aria-label="Years"]','y',v=>{yNew=v==='new';renderSetup()}
 $('chSel').innerHTML=['phy','chem','math'].map(s=>`<optgroup label="${SUBN[s]}">`+CH.filter(c=>c[2]===s).map(c=>`<option value="${c[0]}">${esc(c[1])} — ${QS.filter(q=>q.ch===c[0]).length} Q</option>`).join('')+'</optgroup>').join('');
 function fillTpl(){const t=[...new Set(QS.filter(q=>q.ch===$('chSel').value).map(q=>q.tpl))];$('tpSel').innerHTML='<option value="">All templates</option>'+t.map(x=>`<option>${esc(x)}</option>`).join('')}
 $('chSel').onchange=()=>{fillTpl();renderSetup()};$('tpSel').onchange=renderSetup;$('subSel').onchange=renderSetup;fillTpl();
-function basePool(){let p=QS;if(yNew)p=p.filter(q=>q.y>=2019);return p}
+function basePool(){let p=QS.filter(q=>CHK.has(q.ch));if(yNew)p=p.filter(q=>q.y>=2019);return p}
 function pool(){let p=basePool();if(mode==='ch'){p=p.filter(q=>q.ch===$('chSel').value);if($('tpSel').value)p=p.filter(q=>q.tpl===$('tpSel').value)}else if(mode==='sub')p=p.filter(q=>q.sub===$('subSel').value);return p}
 function renderSetup(){
   $('chBox').classList.toggle('hidden',mode!=='ch');$('subBox').classList.toggle('hidden',mode!=='sub');$('nSeg').classList.toggle('hidden',mode==='full');
@@ -422,19 +431,24 @@ function mpick(id){const svg=$('g');if(msel===id){drawMap();return}msel=id;const
 const STEP0={phy:['Vectors: addition, dot, cross','Basic integration (∫xⁿ dx)','Trig basics (sin, cos, cos²)'],chem:['log / ln basics','GOC + IUPAC basics','Identifying functional groups'],math:[]};
 let tsub='phy';segBind('#tSeg','t',v=>{tsub=v;renderTodo()});
 function items(){const out=[];['phy','chem','math'].forEach(s=>{STEP0[s].forEach((t,i)=>out.push({s,ch:'Step 0 — Basics',k:`b_${s}_${i}`,t}));
-  CH.filter(c=>c[2]===s).forEach(c=>{const tp=(window.MAPD[s].c[c[3]]||[]);tp.forEach((t,i)=>out.push({s,ch:c[1],k:`t_${c[0]}_${i}`,t:'Template: '+t[0]}));out.push({s,ch:c[1],k:`p_${c[0]}`,t:`PYQ chapter test (${QS.filter(q=>q.ch===c[0]).length} Q) — 90%+ correct`})})});return out}
+  CH.filter(c=>c[2]===s).forEach(c=>{const tp=c[3]?(window.MAPD[s].c[c[3]]||[]):[...new Set(QS.filter(q=>q.ch===c[0]).map(q=>q.tpl))].map(x=>[x]);tp.forEach((t,i)=>out.push({s,ch:c[1],k:`t_${c[0]}_${i}`,t:'Template: '+t[0]}));out.push({s,ch:c[1],k:`p_${c[0]}`,t:`PYQ chapter test (${QS.filter(q=>q.ch===c[0]).length} Q) — 90%+ correct`})})});return out}
 function renderTodo(){const D=LS.get('todo',{}),all=items(),done=all.filter(i=>D[i.k]).length;$('tAll').textContent=`${done} / ${all.length} done`;$('tBar').style.width=(all.length?100*done/all.length:0)+'%';
   const grp={};all.filter(i=>i.s===tsub).forEach(i=>(grp[i.ch]=grp[i.ch]||[]).push(i));
   $('todoList').innerHTML=Object.entries(grp).map(([ch,its],n)=>{const d=its.filter(i=>D[i.k]).length;return `<details class="chc" ${d<its.length&&n<3?'open':''}><summary><h3><span>${esc(ch)}</span><span class="muted">${d}/${its.length}</span></h3><div class="bar" style="margin-top:6px"><i style="width:${100*d/its.length}%"></i></div></summary>${its.map(i=>`<label class="ck ${D[i.k]?'done':''}"><input type="checkbox" data-k="${esc(i.k)}" ${D[i.k]?'checked':''}><span>${esc(i.t)}</span></label>`).join('')}</details>`}).join('');
   $('todoList').querySelectorAll('input').forEach(x=>x.onchange=()=>{const D=LS.get('todo',{});if(x.checked)D[x.dataset.k]=1;else delete D[x.dataset.k];LS.set('todo',D);const open=[...$('todoList').querySelectorAll('details')].map(d=>d.open);renderTodo();$('todoList').querySelectorAll('details').forEach((d,i)=>d.open=open[i])})}
 
 /* ---------- info ---------- */
-function renderInfo(){$('iCount').textContent=QS.length;$('iTable').innerHTML=['phy','chem','math'].map(s=>`<b>${SUBN[s]}:</b> `+CH.filter(c=>c[2]===s).map(c=>`${esc(c[1].replace(' (required extra)',''))} ${QS.filter(q=>q.ch===c[0]).length}`).join(' · ')).join('<br>')}
+function renderInfo(){$('iCount').textContent=basePool().length+' ('+NAMES[WHO]+'\'s chapters)';$('iTable').innerHTML=['phy','chem','math'].map(s=>`<b>${SUBN[s]}:</b> `+CH.filter(c=>c[2]===s).map(c=>`${esc(c[1].replace(' (required extra)',''))} ${QS.filter(q=>q.ch===c[0]).length}`).join(' · ')).join('<br>')}
 $('resetAll').onclick=()=>modal('All data on this phone (to-do ticks, test history) will be deleted. Continue?',[['Yes, delete','red',()=>{['todo','hist','exam'].forEach(k=>LS.del(k));show('test')}],['No','',null]]);
 
+const NAMES={raj:'Rajendra',ab:'Abhay'};
+function pickWho(first){modal(first?'Who is using Air 1 on this phone? Each person gets their own chapters, tests and progress.':'Switch profile? Your progress stays saved for each profile.',[['Rajendra',WHO==='raj'?'pri':'',()=>setWho('raj')],['Abhay',WHO==='ab'?'pri':'',()=>setWho('ab')]].concat(first?[]:[['Cancel','',null]]))}
+function setWho(w){try{localStorage.setItem('air1_who',w)}catch(e){}if(w!==WHO)location.reload()}
+if(WHO==='ab')$('mNote').classList.remove('hidden');
+$('who').textContent=(NAMES[WHO]||'Choose')+' ⇄';$('who').onclick=()=>pickWho(false);
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
-show('test');
-if(LS.get('exam',null))modal('You have an unfinished test. Resume it?',[['Resume','pri',()=>{ex=LS.get('exam',null);openExam()}],['Later','',null]]);
+if(!WHO){WHO='raj';show('test');pickWho(true)}else show('test');
+if(WHO&&LS.get('exam',null))modal('You have an unfinished test. Resume it?',[['Resume','pri',()=>{ex=LS.get('exam',null);openExam()}],['Later','',null]]);
 }
 </script>
 </body>
