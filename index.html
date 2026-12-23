@@ -264,6 +264,17 @@ details summary::-webkit-details-marker{display:none}
 .nb summary{font-weight:700;cursor:pointer;min-height:32px;display:flex;align-items:center}
 .nb ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:15px}
 .nb .ki{font-weight:600}
+.nb ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:15px}
+.nh2{font-weight:700;font-size:14px;color:var(--ink2);margin-top:4px}
+.cb{border:0;background:none;padding:0 2px;min-height:0;font:700 12px Archivo,sans-serif;color:var(--bl);text-decoration:underline;cursor:pointer}
+.tw{overflow-x:auto;margin:4px 0}
+.nt{border-collapse:collapse;font-size:14px;min-width:100%}
+.nt th,.nt td{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+.nt th{background:var(--card)}
+.nl{margin:3px 0;font-size:15px}
+.ns summary{list-style:none;cursor:pointer}.ns summary::-webkit-details-marker{display:none}
+.refm{display:flex;flex-direction:column;gap:6px;max-height:70vh;overflow-y:auto;color:#222}
+.refm .nt th{background:#eef1f5}.refm .nt th,.refm .nt td{border-color:#ccd}
 .nb .trk{font-size:14.5px;background:color-mix(in srgb,var(--bl) 12%,transparent);border-radius:8px;padding:6px 8px}
 .code{font-size:12px;font-weight:700;color:var(--bl);white-space:nowrap}
 .ni{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;padding:8px 0;border-top:1px solid var(--line)}
@@ -458,9 +469,18 @@ function renderTodo(){const D=LS.get('todo',{}),all=items(),done=all.filter(i=>D
 
 /* ---------- notes ---------- */
 const NT=window.NOTES||{q:{},ch:{}};
-const fmtCodes=t=>esc(t).replace(/\[([BCTD]\d+)\]/g,'<span class="code">$1</span>');
+const REFIX={};Object.entries(NT.ch).forEach(([k,c])=>c.sec.forEach(s=>s.items.forEach(it=>{if(it.id)REFIX[it.id]=Object.assign({ch:k},it)})));
+const fmtCodes=t=>esc(t).replace(/\[([A-Z]+\d+)\]/g,(m,c)=>REFIX[c]?`<button class="code cb" data-c="${c}">${c}</button>`:'');
+function linesHTML(L){let h='',tb=null;const flush=()=>{if(tb){h+=`<div class="tw"><table class="nt">${tb.map((r,i)=>`<tr>${r.map(c=>i?`<td>${fmtCodes(c)}</td>`:`<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</table></div>`;tb=null}};
+  (Array.isArray(L)?L:[L]).forEach(x=>{if(x.startsWith('|')){(tb=tb||[]).push(x.slice(1).split('|'))}else{flush();h+=`<p class="nl">${fmtCodes(x)}</p>`}});flush();return h}
+function showRef(c){const it=REFIX[c];if(!it)return;$('nmBox').innerHTML=`<div class="refm"><div class="row" style="justify-content:space-between"><b>${esc(c)} · ${esc(it.t)}</b><button id="refX" style="min-height:36px;border-radius:6px">Close</button></div>${linesHTML(it.l)}</div>`;$('nmodal').classList.remove('hidden');$('refX').onclick=()=>$('nmodal').classList.add('hidden')}
+document.addEventListener('click',e=>{const b=e.target.closest('.cb');if(b){e.preventDefault();showRef(b.dataset.c)}});
 function qNote(id,open){const n=NT.q[id];if(!n)return '';
-  return `<details class="nb" ${open?'open':''}><summary>Notes for this question</summary><div class="ki">${esc(n.k)}</div><ul>${n.p.map(x=>`<li>${fmtCodes(x)}</li>`).join('')}</ul>${n.tr?`<div class="trk"><b>Trick:</b> ${esc(n.tr)}</div>`:''}</details>`}
+  return `<details class="nb" ${open?'open':''}><summary>Solution and notes</summary>
+  <div class="nh2">Solution</div><ol>${n.s.map(x=>`<li>${fmtCodes(x)}</li>`).join('')}</ol>
+  <div class="nh2">Concepts used</div><ul>${n.c.map(x=>`<li>${fmtCodes(x)}</li>`).join('')}</ul>
+  <div class="nh2">Basics you must already know</div><ul>${n.b.map(x=>`<li>${fmtCodes(x)}</li>`).join('')}</ul>
+  ${n.t?`<div class="trk"><b>Note:</b> ${esc(n.t)}</div>`:''}</details>`}
 function renderNotes(){const ks=Object.keys(NT.ch).filter(k=>CHK.has(k));
   $('nSel').innerHTML=ks.map(k=>`<option value="${k}">${esc(NT.ch[k].title)}</option>`).join('')+CH.filter(c=>!NT.ch[c[0]]).map(c=>`<option disabled>${esc(c[1])} — coming soon</option>`).join('');
   if(!ks.length){$('nHead').innerHTML='<p class="muted">No notes yet.</p>';$('nBody').innerHTML='';return}
@@ -471,7 +491,7 @@ function drawNotes(){const k=$('nSel').value,c=NT.ch[k];if(!c)return;const R=LS.
   $('nHead').innerHTML=`<h3>${esc(c.title)}</h3><p class="muted">${esc(c.note||'')}</p><div class="row"><button class="${done?'':'pri'}" id="revBtn">${done?'Revised today ✓':'Mark revised today'}</button>${ids.length?`<button class="red" id="nPrac">Practice these ${ids.length} questions</button>`:''}</div>${R[k]&&!done?`<p class="muted">Last revised: ${esc(R[k])}</p>`:''}`;
   $('revBtn').onclick=()=>{const R=LS.get('rev',{});R[k]=today;LS.set('rev',R);drawNotes()};
   if($('nPrac'))$('nPrac').onclick=()=>{const sub=byId[ids[0]].sub;showIns({ids:shuffle(ids.slice()),secs:[{n:SUBN[sub],a:0,b:ids.length}],name:c.title+' — practice',time:ids.length*SEC})};
-  $('nBody').innerHTML=c.sec.map(s=>`<section class="card"><h3>${esc(s.h)}</h3><div>${s.items.map(i=>`<div class="ni"><span class="code">${esc(i.id)}</span><div><b>${esc(i.t)}</b><div style="font-size:15px">${esc(i.b)}</div></div></div>`).join('')}</div></section>`).join('')}
+  $('nBody').innerHTML=c.sec.map((s,si)=>`<details class="card ns" ${si<2?'open':''}><summary><h3>${esc(s.h)}</h3></summary><div>${s.items.map(i=>`<div class="ni"><span class="code">${esc(i.id||'')}</span><div><b>${esc(i.t)}</b>${linesHTML(i.l)}</div></div>`).join('')}</div></details>`).join('')}
 
 /* ---------- info ---------- */
 function renderInfo(){$('iCount').textContent=basePool().length+' ('+NAMES[WHO]+'\'s chapters)';$('iTable').innerHTML=['phy','chem','math'].map(s=>`<b>${SUBN[s]}:</b> `+CH.filter(c=>c[2]===s).map(c=>`${esc(c[1].replace(' (required extra)',''))} ${QS.filter(q=>q.ch===c[0]).length}`).join(' · ')).join('<br>')}
