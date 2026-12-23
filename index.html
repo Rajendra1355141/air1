@@ -148,7 +148,7 @@ nav.tabs button[aria-current=page] svg{color:var(--red)}
 </main>
 
 <style>
-.mwrap{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow-x:auto}
+.mwrap{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow-x:auto}.mwrap.fit{overflow:hidden}.mwrap.fit svg{width:100%!important;height:auto!important;display:block}
 #g{display:block}
 .lv{font:600 13px Archivo,sans-serif;fill:var(--ink2)}
 .nd rect{fill:var(--card2);stroke:var(--line);stroke-width:1.5}
@@ -172,8 +172,9 @@ nav.tabs button[aria-current=page] svg{color:var(--red)}
   <h2>Prerequisite map</h2>
   <div class="row seg" role="group" aria-label="Subject" id="mSeg"><button data-s="phy" aria-pressed="true">Physics</button><button data-s="chem" aria-pressed="false">Chemistry</button><button data-s="math" aria-pressed="false">Maths</button></div>
   <div class="mleg"><span><i class="dot" style="background:var(--red)"></i>My safe zone</span><span><i class="dot" style="background:var(--bl)"></i>Required extra (template part only)</span><span><i class="dot" style="background:var(--ink2)"></i>Basic</span><span><i class="ln"></i>Required</span><span><i class="ln h"></i>Helpful</span></div>
-  <div class="mwrap"><svg id="g" role="img" aria-label="Prerequisite graph"></svg></div>
-  <p class="muted">Read left to right. Tap a chapter to highlight its chain and see its templates below.</p>
+  <div class="row" style="justify-content:space-between"><span class="muted" id="mMode">Whole map on screen</span><button id="mZoom" style="min-height:36px;border-radius:8px">Zoom in</button></div>
+  <div class="mwrap fit" id="mWrap"><svg id="g" role="img" aria-label="Prerequisite graph"></svg></div>
+  <p class="muted">Read left to right. Tap “Zoom in” to read small text. Tap a chapter to highlight its chain and see its templates below.</p>
   <p class="muted hidden" id="mNote">This map covers the chapters shared with Rajendra. Abhay's other chapters (Current Electricity, Magnetism, Electrochemistry, DE, etc.) are not on the map yet; their templates are in the To-do tab.</p>
   <section class="card" id="mInfo"><p class="muted">Tap a chapter.</p></section>
 </main>
@@ -204,6 +205,7 @@ details summary::-webkit-details-marker{display:none}
 .nb .ki{font-weight:600}
 .nb ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:15px}
 .nh2{font-weight:700;font-size:14px;color:var(--ink2);margin-top:4px}
+.gon{border:0;background:var(--bl);color:#fff;border-radius:6px;padding:2px 8px;min-height:0;font:700 12px Archivo,sans-serif;margin-left:6px;cursor:pointer;vertical-align:middle}.ni.hl{outline:3px solid var(--bl);outline-offset:4px;border-radius:8px}#backR{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:50;background:var(--bl);color:#fff;border:0;border-radius:99px;padding:10px 18px;font-weight:700;box-shadow:0 4px 14px #0004}
 .cb{border:0;background:none;padding:0 2px;min-height:0;font:700 12px Archivo,sans-serif;color:var(--bl);text-decoration:underline;cursor:pointer}
 .tw{overflow-x:auto;margin:4px 0}
 .nt{border-collapse:collapse;font-size:14px;min-width:100%}
@@ -275,7 +277,7 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()
 const fmt=s=>{s=Math.max(0,s);return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':')};
 
 /* ---------- views ---------- */
-function show(v){['test','notes','map','todo','info','result'].forEach(x=>$('v-'+x).classList.toggle('hidden',x!==v));
+function show(v){const pv=show.cur;show.cur=v;const bR=document.getElementById('backR');if(bR)bR.classList.add('hidden');['test','notes','map','todo','info','result'].forEach(x=>$('v-'+x).classList.toggle('hidden',x!==v));
   $('v-exam').classList.add('hidden');$('tabs').classList.remove('hidden');$('topbar').classList.remove('hidden');
   document.querySelectorAll('#tabs button').forEach(x=>{if(x.dataset.v===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
   if(v==='notes')renderNotes();if(v==='map')drawMap();if(v==='todo')renderTodo();if(v==='test')renderSetup();if(v==='info')renderInfo();window.scrollTo(0,0)}
@@ -363,6 +365,7 @@ $('rWrong').onclick=()=>{const ids=lastR.res.filter(x=>x.st!=='ok').map(x=>x.id)
 const KEEP={chem:['log','goc','fg','mol','atm','kin','hyd','ami','per','dfb','sol','bio','bon','poc','coo'],phy:['mt','tr','uni','els','ray','sem','emw','wop','dua'],math:['seq','pnc','mat','bin','d3']};
 const NS='http://www.w3.org/2000/svg';let msub='phy',msel=null,mcur=null;
 segBind('#mSeg','s',v=>{msub=v;drawMap()});
+$('mZoom').onclick=()=>{const f=$('mWrap').classList.toggle('fit');$('mZoom').textContent=f?'Zoom in':'Fit whole map';$('mMode').textContent=f?'Whole map on screen':'Zoomed in (scroll sideways)'};
 function mdata(){const d=window.MAPD[msub],k=new Set(KEEP[msub]);const ns=d.n.filter(n=>k.has(n[0])),es=d.e.filter(e=>k.has(e[0])&&k.has(e[1]));const lv={};
   const get=id=>{if(lv[id]!=null)return lv[id];const n=ns.find(x=>x[0]===id);const ps=es.filter(e=>e[1]===id);if(n[2]==='b'&&!ps.length)return lv[id]=0;lv[id]=ps.length?1+Math.max(...ps.map(e=>get(e[0]))):1;return lv[id]};ns.forEach(n=>get(n[0]));return{ns,es,lv,c:d.c}}
 function mk(n,a,p,t){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;(p||$('g')).appendChild(e);return e}
@@ -404,14 +407,19 @@ const fmtCodes=(t,ch)=>{ch=ch||CURCH;const R=REFIX[ch]||{};return esc(t).replace
 function linesHTML(L){let h='',tb=null;const flush=()=>{if(tb){h+=`<div class="tw"><table class="nt">${tb.map((r,i)=>`<tr>${r.map(c=>i?`<td>${fmtCodes(c)}</td>`:`<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</table></div>`;tb=null}};
   (Array.isArray(L)?L:[L]).forEach(x=>{if(x.startsWith('|')){(tb=tb||[]).push(x.slice(1).split('|'))}else{flush();h+=`<p class="nl">${fmtCodes(x)}</p>`}});flush();return h}
 function showRef(ch,c){const it=(REFIX[ch]||{})[c];CURCH=ch;if(!it)return;$('nmBox').innerHTML=`<div class="refm"><div class="row" style="justify-content:space-between"><b>${esc(c)} · ${esc(it.t)}</b><button id="refX" style="min-height:36px;border-radius:6px">Close</button></div>${linesHTML(it.l)}</div>`;$('nmodal').classList.remove('hidden');$('refX').onclick=()=>$('nmodal').classList.add('hidden')}
-document.addEventListener('click',e=>{const b=e.target.closest('.cb');if(b){e.preventDefault();showRef(b.dataset.ch,b.dataset.c)}});
+let backY=null;
+function goNote(ch,c){const fromR=show.cur==='result';backY=fromR?window.scrollY:null;show('notes');$('nSel').value=ch;drawNotes();
+  const el=[...$('nBody').querySelectorAll('.ni')].find(x=>x.dataset.id===c);if(!el)return;let d=el.closest('details');while(d){d.open=true;d=d.parentElement.closest('details')}
+  el.classList.add('hl');setTimeout(()=>window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-80),60);
+  let b=$('backR');if(backY!=null){if(!b){b=document.createElement('button');b.id='backR';document.body.appendChild(b)}b.textContent='← Back to result';b.classList.remove('hidden');b.onclick=()=>{b.classList.add('hidden');show('result');setTimeout(()=>window.scrollTo(0,backY),50)}}}
+document.addEventListener('click',e=>{const g=e.target.closest('.gon');if(g){e.preventDefault();e.stopPropagation();goNote(g.dataset.ch,g.dataset.c);return}const b=e.target.closest('.cb');if(b){e.preventDefault();showRef(b.dataset.ch,b.dataset.c)}});
 function qNote(id,open){const n=NT.q[id];if(!n)return '';CURCH=byId[id].ch;const RX=REFIX[CURCH]||{};
   const codes=[...new Set(n.b.join(' ').match(/\[([A-Z]+\d+)\]/g)||[])].map(x=>x.slice(1,-1)).filter(c=>RX[c]);
   return `<details class="nb" ${open?'open':''}><summary>Notes for this question</summary>
   <div class="nh2">Short solution</div><ol>${n.s.map(x=>`<li>${fmtCodes(x)}</li>`).join('')}</ol>
   <div class="nh2">Concepts used</div><ul>${n.c.map(x=>`<li>${fmtCodes(x)}</li>`).join('')}</ul>
-  <div class="nh2">Basics used in this question</div><ul>${n.b.map(x=>`<li>${fmtCodes(x)}</li>`).join('')}</ul>
-  <div class="nh2">Basics you must already know (full lists)</div>${codes.map(c=>`<details class="cat" open><summary><b>${esc(c)} · ${esc(RX[c].t.replace(/ — \d+ Q$/,''))}</b></summary>${linesHTML(RX[c].l)}</details>`).join('')}
+  <div class="nh2">Basics used in this question</div><ul>${n.b.map(x=>`<li>${fmtCodes(x)}${(x.match(/\[(B\d+)\]/g)||[]).map(m=>m.slice(1,-1)).filter(c=>RX[c]).map(c=>`<button class="gon" data-ch="${CURCH}" data-c="${c}">${c} in Notes →</button>`).join('')}</li>`).join('')}</ul>
+  <div class="nh2">Basics you must already know (full lists)</div>${codes.map(c=>`<details class="cat" open><summary><b>${esc(c)} · ${esc(RX[c].t.replace(/ — \d+ Q$/,''))}</b><button class="gon" data-ch="${CURCH}" data-c="${c}">Open in Notes →</button></summary>${linesHTML(RX[c].l)}</details>`).join('')}
   ${n.t?`<div class="trk"><b>Note:</b> ${esc(n.t)}</div>`:''}</details>`}
 function renderNotes(){const ks=CH.map(c=>c[0]).filter(k=>NT.ch[k]);
   $('nSel').innerHTML=['phy','chem','math'].map(sb=>`<optgroup label="${SUBN[sb]}">`+CH.filter(c=>c[2]===sb).map(c=>NT.ch[c[0]]?`<option value="${c[0]}">${esc(c[1])}</option>`:`<option disabled>${esc(c[1])} — coming soon</option>`).join('')+'</optgroup>').join('');
@@ -423,7 +431,7 @@ function drawNotes(){const k=$('nSel').value,c=NT.ch[k];if(!c)return;CURCH=k;con
   $('nHead').innerHTML=`<h3>${esc(c.title)}</h3><p class="muted">${esc(c.note||'')}</p><div class="row"><button class="${done?'':'pri'}" id="revBtn">${done?'Revised today ✓':'Mark revised today'}</button>${ids.length?`<button class="red" id="nPrac">Practice these ${ids.length} questions</button>`:''}</div>${R[k]&&!done?`<p class="muted">Last revised: ${esc(R[k])}</p>`:''}`;
   $('revBtn').onclick=()=>{const R=LS.get('rev',{});R[k]=today;LS.set('rev',R);drawNotes()};
   if($('nPrac'))$('nPrac').onclick=()=>{const sub=byId[ids[0]].sub;showIns({ids:shuffle(ids.slice()),secs:[{n:SUBN[sub],a:0,b:ids.length}],name:c.title+' — practice',time:ids.length*SEC})};
-  $('nBody').innerHTML=c.sec.map((s,si)=>`<details class="card ns" ${si<2?'open':''}><summary><h3>${esc(s.h)}</h3></summary><div>${s.items.map(i=>`<div class="ni"><span class="code">${esc(i.id||'')}</span><div><b>${esc(i.t)}</b>${linesHTML(i.l)}</div></div>`).join('')}</div></details>`).join('')}
+  $('nBody').innerHTML=c.sec.map((s,si)=>`<details class="card ns" ${si<2?'open':''}><summary><h3>${esc(s.h)}</h3></summary><div>${s.items.map(i=>`<div class="ni" data-id="${esc(i.id||'')}"><span class="code">${esc(i.id||'')}</span><div><b>${esc(i.t)}</b>${linesHTML(i.l)}</div></div>`).join('')}</div></details>`).join('')}
 
 /* ---------- info ---------- */
 function renderInfo(){$('iCount').textContent=basePool().length+' ('+NAMES[WHO]+'\'s chapters)';$('iTable').innerHTML=['phy','chem','math'].map(s=>`<b>${SUBN[s]}:</b> `+CH.filter(c=>c[2]===s).map(c=>`${esc(c[1].replace(' (required extra)',''))} ${QS.filter(q=>q.ch===c[0]).length}`).join(' · ')).join('<br>')}
