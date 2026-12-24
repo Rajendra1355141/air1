@@ -293,7 +293,7 @@ const RAJ=[
 const EXTRA={err:['Errors & Measurements','phy'],cap:['Capacitance','phy'],cur:['Current Electricity','phy'],mag:['Magnetic Effects + Magnetism','phy'],thk:['Thermodynamics + KTG','phy'],flu:['Fluids','phy'],atn:['Atoms + Nuclei','phy'],
  ech:['Electrochemistry','chem'],cth:['Thermodynamics + Thermochemistry','chem'],dif:['Differential Equations','math'],dei:['Definite Integration','math'],prb:['Probability','math'],cpx:['Complex Numbers','math'],rel:['Sets & Relations','math']};
 const ABO=['units','err','sem','ray','wop','dua','atn','els','cap','cur','emw','mag','thk','flu','atm','mol','kin','sol','coo','per','bon','dfb','ech','cth','poc','bio','ami','hyd','d3','seq','bin','mat','pnc','prb','dif','dei','cpx','rel'];
-const RINS={units:['err'],els:['cap'],dua:['atn'],pnc:['prb','rel']};
+const RINS={};
 const RAJX=RAJ.flatMap(c=>[c,...(RINS[c[0]]||[]).map(k=>[k,EXTRA[k][0]+' (extra)',EXTRA[k][1],null])]);
 const CH=WHO==='ab'?ABO.map(k=>{const r=RAJ.find(c=>c[0]===k);return r?[k,r[1].replace(' (required extra)',''),r[2],r[3]]:[k,EXTRA[k][0],EXTRA[k][1],null]}):RAJX;
 const CHK=new Set(CH.map(c=>c[0]));
