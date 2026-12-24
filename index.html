@@ -221,6 +221,7 @@ details summary::-webkit-details-marker{display:none}
 .nt th,.nt td{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
 .nt th{background:var(--card)}
 .nl{margin:3px 0;font-size:15px}
+.fmh{font-weight:700;margin:14px 0 4px;font-size:15px;border-bottom:1px solid var(--line);padding-bottom:3px}.fmd{overflow-x:auto;overflow-y:hidden;margin:2px 0;padding:2px 0}.fmd .katex-display{margin:.35em 0;text-align:left}.fmd .katex-display>.katex{text-align:left}.fmt td{vertical-align:middle;line-height:1.9}.xb .nl{line-height:2.1}.katex{font-size:1.08em}
 .cat{border-left:3px solid var(--bl);padding:2px 0 2px 8px;margin:4px 0}
 .cat summary{cursor:pointer;font-size:14.5px}
 .ns summary{list-style:none;cursor:pointer}.ns summary::-webkit-details-marker{display:none}
@@ -273,6 +274,8 @@ details summary::-webkit-details-marker{display:none}
 <script src="mapdata.js"></script>
 <script src="notes.js"></script>
 <script src="extra.js"></script>
+<link rel="stylesheet" href="katex/katex.min.css">
+<script src="katex/katex.min.js"></script>
 <script src="formulas.js"></script>
 <script>
 {
@@ -489,6 +492,9 @@ const NT=window.NOTES||{q:{},ch:{}};
 const REFIX={};Object.entries(NT.ch).forEach(([k,c])=>{REFIX[k]={};c.sec.forEach(s=>s.items.forEach(it=>{if(it.id)REFIX[k][it.id]=it}))});
 let CURCH='';
 const fmtCodes=(t,ch)=>{ch=ch||CURCH;const R=REFIX[ch]||{};return esc(t).replace(/\[([A-Z]+\d+)\]/g,(m,c)=>R[c]?`<button class="code cb" data-ch="${ch}" data-c="${c}">${c}</button>`:'')};
+function mathHTML(t){const K=window.katex;return String(t).split(/(\$[^$]+\$)/).map(p=>{if(p.length>2&&p[0]==='$'&&p[p.length-1]==='$'){const m=p.slice(1,-1);if(K){try{return K.renderToString(m,{throwOnError:false})}catch(e){}}return esc(m)}return esc(p)}).join('')}
+function fmLines(L){let h='',tb=null;const flush=()=>{if(tb){h+=`<div class="tw"><table class="nt fmt">${tb.map((r,i)=>`<tr>${r.map(c=>i?`<td>${mathHTML(c)}</td>`:`<th>${mathHTML(c)}</th>`).join('')}</tr>`).join('')}</table></div>`;tb=null}};
+  L.forEach(x=>{if(x.startsWith('|')){(tb=tb||[]).push(x.slice(1).split('|'))}else if(x.startsWith('$$')){flush();const m=x.replace(/^\$\$|\$\$$/g,'');let r=esc(m);if(window.katex){try{r=katex.renderToString(m,{displayMode:true,throwOnError:false})}catch(e){}}h+=`<div class="fmd">${r}</div>`}else{flush();h+=`<p class="nl">${mathHTML(x)}</p>`}});flush();return h}
 function linesHTML(L){let h='',tb=null;const flush=()=>{if(tb){h+=`<div class="tw"><table class="nt">${tb.map((r,i)=>`<tr>${r.map(c=>i?`<td>${fmtCodes(c)}</td>`:`<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</table></div>`;tb=null}};
   (Array.isArray(L)?L:[L]).forEach(x=>{if(x.startsWith('|')){(tb=tb||[]).push(x.slice(1).split('|'))}else{flush();h+=`<p class="nl">${fmtCodes(x)}</p>`}});flush();return h}
 function showRef(ch,c){const it=(REFIX[ch]||{})[c];CURCH=ch;if(!it)return;$('nmBox').innerHTML=`<div class="refm"><div class="row" style="justify-content:space-between"><b>${esc(c)} · ${esc(it.t)}</b><button id="refX" style="min-height:36px;border-radius:6px">Close</button></div>${linesHTML(it.l)}</div>`;$('nmodal').classList.remove('hidden');$('refX').onclick=()=>$('nmodal').classList.add('hidden')}
@@ -518,7 +524,7 @@ function drawNotes(){const k=$('nSel').value,XT=(window.XTRA||{})[k];const c=NT.
   setTimeout(()=>{const g=$('repGo');if(g)g.onclick=()=>{const ids=shuffle([...new Set(XT.rq.flatMap(f=>f.ids))].filter(i=>byId[i]));const sub=byId[ids[0]].sub;showIns({ids,secs:[{n:SUBN[sub],a:0,b:ids.length}],name:chName(k)+' — repeat PYQs',time:ids.length*SEC})}},0);
   $('revBtn').onclick=()=>{const R=LS.get('rev',{});R[k]=today;LS.set('rev',R);drawNotes()};
   if($('nPrac'))$('nPrac').onclick=()=>{const sub=byId[ids[0]].sub;showIns({ids:shuffle(ids.slice()),secs:[{n:SUBN[sub],a:0,b:ids.length}],name:c.title+' — practice',time:ids.length*SEC})};
-  const FM=(window.FORM||{})[k];$('nBody').innerHTML=(FM?`<details class="card ns xs"><summary><h3>📐 Formula sheet (tap to open)</h3></summary><div class="xb">${FM.map(([h,l])=>`<p class="nl"><b>${esc(h)}</b></p>${linesHTML(l)}`).join('')}</div></details>`:'')+(XT?`<details class="card ns xs"><summary><h3>⭐ Sure-Shot (tap to open)</h3></summary><div class="xb">${blocksHTML(XT.sure)}</div></details><details class="card ns xs"><summary><h3>🔁 Repeat PYQs (tap to open)</h3></summary><div class="xb">${(XT.rq||[]).length?`<button class="red" id="repGo" style="margin:6px 0">Practice these ${new Set(XT.rq.flatMap(f=>f.ids)).size} repeat PYQs (2019–26)</button>`:''}${blocksHTML(XT.rep)}</div></details>`:'')+c.sec.map((s,si)=>`<details class="card ns" ${si<2?'open':''}><summary><h3>${esc(s.h)}</h3></summary><div>${s.items.map(i=>`<div class="ni" data-id="${esc(i.id||'')}"><span class="code">${esc(i.id||'')}</span><div><b>${esc(i.t)}</b>${linesHTML(i.l)}</div></div>`).join('')}</div></details>`).join('')}
+  const FM=(window.FORM||{})[k];$('nBody').innerHTML=(FM?`<details class="card ns xs"><summary><h3>📐 Formula sheet (tap to open)</h3></summary><div class="xb">${FM.map(([h,l])=>`<p class="fmh">${esc(h)}</p>${fmLines(l)}`).join('')}</div></details>`:'')+(XT?`<details class="card ns xs"><summary><h3>⭐ Sure-Shot (tap to open)</h3></summary><div class="xb">${blocksHTML(XT.sure)}</div></details><details class="card ns xs"><summary><h3>🔁 Repeat PYQs (tap to open)</h3></summary><div class="xb">${(XT.rq||[]).length?`<button class="red" id="repGo" style="margin:6px 0">Practice these ${new Set(XT.rq.flatMap(f=>f.ids)).size} repeat PYQs (2019–26)</button>`:''}${blocksHTML(XT.rep)}</div></details>`:'')+c.sec.map((s,si)=>`<details class="card ns" ${si<2?'open':''}><summary><h3>${esc(s.h)}</h3></summary><div>${s.items.map(i=>`<div class="ni" data-id="${esc(i.id||'')}"><span class="code">${esc(i.id||'')}</span><div><b>${esc(i.t)}</b>${linesHTML(i.l)}</div></div>`).join('')}</div></details>`).join('')}
 
 /* ---------- info ---------- */
 function renderInfo(){$('iCount').textContent=basePool().length+' ('+NAMES[WHO]+'\'s chapters)';$('iTable').innerHTML=['phy','chem','math'].map(s=>`<b>${SUBN[s]}:</b> `+CH.filter(c=>c[2]===s).map(c=>`${esc(c[1].replace(' (required extra)',''))} ${QS.filter(q=>q.ch===c[0]).length}`).join(' · ')).join('<br>')}
