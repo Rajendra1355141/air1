@@ -273,6 +273,7 @@ details summary::-webkit-details-marker{display:none}
 <script src="mapdata.js"></script>
 <script src="notes.js"></script>
 <script src="extra.js"></script>
+<script src="formulas.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -517,7 +518,7 @@ function drawNotes(){const k=$('nSel').value,XT=(window.XTRA||{})[k];const c=NT.
   setTimeout(()=>{const g=$('repGo');if(g)g.onclick=()=>{const ids=shuffle([...new Set(XT.rq.flatMap(f=>f.ids))].filter(i=>byId[i]));const sub=byId[ids[0]].sub;showIns({ids,secs:[{n:SUBN[sub],a:0,b:ids.length}],name:chName(k)+' — repeat PYQs',time:ids.length*SEC})}},0);
   $('revBtn').onclick=()=>{const R=LS.get('rev',{});R[k]=today;LS.set('rev',R);drawNotes()};
   if($('nPrac'))$('nPrac').onclick=()=>{const sub=byId[ids[0]].sub;showIns({ids:shuffle(ids.slice()),secs:[{n:SUBN[sub],a:0,b:ids.length}],name:c.title+' — practice',time:ids.length*SEC})};
-  $('nBody').innerHTML=(XT?`<details class="card ns xs"><summary><h3>⭐ Sure-Shot (tap to open)</h3></summary><div class="xb">${blocksHTML(XT.sure)}</div></details><details class="card ns xs"><summary><h3>🔁 Repeat PYQs (tap to open)</h3></summary><div class="xb">${(XT.rq||[]).length?`<button class="red" id="repGo" style="margin:6px 0">Practice these ${new Set(XT.rq.flatMap(f=>f.ids)).size} repeat PYQs (2019–26)</button>`:''}${blocksHTML(XT.rep)}</div></details>`:'')+c.sec.map((s,si)=>`<details class="card ns" ${si<2?'open':''}><summary><h3>${esc(s.h)}</h3></summary><div>${s.items.map(i=>`<div class="ni" data-id="${esc(i.id||'')}"><span class="code">${esc(i.id||'')}</span><div><b>${esc(i.t)}</b>${linesHTML(i.l)}</div></div>`).join('')}</div></details>`).join('')}
+  const FM=(window.FORM||{})[k];$('nBody').innerHTML=(FM?`<details class="card ns xs"><summary><h3>📐 Formula sheet (tap to open)</h3></summary><div class="xb">${FM.map(([h,l])=>`<p class="nl"><b>${esc(h)}</b></p>${linesHTML(l)}`).join('')}</div></details>`:'')+(XT?`<details class="card ns xs"><summary><h3>⭐ Sure-Shot (tap to open)</h3></summary><div class="xb">${blocksHTML(XT.sure)}</div></details><details class="card ns xs"><summary><h3>🔁 Repeat PYQs (tap to open)</h3></summary><div class="xb">${(XT.rq||[]).length?`<button class="red" id="repGo" style="margin:6px 0">Practice these ${new Set(XT.rq.flatMap(f=>f.ids)).size} repeat PYQs (2019–26)</button>`:''}${blocksHTML(XT.rep)}</div></details>`:'')+c.sec.map((s,si)=>`<details class="card ns" ${si<2?'open':''}><summary><h3>${esc(s.h)}</h3></summary><div>${s.items.map(i=>`<div class="ni" data-id="${esc(i.id||'')}"><span class="code">${esc(i.id||'')}</span><div><b>${esc(i.t)}</b>${linesHTML(i.l)}</div></div>`).join('')}</div></details>`).join('')}
 
 /* ---------- info ---------- */
 function renderInfo(){$('iCount').textContent=basePool().length+' ('+NAMES[WHO]+'\'s chapters)';$('iTable').innerHTML=['phy','chem','math'].map(s=>`<b>${SUBN[s]}:</b> `+CH.filter(c=>c[2]===s).map(c=>`${esc(c[1].replace(' (required extra)',''))} ${QS.filter(q=>q.ch===c[0]).length}`).join(' · ')).join('<br>')}
