@@ -64,16 +64,19 @@ nav.tabs button[aria-current=page] svg{color:var(--red)}
       <button data-m="sub" aria-pressed="false">Subject test</button>
       <button data-m="full" aria-pressed="false">Full mock (75 Q)</button>
       <button data-m="rep" aria-pressed="false">🔁 Repeat PYQs mock</button>
+      <button data-m="pp" aria-pressed="false" id="ppBtn">📄 Past paper</button>
     </div>
     <div id="chBox" class="row" style="flex-direction:column;align-items:stretch">
       <label class="fld"><span class="muted">Chapter</span><select id="chSel" class="sel"></select></label>
       <label class="fld"><span class="muted" id="tpLbl">Template</span><select id="tpSel" class="sel"></select></label>
     </div>
+    <label class="fld hidden" id="ppBox"><span class="muted">Real shift (only your safe-zone questions, JEE timing)</span><select id="ppSel" class="sel"></select></label>
+    <div class="row seg hidden" role="group" aria-label="Layer" id="lSeg"><button data-l="0" aria-pressed="true">All layers</button><button data-l="1" aria-pressed="false">Layer 1</button><button data-l="2" aria-pressed="false">Layer 2</button><button data-l="3" aria-pressed="false">Layer 3</button></div>
     <label class="fld hidden" id="subBox"><span class="muted">Subject</span><select id="subSel" class="sel"><option value="phy">Physics</option><option value="chem">Chemistry</option><option value="math">Mathematics</option></select></label>
     <div class="row seg" role="group" aria-label="Number of questions" id="nSeg">
       <button data-n="10" aria-pressed="false">10</button><button data-n="25" aria-pressed="true">25</button><button data-n="50" aria-pressed="false">50</button><button data-n="0" aria-pressed="false">All</button>
     </div>
-    <div class="row seg" role="group" aria-label="Years">
+    <div class="row seg" role="group" aria-label="Years" id="ySeg">
       <button data-y="all" aria-pressed="true">2019–2026</button><button data-y="new" aria-pressed="false">2024–2026 only</button>
     </div>
     <p id="pool" class="muted"></p>
@@ -195,8 +198,9 @@ details summary{cursor:pointer;list-style:none}
 details summary::-webkit-details-marker{display:none}
 </style>
 <main id="v-todo" class="hidden">
-  <h2>To-do (in sequence)</h2>
-  <section class="card"><div class="row" style="justify-content:space-between"><b id="tAll"></b><span class="muted">Saved on this phone</span></div><div class="bar"><i id="tBar" style="width:0"></i></div></section>
+  <div id="todayBox" class="hidden"></div>
+  <h2 id="todoH">To-do (in sequence)</h2>
+  <section class="card" id="tAllCard"><div class="row" style="justify-content:space-between"><b id="tAll"></b><span class="muted">Saved on this phone</span></div><div class="bar"><i id="tBar" style="width:0"></i></div></section>
   <div class="row seg" role="group" aria-label="Subject" id="tSeg"><button data-t="phy" aria-pressed="true">Physics</button><button data-t="chem" aria-pressed="false">Chemistry</button><button data-t="math" aria-pressed="false">Maths</button></div>
   <div class="sub" id="todoList"></div>
 </main>
@@ -305,16 +309,16 @@ const fmt=s=>{s=Math.max(0,s);return [Math.floor(s/3600),Math.floor(s%3600/60),s
 function show(v){const pv=show.cur;show.cur=v;const bR=document.getElementById('backR');if(bR)bR.classList.add('hidden');['test','notes','star','map','todo','info','result'].forEach(x=>$('v-'+x).classList.toggle('hidden',x!==v));
   $('v-exam').classList.add('hidden');$('tabs').classList.remove('hidden');$('topbar').classList.remove('hidden');
   document.querySelectorAll('#tabs button').forEach(x=>{if(x.dataset.v===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
-  if(v==='notes')renderNotes();if(v==='map')drawMap();if(v==='todo')renderTodo();if(v==='test')renderSetup();if(v==='info')renderInfo();if(v==='star')renderStar();window.scrollTo(0,0)}
+  if(v==='notes')renderNotes();if(v==='map')drawMap();if(v==='todo')(RJ?renderToday():renderTodo());if(v==='test')renderSetup();if(v==='info')renderInfo();if(v==='star')renderStar();window.scrollTo(0,0)}
 document.querySelectorAll('#tabs button').forEach(x=>x.addEventListener('click',()=>show(x.dataset.v)));
 function modal(text,btns){$('mText').textContent=text;$('mBtns').innerHTML='';btns.forEach(([l,cls,fn])=>{const e=document.createElement('button');e.textContent=l;if(cls)e.className=cls;e.onclick=()=>{$('modal').classList.add('hidden');fn&&fn()};$('mBtns').appendChild(e)});$('modal').classList.remove('hidden')}
 function segBind(boxSel,attr,fn){document.querySelectorAll(boxSel+' button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(boxSel+' button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));fn(b.dataset[attr])}))}
 
 /* ---------- setup ---------- */
-let mode='ch',nPick=25,yNew=false;
+let mode='ch',nPick=25,yNew=false,lPick=0;
 segBind('#v-test .seg[aria-label="Test type"]','m',v=>{mode=v;renderSetup()});
 segBind('#nSeg','n',v=>{nPick=+v;renderSetup()});
-segBind('#v-test .seg[aria-label="Years"]','y',v=>{yNew=v==='new';renderSetup()});
+segBind('#v-test .seg[aria-label="Years"]','y',v=>{yNew=v==='new';renderSetup()});segBind('#lSeg','l',v=>{lPick=+v;renderSetup()});
 $('chSel').innerHTML=['phy','chem','math'].map(s=>`<optgroup label="${SUBN[s]}">`+CH.filter(c=>c[2]===s).map(c=>`<option value="${c[0]}">${esc(c[1])} — ${QS.filter(q=>q.ch===c[0]).length} Q</option>`).join('')+'</optgroup>').join('');
 const REPF={};Object.values(window.XTRA||{}).forEach(v=>(v.rq||[]).forEach(f=>f.ids.forEach(i=>{(REPF[i]=REPF[i]||[]).push(f.f)})));
 const isRep=id=>!!REPF[id];
@@ -322,11 +326,11 @@ function qConcepts(id){const n=(window.NOTES||{q:{}}).q[id];return n?[...new Set
 function fillTpl(){const ch=$('chSel').value,N=window.NOTES||{ch:{}};const cc=N.ch[ch];
   if(cc){const cnt={};QS.filter(q=>q.ch===ch).forEach(q=>qConcepts(q.id).forEach(c=>cnt[c]=(cnt[c]||0)+1));
     const names={};cc.sec.forEach(s=>s.items.forEach(i=>{if(i.id)names[i.id]=i.t.replace(/ — \d+ Q$/,'')}));
-    const rn=QS.filter(q=>q.ch===ch&&isRep(q.id)).length;$('tpLbl').textContent='Concept';$('tpSel').innerHTML='<option value="">All concepts</option>'+(rn?`<option value="r:">🔁 Repeat PYQs only (${rn} Q)</option>`:'')+Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<option value="c:${c}">${esc(names[c]||c)} (${n} Q)</option>`).join('')}
-  else{const t=[...new Set(QS.filter(q=>q.ch===ch).map(q=>q.tpl))];const rn=QS.filter(q=>q.ch===ch&&isRep(q.id)).length;$('tpLbl').textContent='Template';$('tpSel').innerHTML='<option value="">All templates</option>'+(rn?`<option value="r:">🔁 Repeat PYQs only (${rn} Q)</option>`:'')+t.map(x=>`<option>${esc(x)}</option>`).join('')}}
+    const rn=QS.filter(q=>q.ch===ch&&isRep(q.id)).length;$('tpLbl').textContent='Concept';$('tpSel').innerHTML='<option value="">All concepts</option>'+(rn?`<option value="r:">🔁 Repeat PYQs only (${rn} Q)</option>`:'')+Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<option value="c:${c}">${esc(names[c]||c)} (${n} Q)</option>`).join('')+(()=>{const nc=QS.filter(q=>q.ch===ch&&!qConcepts(q.id).length&&!/^Mixed/.test(q.tpl)),g={};nc.forEach(q=>g[q.tpl]=(g[q.tpl]||0)+1);return Object.entries(g).sort((x,y)=>y[1]-x[1]).map(([t,n])=>`<option value="t:${esc(t)}">Sub-topic · ${esc(t)} (${n} Q)</option>`).join('')})()+(QS.some(q=>q.ch===ch&&q.st)?`<option value="st:">📝 Statement-type only (${QS.filter(q=>q.ch===ch&&q.st).length} Q)</option>`:'')}
+  else{const t=[...new Set(QS.filter(q=>q.ch===ch).map(q=>q.tpl))];const rn=QS.filter(q=>q.ch===ch&&isRep(q.id)).length;$('tpLbl').textContent='Template';$('tpSel').innerHTML='<option value="">All templates</option>'+(rn?`<option value="r:">🔁 Repeat PYQs only (${rn} Q)</option>`:'')+t.map(x=>`<option>${esc(x)}</option>`).join('')+(QS.some(q=>q.ch===ch&&q.st)?`<option value="st:">📝 Statement-type only (${QS.filter(q=>q.ch===ch&&q.st).length} Q)</option>`:'')}}
 $('chSel').onchange=()=>{fillTpl();renderSetup()};$('tpSel').onchange=renderSetup;$('subSel').onchange=renderSetup;fillTpl();
-function basePool(){let p=QS.filter(q=>CHK.has(q.ch));if(yNew)p=p.filter(q=>q.y>=2024);return p}
-function pool(){let p=basePool();if(mode==='ch'){p=p.filter(q=>q.ch===$('chSel').value);{const v=$('tpSel').value;if(v==='r:')p=p.filter(q=>isRep(q.id));else if(v.startsWith('c:'))p=p.filter(q=>qConcepts(q.id).includes(v.slice(2)));else if(v)p=p.filter(q=>q.tpl===v)}}else if(mode==='sub')p=p.filter(q=>q.sub===$('subSel').value);else if(mode==='rep')p=p.filter(q=>isRep(q.id));return p}
+function basePool(){let p=QS.filter(q=>CHK.has(q.ch)&&!isLocked(q));if(yNew)p=p.filter(q=>q.y>=2024);return p}
+function pool(){let p=basePool();if(mode==='ch'){p=p.filter(q=>q.ch===$('chSel').value);{const v=$('tpSel').value;if(v==='r:')p=p.filter(q=>isRep(q.id));else if(v.startsWith('c:'))p=p.filter(q=>qConcepts(q.id).includes(v.slice(2)));else if(v==='st:')p=p.filter(q=>q.st);else if(v.startsWith('t:'))p=p.filter(q=>q.tpl===v.slice(2)&&!qConcepts(q.id).length);else if(v)p=p.filter(q=>q.tpl===v)}if(lPick)p=p.filter(q=>q.L===lPick)}else if(mode==='pp'){const l=$('ppSel').value;p=l?QS.filter(q=>CORE.has(q.ch)&&shiftOf(q)===l&&!isLocked(q)):[]}else if(mode==='sub')p=p.filter(q=>q.sub===$('subSel').value);else if(mode==='rep')p=p.filter(q=>isRep(q.id));return p}
 function fixOldHist(){const H=LS.get('hist',[]);if(!H.some(h=>!h.res))return;const A=LS.get('att',{}),G={};
   Object.entries(A).forEach(([id,L])=>L.forEach(([st,t,ts])=>(G[ts]=G[ts]||[]).push([id,null,st,t])));const gs=Object.keys(G).map(Number).sort((a,b)=>a-b);
   const used=new Set(H.filter(h=>h.ts).map(h=>h.ts));let gi=gs.length-1,ch=false;
@@ -335,13 +339,14 @@ function fixOldHist(){const H=LS.get('hist',[]);if(!H.some(h=>!h.res))return;con
     if(g.length*4===h.max&&c===h.c&&w===h.w){h.res=g.sort((a,b)=>byId[a[0]]&&byId[b[0]]?byId[a[0]].sub.localeCompare(byId[b[0]].sub):0);h.u=g.length-c-w;h.old=1;h.sec=['phy','chem','math'].map(sb=>{const xs=h.res.filter(x=>byId[x[0]]&&byId[x[0]].sub===sb);return xs.length?{n:SUBN[sb],sc:4*xs.filter(x=>x[2]==='ok').length-xs.filter(x=>x[2]==='bad').length,cc:xs.filter(x=>x[2]==='ok').length,ww:xs.filter(x=>x[2]==='bad').length,max:4*xs.length}:null}).filter(Boolean);h.used=g.reduce((a,x)=>a+(x[3]||0),0);h.ts=gs[gi];ch=true;gi--}}
   if(ch)LS.set('hist',H)}
 function renderSetup(){fixOldHist();
-  $('chBox').classList.toggle('hidden',mode!=='ch');$('subBox').classList.toggle('hidden',mode!=='sub');$('nSeg').classList.toggle('hidden',mode==='full');
+  $('chBox').classList.toggle('hidden',mode!=='ch');$('subBox').classList.toggle('hidden',mode!=='sub');$('nSeg').classList.toggle('hidden',mode==='full'||mode==='pp');$('ppBox').classList.toggle('hidden',mode!=='pp');$('ySeg').classList.toggle('hidden',mode==='pp');$('lSeg').classList.toggle('hidden',!(mode==='ch'&&RJ));if(mode==='pp'&&!$('ppSel').options.length)fillPP();
   if(mode==='full'){$('pool').textContent=`75 questions (25 each: 20 MCQ + 5 numerical) from all safe-zone chapters · 180 min`}
+  else if(mode==='pp'){const p=pool();$('pool').textContent=p.length?`${p.length} safe-zone questions of this shift · ${Math.round(p.length*SEC/60)} min · target ≥ 70 marks`:'This shift is locked until 17 Jan (kept unseen for your final test).'}
   else{const p=pool(),n=nPick&&nPick<p.length?nPick:p.length;$('pool').textContent=(mode==='rep'?'Questions that NTA repeated (same question or same template), from the Repeat PYQs section of every chapter doc. ':'')+`${p.length} available · this test: ${n} questions · ${Math.round(n*SEC/60)} min`}
   $('resume').classList.toggle('hidden',!LS.get('exam',null));
   renderAna();const H=LS.get('hist',[]);$('histList').innerHTML=H.length?H.map((h,i)=>[h,i]).reverse().map(([h,i])=>`<div class="hrow"><span>${esc(h.d)} · ${esc(h.name)} · <b>${h.score}/${h.max}</b> (${h.c} correct, ${h.w} wrong)</span>${h.res?`<button class="gon" data-hist="${i}">Open solutions →</button>`:'<span class="muted" style="font-size:12px">(taken before tests were saved, cannot reopen)</span>'}</div>`).join(''):'No tests yet.';$('histList').querySelectorAll('[data-hist]').forEach(b=>b.onclick=()=>{const h=LS.get('hist',[])[+b.dataset.hist];if(!h||!h.res)return;if(h.old&&!(h.sec||[]).length){h.sec=['phy','chem','math'].map(sb=>{const xs=h.res.filter(x=>byId[x[0]]&&byId[x[0]].sub===sb);return xs.length?{n:SUBN[sb],sc:4*xs.filter(x=>x[2]==='ok').length-xs.filter(x=>x[2]==='bad').length,cc:xs.filter(x=>x[2]==='ok').length,ww:xs.filter(x=>x[2]==='bad').length,max:4*xs.length}:null}).filter(Boolean);h.used=h.res.reduce((a,x)=>a+(x[3]||0),0)}showResult({old:h.old,name:h.name,d:h.d,c:h.c,w:h.w,u:h.u??0,sec:h.sec||[],score:h.score,max:h.max,used:h.used||0,res:h.res.filter(x=>byId[x[0]]).map(x=>({id:x[0],a:x[1],st:x[2],t:x[3]}))})})}
 function pickFull(){const secs=[],ids=[];['phy','chem','math'].forEach(s=>{const p=basePool().filter(q=>q.sub===s);const mc=shuffle(p.filter(q=>q.t==='mcq')),nu=shuffle(p.filter(q=>q.t==='num'));let a=mc.slice(0,20),b=nu.slice(0,5);if(b.length<5)a=mc.slice(0,25-b.length);const st=ids.length;[...a,...b].forEach(q=>ids.push(q.id));secs.push({n:SUBN[s],a:st,b:ids.length})});return{ids,secs}}
-$('start').onclick=()=>{let cfg;
+$('start').onclick=()=>{let cfg;if(mode==='pp'){const l=$('ppSel').value;const ids=pool().length?paperIds(l):[];if(ids.length)startIds(ids,'Past paper · '+l,true);return}
   if(mode==='full'){const f=pickFull();cfg={ids:f.ids,secs:f.secs,name:'Full Mock (JEE Main pattern)',time:180*60}}
   else{const p=shuffle(pool().slice());const n=nPick&&nPick<p.length?nPick:p.length;if(!n)return;const ids=p.slice(0,n).sort((x,y)=>byId[x.id].sub.localeCompare(byId[y.id].sub)).map(q=>q.id);
     const secs=[];['phy','chem','math'].forEach(s=>{const a=ids.findIndex(i=>byId[i].sub===s);if(a<0)return;let b=a;while(b<ids.length&&byId[ids[b]].sub===s)b++;secs.push({n:SUBN[s],a,b})});
@@ -541,13 +546,97 @@ $('bkFile').onchange=async()=>{const f=$('bkFile').files[0];if(!f)return;let j;t
   modal(`Restore the backup from ${String(j.at||'').slice(0,10)}? It replaces the progress now on this phone (both profiles).`,[['Yes, restore','red',()=>{Object.keys(localStorage).filter(k=>k.startsWith('air1_')).forEach(k=>localStorage.removeItem(k));Object.entries(j.data).forEach(([k,v])=>{if(k.startsWith('air1_'))localStorage.setItem(k,v)});location.reload()}],['No','',null]]);$('bkFile').value=''};
 $('resetAll').onclick=()=>modal('Delete all past tests of this profile? Stars, to-do, mistake tags and analysis are kept.',[['Yes, delete','red',()=>{LS.del('hist');show('test')}],['No','',null]]);
 
+/* ---------- Rajendra: 27-day safe-zone plan ---------- */
+const RJ=WHO!=='ab';
+const CORE=new Set('coo atm poc kin bio per sol sem units ray els dua emw wop d3 seq mat bin pnc'.split(' '));
+const LOCKED=new Set(['2024 · 30 Jan Shift 2','2024 · 29 Jan Shift 2','2026 · 02 Apr Shift 1','2026 · 02 Apr Shift 2','2026 · 04 Apr Shift 1','2026 · 04 Apr Shift 2','2026 · 05 Apr Shift 1','2026 · 05 Apr Shift 2','2026 · 06 Apr Shift 1','2026 · 06 Apr Shift 2','2026 · 08 Apr Shift 2']);
+const todayStr=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const UNLOCK='2027-01-17';
+const shiftOf=q=>q.lab.replace(/ · Q\d+.*$/,'');
+const isLocked=q=>RJ&&todayStr()<UNLOCK&&LOCKED.has(shiftOf(q));
+const CP={chem:['2024 · 27 Jan Shift 1','2024 · 09 Apr Shift 2'],phy:['2024 · 31 Jan Shift 1','2024 · 06 Apr Shift 1'],math:['2024 · 01 Feb Shift 1','2024 · 08 Apr Shift 2']};
+const PLAN=[
+{d:'2026-12-24',ch:[['mol',[1]]],b:['log / ln basics'],x:['Mole Concept: only molarity, molality, mole fraction, stoichiometry and % yield (Layer 1 covers exactly these).','Check your SC certificate today: valid, correct name and format.']},
+{d:'2026-12-25',ch:[['atm',[1,2,3]]]},
+{d:'2026-12-26',ch:[['per',[1,2,3]]],n:'NCERT Periodic Table p1–22'},
+{d:'2026-12-27',ch:[['bon',[1]],['dfb',[1]]],n:'NCERT Periodic Table p23–26 (exercises)',x:['Bonding: only hybridisation → shape. d & f: only 3d configuration and oxidation state.']},
+{d:'2026-12-28',ch:[['coo',[1]]],n:'NCERT Coordination p1–11'},
+{d:'2026-12-29',ch:[['coo',[2,3]]],n:'NCERT Coordination p11–23'},
+{d:'2026-12-30',ch:[['sol',[1,3]]],x:['City intimation slip is out today: check your exam city.']},
+{d:'2026-12-31',ch:[['kin',[1,2,3]]]},
+{d:'2027-01-01',ch:[['hyd',[1]],['ami',[1]],['bio',[1,3]]],b:['GOC + IUPAC basics','Identifying functional groups'],n:'NCERT Biomolecules p1–22',x:['Hydrocarbons and Amines: only the tests (Layer 1).']},
+{d:'2027-01-02',ch:[['poc',[1,2]]],n:'NCERT POC (Basic Principles chapter) p23–36',cp:'chem'},
+{d:'2027-01-03',ch:[['units',[1,2]]],b:['Vectors: addition, dot, cross']},
+{d:'2027-01-04',ch:[['els',[1]]],b:['Basic integration (∫xⁿ dx)']},
+{d:'2027-01-05',ch:[['els',[2,3]]]},
+{d:'2027-01-06',ch:[['emw',[1,3]],['sem',[1,2,3]]]},
+{d:'2027-01-07',ch:[['dua',[1,2,3]]]},
+{d:'2027-01-08',ch:[['ray',[1]]],b:['Trig basics (sin, cos, cos²)']},
+{d:'2027-01-09',ch:[['ray',[2,3]]]},
+{d:'2027-01-10',ch:[['wop',[1,2,3]]],cp:'phy'},
+{d:'2027-01-11',ch:[['seq',[1,2,3]]]},
+{d:'2027-01-12',ch:[['pnc',[1,3]]]},
+{d:'2027-01-13',ch:[['bin',[1,2,3]]],x:['Admit card is out today: download it and check every detail.']},
+{d:'2027-01-14',ch:[['mat',[1,2,3]]]},
+{d:'2027-01-15',ch:[['d3',[1]]]},
+{d:'2027-01-16',ch:[['d3',[2,3]]],cp:'math'},
+{d:'2027-01-17',pp:['2024 · 30 Jan Shift 2','2026 · 02 Apr Shift 1'],x:['Toughest shift (only 19 safe questions): target ≥ 60. Other paper: target ≥ 70.']},
+{d:'2027-01-18',pp:['2024 · 29 Jan Shift 2','2026 · 04 Apr Shift 1'],x:['Toughest shift: target ≥ 60. Other paper: target ≥ 70.']},
+{d:'2027-01-19',pp:['2026 · 05 Apr Shift 2','2026 · 06 Apr Shift 1','2026 · 06 Apr Shift 2'],x:['Target ≥ 70 in each. Sleep early: exam from 20 Jan.']}];
+const LN=['','Layer 1 · fixed templates','Layer 2 · next most frequent sub-topics','Layer 3 · rest of the chapter'];
+function dayIdx(){const td=todayStr();let i=PLAN.findIndex(p=>p.d===td);if(i<0)i=td<PLAN[0].d?0:PLAN.length-1;return i}
+const fmtD=d=>{const x=new Date(d+'T00:00');return x.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][x.getMonth()]};
+function lastSt(id){const L=(LS.get('att',{})[id]||[]);return L.length?L[L.length-1][0]:null}
+function mistakes(ch){const A=LS.get('att',{});return Object.keys(A).filter(id=>{const q=byId[id];if(!q||(ch&&q.ch!==ch)||!CHK.has(q.ch))return false;const L=A[id];let lb=-1;L.forEach((x,i)=>{if(x[0]==='bad')lb=i});if(lb<0)return false;return L.slice(lb+1).filter(x=>x[0]==='ok').length<2})}
+function startIds(ids,name,keep){if(!ids.length){modal('No questions here yet.',[['OK','',null]]);return}const s=keep?ids.slice():shuffle(ids.slice()).sort((a,b)=>byId[a].sub.localeCompare(byId[b].sub));const secs=[];['phy','chem','math'].forEach(sb=>{const a=s.findIndex(i=>byId[i].sub===sb);if(a<0)return;let b=a;while(b<s.length&&byId[s[b]].sub===sb)b++;secs.push({n:SUBN[sb],a,b})});showIns({ids:s,secs,name,time:s.length*SEC})}
+const layerPool=(ch,L)=>QS.filter(q=>q.ch===ch&&q.L===L&&!isLocked(q));
+function nextSet(ch,L){const p=layerPool(ch,L),A=LS.get('att',{});const pr=q=>{const st=lastSt(q.id);return st==null?0:st==='ok'?2:1};const s=shuffle(p.slice()).sort((a,b)=>pr(a)-pr(b)||b.y-a.y);return s.slice(0,25).map(q=>q.id)}
+function layerStat(ch,L){const p=layerPool(ch,L);return{n:p.length,ok:p.filter(q=>lastSt(q.id)==='ok').length}}
+function paperIds(lab,sub){return QS.filter(q=>CORE.has(q.ch)&&shiftOf(q)===lab&&(!sub||q.sub===sub)).sort((a,b)=>['phy','chem','math'].indexOf(a.sub)-['phy','chem','math'].indexOf(b.sub)).map(q=>q.id)}
+function ppHist(){return LS.get('hist',[]).filter(h=>/^Past paper · /.test(h.name))}
+function renderToday(){const i=dayIdx(),P=PLAN[i],D=LS.get('todo',{}),td=todayStr();
+  $('todayBox').classList.remove('hidden');['tAllCard','tSeg','todoList','todoH'].forEach(x=>$(x)&&$(x).classList.add('hidden'));
+  const left=Math.max(0,Math.ceil((new Date('2027-01-20T00:00')-new Date(td+'T00:00'))/DAY));
+  const T=[];const k=(s)=>`p_${P.d}_${s}`;
+  (P.b||[]).forEach((b,j)=>T.push({k:k('b'+j),h:`<b>Basics:</b> ${esc(b)}`}));
+  (P.ch||[]).forEach(([c,Ls])=>{T.push({k:k('n_'+c),h:`<b>Learn ${esc(chName(c))}:</b> formula sheet, Sure-Shot and notes`,btn:[['Open notes',`nt:${c}`]]});
+    Ls.forEach(L=>{const s=layerStat(c,L);if(!s.n)return;T.push({k:k(c+L),h:`<b>${esc(chName(c))} · ${LN[L]}</b><br><span class="muted">${s.ok}/${s.n} correct so far (2019–2025 PYQs)</span>`,btn:[[`Next ${Math.min(25,s.n)} Q`,`ly:${c}:${L}`]]})})});
+  if(P.n)T.push({k:k('ncert'),h:`<b>${esc(P.n)}</b> (PDF pages of the chapter file in your Drive)`});
+  if(P.cp)T.push({k:k('cp'),h:`<b>${SUBN[P.cp]} checkpoint (evening):</b> safe-zone ${SUBN[P.cp]} questions of ${CP[P.cp].map(esc).join(' and ')}`,btn:[['Start',`cp:${P.cp}`]]});
+  (P.pp||[]).forEach((lab,j)=>T.push({k:k('pp'+j),h:`<b>Unseen paper:</b> ${esc(lab)} · ${paperIds(lab).length} safe-zone questions`,btn:[['Start',`pp:${lab}`]]}));
+  const rv=[1,3,7].map(g=>PLAN[i-g]).filter(Boolean).flatMap(p=>(p.ch||[]).map(x=>x[0]));const RV=[...new Set(rv)];
+  RV.forEach(c=>{const m=mistakes(c).length;T.push({k:k('rv_'+c),h:`<b>Revise ${esc(chName(c))}:</b> Sure-Shot + formula sheet${m?` + ${m} mistake${m>1?'s':''}`:''}`,btn:[['Notes',`nt:${c}`]].concat(m?[['Mistakes',`mk:${c}`]]:[])})});
+  if(i>=9)T.push({k:k('ss'),h:'<b>Reserve buffer (20 min):</b> Sure-Shot results of other chapters (master doc)'});
+  (P.x||[]).forEach((x,j)=>T.push({k:k('x'+j),h:'⚠️ '+esc(x)}));
+  const done=T.filter(t=>D[t.k]).length,M=mistakes().length,H=ppHist().slice(-5);
+  const list=PLAN.map((p,j)=>{const lbl=p.pp?'Unseen papers':(p.ch||[]).map(([c,Ls])=>chName(c)+' ('+Ls.join('+')+')').join(', ');return `<div class="hrow${j===i?' cur':''}"><span><b>${fmtD(p.d)}</b> · ${esc(lbl)}${p.cp?' · '+SUBN[p.cp]+' checkpoint':''}</span></div>`}).join('');
+  $('todayBox').innerHTML=`<h2>Today · ${fmtD(P.d)}</h2><p class="muted">Day ${i+1} of ${PLAN.length} · ${left} day${left===1?'':'s'} to the exam (20 Jan)</p>
+  <section class="card"><div class="row" style="justify-content:space-between"><b>${done} / ${T.length} done today</b></div><div class="bar"><i style="width:${T.length?100*done/T.length:0}%"></i></div>
+  ${T.map(t=>`<div class="ck ${D[t.k]?'done':''}" style="align-items:flex-start"><input type="checkbox" data-k="${t.k}" ${D[t.k]?'checked':''} style="margin-top:4px"><span style="flex:1">${t.h}${t.btn?`<span class="row" style="margin-top:6px;gap:6px">${t.btn.map(([l,a])=>`<button class="gon" data-a="${esc(a)}">${esc(l)}</button>`).join('')}</span>`:''}</span></div>`).join('')}</section>
+  <section class="card"><h3>Mistake book</h3><p class="muted" style="margin:0">${M} question${M===1?'':'s'} you got wrong and have not yet got right twice.</p>${M?'<div class="row" style="margin-top:8px"><button class="gon" data-a="mk:">Practise 25 mistakes</button></div>':''}</section>
+  <section class="card"><h3>Past papers (safe zone)</h3><p class="muted" style="margin:0">Goal by 19 Jan: last 5 unseen papers ≥ 70, toughest shift ≥ 60.</p>${H.length?H.map(h=>`<div class="hrow"><span>${esc(h.name.replace('Past paper · ',''))} · <b>${h.score}</b>/${h.max} ${h.score>=70?'✅':'❌'}</span></div>`).join(''):'<p class="muted">No past papers yet.</p>'}</section>
+  <details class="chc"><summary><h3><span>Full plan (27 days)</span></h3></summary>${list}</details>`;
+  $('todayBox').querySelectorAll('input[data-k]').forEach(x=>x.onchange=()=>{const D=LS.get('todo',{});if(x.checked)D[x.dataset.k]=1;else delete D[x.dataset.k];LS.set('todo',D);renderToday()});
+  $('todayBox').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const v=b.dataset.a;
+    if(v.startsWith('nt:')){const ch=v.slice(3);show('notes');$('nSel').value=ch;drawNotes()}
+    else if(v.startsWith('ly:')){const [,ch,L]=v.split(':');startIds(nextSet(ch,+L),chName(ch)+' · Layer '+L)}
+    else if(v.startsWith('mk:')){const ch=v.slice(3);startIds(shuffle(mistakes(ch||null)).slice(0,25),'Mistakes'+(ch?' · '+chName(ch):''))}
+    else if(v.startsWith('cp:')){const s=v.slice(3);startIds(CP[s].flatMap(l=>paperIds(l,s)),SUBN[s]+' checkpoint',true)}
+    else if(v.startsWith('pp:')){const l=v.slice(3);startIds(paperIds(l),'Past paper · '+l,true)}})}
+
+function fillPP(){const S={};QS.filter(q=>CORE.has(q.ch)&&(q.y===2024||q.y===2026)).forEach(q=>{const l=shiftOf(q);S[l]=(S[l]||0)+1});
+  const done=new Set(ppHist().map(h=>h.name.replace('Past paper · ','')));
+  $('ppSel').innerHTML=Object.keys(S).sort().map(l=>{const lk=isLocked({lab:l});return `<option value="${esc(l)}"${lk?' disabled':''}>${esc(l)} · ${S[l]} Q${/2026 · \d\d Jan/.test(l)?' (may be incomplete)':''}${lk?' 🔒 until 17 Jan':''}${done.has(l)?' ✓':''}</option>`}).join('');
+  const f=[...$('ppSel').options].find(o=>!o.disabled);if(f)$('ppSel').value=f.value}
+$('ppSel').onchange=renderSetup;
 const NAMES={raj:'Rajendra',ab:'Abhay'};
 function pickWho(first){modal(first?'Who is using Air 1 on this phone? Each person gets their own chapters, tests and progress.':'Switch profile? Your progress stays saved for each profile.',[['Rajendra',WHO==='raj'?'pri':'',()=>setWho('raj')],['Abhay',WHO==='ab'?'pri':'',()=>setWho('ab')]].concat(first?[]:[['Cancel','',null]]))}
 function setWho(w){try{localStorage.setItem('air1_who',w)}catch(e){}if(w!==WHO)location.reload();else $('who').textContent=NAMES[w]+' ⇄'}
 if(WHO==='ab')$('mNote').classList.remove('hidden');
 $('who').textContent=(NAMES[WHO]||'Choose')+' ⇄';$('who').onclick=()=>pickWho(false);
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
-if(!WHO){WHO='raj';show('test');pickWho(true)}else show('test');
+if(!RJ)$('ppBtn').classList.add('hidden');else{const tb=document.querySelector('#tabs button[data-v="todo"]');tb.lastChild.textContent='Today'}
+if(!WHO){WHO='raj';show('test');pickWho(true)}else show(RJ?'todo':'test');
 if(WHO&&LS.get('exam',null))modal('You have an unfinished test. Resume it?',[['Resume','pri',()=>{ex=LS.get('exam',null);openExam()}],['Later','',null]]);
 }
 </script>
