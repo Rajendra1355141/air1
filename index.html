@@ -221,7 +221,7 @@ details summary::-webkit-details-marker{display:none}
 .nt th,.nt td{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
 .nt th{background:var(--card)}
 .nl{margin:3px 0;font-size:15px}
-.fmh{font-weight:700;margin:14px 0 4px;font-size:15px;border-bottom:1px solid var(--line);padding-bottom:3px}.fmd{overflow-x:auto;overflow-y:hidden;margin:2px 0;padding:2px 0}.fmd .katex-display{margin:.5em 0;text-align:center}.fmd .katex-display>.katex{text-align:center}.fmt td{vertical-align:middle;line-height:1.9}.xb .nl{line-height:2.1}.katex{font-size:1.08em}
+.fmh{font-weight:700;margin:14px 0 4px;font-size:15px;border-bottom:1px solid var(--line);padding-bottom:3px}.fmd{overflow-x:auto;overflow-y:hidden;margin:2px 0;padding:2px 0}.fmd .katex-display{margin:.5em 0;text-align:center}.fmd .katex-display>.katex{text-align:center}.fmt td{vertical-align:middle;line-height:1.9}.xb .nl{line-height:2.1}.nl.nm{line-height:2.1}.katex{font-size:1.08em}
 .cat{border-left:3px solid var(--bl);padding:2px 0 2px 8px;margin:4px 0}
 .cat summary{cursor:pointer;font-size:14.5px}
 .ns summary{list-style:none;cursor:pointer}.ns summary::-webkit-details-marker{display:none}
@@ -495,8 +495,10 @@ const fmtCodes=(t,ch)=>{ch=ch||CURCH;const R=REFIX[ch]||{};return esc(t).replace
 function mathHTML(t){const K=window.katex;return String(t).split(/(\$[^$]+\$)/).map(p=>{if(p.length>2&&p[0]==='$'&&p[p.length-1]==='$'){const m=p.slice(1,-1);if(K){try{return K.renderToString(m,{throwOnError:false})}catch(e){}}return esc(m)}return esc(p)}).join('')}
 function fmLines(L){let h='',tb=null;const flush=()=>{if(tb){h+=`<div class="tw"><table class="nt fmt">${tb.map((r,i)=>`<tr>${r.map(c=>i?`<td>${mathHTML(c)}</td>`:`<th>${mathHTML(c)}</th>`).join('')}</tr>`).join('')}</table></div>`;tb=null}};
   L.forEach(x=>{if(x.startsWith('|')){(tb=tb||[]).push(x.slice(1).split('|'))}else if(x.startsWith('$$')){flush();const m=x.replace(/^\$\$|\$\$$/g,'');let r=esc(m);if(window.katex){try{r=katex.renderToString(m,{displayMode:true,throwOnError:false})}catch(e){}}h+=`<div class="fmd">${r}</div>`}else{flush();h+=`<p class="nl">${mathHTML(x)}</p>`}});flush();return h}
-function linesHTML(L){let h='',tb=null;const flush=()=>{if(tb){h+=`<div class="tw"><table class="nt">${tb.map((r,i)=>`<tr>${r.map(c=>i?`<td>${fmtCodes(c)}</td>`:`<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</table></div>`;tb=null}};
-  (Array.isArray(L)?L:[L]).forEach(x=>{if(x.startsWith('|')){(tb=tb||[]).push(x.slice(1).split('|'))}else{flush();h+=`<p class="nl">${fmtCodes(x)}</p>`}});flush();return h}
+const KX=(m,d)=>{if(window.katex){try{return katex.renderToString(m,{displayMode:!!d,throwOnError:false})}catch(e){}}return esc(m)};
+const fmtMath=(t,ch)=>String(t).split(/(\$[^$]+\$)/).map(p=>p.length>2&&p[0]==='$'&&p[p.length-1]==='$'?KX(p.slice(1,-1)):fmtCodes(p,ch)).join('');
+function linesHTML(L){let h='',tb=null;const flush=()=>{if(tb){h+=`<div class="tw"><table class="nt fmt">${tb.map((r,i)=>`<tr>${r.map(c=>i?`<td>${fmtMath(c)}</td>`:`<th>${fmtMath(c)}</th>`).join('')}</tr>`).join('')}</table></div>`;tb=null}};
+  (Array.isArray(L)?L:[L]).forEach(x=>{if(x.startsWith('|')){(tb=tb||[]).push(x.slice(1).split('|'))}else if(x.startsWith('$$')){flush();h+=`<div class="fmd">${KX(x.replace(/^\$\$|\$\$$/g,''),1)}</div>`}else{flush();h+=`<p class="nl${x.includes('$')?' nm':''}">${fmtMath(x)}</p>`}});flush();return h}
 function showRef(ch,c){const it=(REFIX[ch]||{})[c];CURCH=ch;if(!it)return;$('nmBox').innerHTML=`<div class="refm"><div class="row" style="justify-content:space-between"><b>${esc(c)} · ${esc(it.t)}</b><button id="refX" style="min-height:36px;border-radius:6px">Close</button></div>${linesHTML(it.l)}</div>`;$('nmodal').classList.remove('hidden');$('refX').onclick=()=>$('nmodal').classList.add('hidden')}
 let backY=null;
 function goNote(ch,c){const fromV=show.cur;backY=['result','star'].includes(fromV)?window.scrollY:null;show('notes');$('nSel').value=ch;drawNotes();
