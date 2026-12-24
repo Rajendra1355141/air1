@@ -486,7 +486,7 @@ function mpick(id){const svg=$('g');if(msel===id){drawMap();return}msel=id;const
 /* ---------- to-do ---------- */
 const STEP0={phy:['Vectors: addition, dot, cross','Basic integration (∫xⁿ dx)','Trig basics (sin, cos, cos²)'],chem:['log / ln basics','GOC + IUPAC basics','Identifying functional groups'],math:[]};
 let tsub='phy';segBind('#tSeg','t',v=>{tsub=v;renderTodo()});
-const NCERT=[["2026-12-24", "Periodic Table p1–7", "Why classify, genesis, Mendeleev, modern long form, naming elements >100"], ["2026-12-25", "Periodic Table p8–11", "Electronic configurations; s, p, d, f blocks"], ["2026-12-26", "Periodic Table p12–16", "Trends: atomic radius, ionic radius, ionisation enthalpy"], ["2026-12-27", "Periodic Table p17–22", "Electron gain enthalpy, electronegativity, chemical trends, valence, summary"], ["2026-12-28", "Periodic Table p23–26", "NCERT exercises"], ["2026-12-29", "Coordination p1–4", "Werner theory, key definitions"], ["2026-12-30", "Coordination p5–7", "Nomenclature: formulas and names"], ["2026-12-31", "Coordination p8–11", "Isomerism: geometric, optical, linkage, coordination, ionisation, solvate"], ["2027-01-01", "Coordination p11–15", "VBT, magnetic properties, crystal field theory"], ["2027-01-02", "Coordination p16–20", "Colour, limitations, metal carbonyls, importance, summary"], ["2027-01-03", "Coordination p21–23", "NCERT exercises"], ["2027-01-04", "POC (Basic Principles ch.) p23–29", "Purification: sublimation, crystallisation, distillation, extraction, chromatography"], ["2027-01-05", "POC (Basic Principles ch.) p30–36", "Lassaigne test; estimation of C, H, N (Dumas, Kjeldahl), halogens, S, P, O; summary"], ["2027-01-06", "Biomolecules p1–6", "Carbohydrates: classification, glucose, fructose"], ["2027-01-07", "Biomolecules p7–11", "Disaccharides, polysaccharides, amino acids, protein classification"], ["2027-01-08", "Biomolecules p12–16", "Protein structure, denaturation, enzymes, vitamins"], ["2027-01-09", "Biomolecules p17–22", "Nucleic acids, hormones, NCERT exercises"], ["2027-01-10", "Revision: Periodic Table p1–13", "2nd reading, fast; underline lines that look like PYQ facts"], ["2027-01-11", "Revision: Periodic Table p14–26", "2nd reading"], ["2027-01-12", "Revision: Coordination p1–11", "2nd reading"], ["2027-01-13", "Revision: Coordination p11–23", "2nd reading"], ["2027-01-14", "Revision: POC p23–36", "2nd reading"], ["2027-01-15", "Revision: Biomolecules p1–11", "2nd reading"], ["2027-01-16", "Revision: Biomolecules p12–22", "2nd reading"], ["2027-01-17", "Revision: underlined lines of all 4 chapters", "3rd look, only marked lines"], ["2027-01-18", "Buffer day", "Catch up on anything missed"], ["2027-01-19", "Buffer day", "Catch up on anything missed"]];
+const NCERT=[["2026-12-25", "Periodic Table p1–7", "Why classify, genesis, Mendeleev, modern long form, naming elements >100"], ["2026-12-26", "Periodic Table p8–11", "Electronic configurations; s, p, d, f blocks"], ["2026-12-27", "Periodic Table p12–16", "Trends: atomic radius, ionic radius, ionisation enthalpy"], ["2026-12-28", "Periodic Table p17–22", "Electron gain enthalpy, electronegativity, chemical trends, valence, summary"], ["2026-12-29", "Periodic Table p23–26", "NCERT exercises"], ["2026-12-30", "Coordination p1–4", "Werner theory, key definitions"], ["2026-12-31", "Coordination p5–7", "Nomenclature: formulas and names"], ["2027-01-01", "Coordination p8–11", "Isomerism: geometric, optical, linkage, coordination, ionisation, solvate"], ["2027-01-02", "Coordination p11–15", "VBT, magnetic properties, crystal field theory"], ["2027-01-03", "Coordination p16–20", "Colour, limitations, metal carbonyls, importance, summary"], ["2027-01-04", "Coordination p21–23", "NCERT exercises"], ["2027-01-05", "POC (Basic Principles ch.) p23–29", "Purification: sublimation, crystallisation, distillation, extraction, chromatography"], ["2027-01-06", "POC (Basic Principles ch.) p30–36", "Lassaigne test; estimation of C, H, N (Dumas, Kjeldahl), halogens, S, P, O; summary"], ["2027-01-07", "Biomolecules p1–6", "Carbohydrates: classification, glucose, fructose"], ["2027-01-08", "Biomolecules p7–11", "Disaccharides, polysaccharides, amino acids, protein classification"], ["2027-01-09", "Biomolecules p12–16", "Protein structure, denaturation, enzymes, vitamins"], ["2027-01-10", "Biomolecules p17–22", "Nucleic acids, hormones, NCERT exercises"], ["2027-01-11", "Revision: Periodic Table p1–13", "2nd reading, fast; underline lines that look like PYQ facts"], ["2027-01-12", "Revision: Periodic Table p14–26", "2nd reading"], ["2027-01-13", "Revision: Coordination p1–11", "2nd reading"], ["2027-01-14", "Revision: Coordination p11–23", "2nd reading"], ["2027-01-15", "Revision: POC p23–36", "2nd reading"], ["2027-01-16", "Revision: Biomolecules p1–11", "2nd reading"], ["2027-01-17", "Revision: Biomolecules p12–22", "2nd reading"], ["2027-01-18", "Revision: underlined lines of all 4 chapters", "3rd look, only marked lines"], ["2027-01-19", "Buffer day", "Catch up on anything missed"], ["2027-01-20", "Buffer day", "Catch up on anything missed"]];
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function items(){const out=[];const td=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);if(WHO!=='ab')NCERT.forEach(([d,p,w])=>out.push({s:'chem',ch:'📖 NCERT reading (Inorganic + Organic, by 19 Jan)',k:'n_'+d,t:`${+d.slice(8)} ${MON[+d.slice(5,7)-1]}${d===td?' (today)':''} · ${p} — ${w}`}));['phy','chem','math'].forEach(s=>{STEP0[s].forEach((t,i)=>out.push({s,ch:'Step 0 — Basics',k:`b_${s}_${i}`,t}));
   CH.filter(c=>c[2]===s).forEach(c=>{const tp=c[3]?(window.MAPD[s].c[c[3]]||[]):[...new Set(QS.filter(q=>q.ch===c[0]).map(q=>q.tpl))].map(x=>[x]);tp.forEach((t,i)=>out.push({s,ch:c[1],k:`t_${c[0]}_${i}`,t:'Template: '+t[0]}));out.push({s,ch:c[1],k:`p_${c[0]}`,t:`Done test: all ${QS.filter(q=>q.ch===c[0]&&q.y>=2024).length} PYQs of 2024–26, unseen, 90%+ correct in time (Test tab → this chapter → 2024–2026 only → All)`})})});return out}
@@ -553,38 +553,38 @@ const RJ=WHO!=='ab';
 const CORE=new Set('coo atm poc kin bio per sol sem units ray els dua emw wop d3 seq mat bin pnc'.split(' '));
 const LOCKED=new Set(['2024 · 30 Jan Shift 2','2024 · 29 Jan Shift 2','2026 · 02 Apr Shift 1','2026 · 02 Apr Shift 2','2026 · 04 Apr Shift 1','2026 · 04 Apr Shift 2','2026 · 05 Apr Shift 1','2026 · 05 Apr Shift 2','2026 · 06 Apr Shift 1','2026 · 06 Apr Shift 2','2026 · 08 Apr Shift 2']);
 const todayStr=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
-const UNLOCK='2027-01-17';
+const UNLOCK='2027-01-18';
 const shiftOf=q=>q.lab.replace(/ · Q\d+.*$/,'');
 const isLocked=q=>RJ&&todayStr()<UNLOCK&&LOCKED.has(shiftOf(q));
 const CP={chem:['2024 · 27 Jan Shift 1','2024 · 09 Apr Shift 2'],phy:['2024 · 31 Jan Shift 1','2024 · 06 Apr Shift 1'],math:['2024 · 01 Feb Shift 1','2024 · 08 Apr Shift 2']};
 const PLAN=[
-{d:'2026-12-24',ch:[['mol',[1]]],b:['log / ln basics'],x:['Mole Concept: only molarity, molality, mole fraction, stoichiometry and % yield (Layer 1 covers exactly these).','Check your SC certificate today: valid, correct name and format.']},
-{d:'2026-12-25',ch:[['atm',[1,2,3]]]},
-{d:'2026-12-26',ch:[['per',[1,2,3]]],n:'NCERT Periodic Table p1–22'},
-{d:'2026-12-27',ch:[['bon',[1]],['dfb',[1]]],n:'NCERT Periodic Table p23–26 (exercises)',x:['Bonding: only hybridisation → shape. d & f: only 3d configuration and oxidation state.']},
-{d:'2026-12-28',ch:[['coo',[1]]],n:'NCERT Coordination p1–11'},
-{d:'2026-12-29',ch:[['coo',[2,3]]],n:'NCERT Coordination p11–23'},
-{d:'2026-12-30',ch:[['sol',[1,3]]],x:['City intimation slip is out today: check your exam city.']},
-{d:'2026-12-31',ch:[['kin',[1,2,3]]]},
-{d:'2027-01-01',ch:[['hyd',[1]],['ami',[1]],['bio',[1,3]]],b:['GOC + IUPAC basics','Identifying functional groups'],n:'NCERT Biomolecules p1–22',x:['Hydrocarbons and Amines: only the tests (Layer 1).']},
-{d:'2027-01-02',ch:[['poc',[1,2]]],n:'NCERT POC (Basic Principles chapter) p23–36',cp:'chem'},
-{d:'2027-01-03',ch:[['units',[1,2]]],b:['Vectors: addition, dot, cross']},
-{d:'2027-01-04',ch:[['els',[1]]],b:['Basic integration (∫xⁿ dx)']},
-{d:'2027-01-05',ch:[['els',[2,3]]]},
-{d:'2027-01-06',ch:[['emw',[1,3]],['sem',[1,2,3]]]},
-{d:'2027-01-07',ch:[['dua',[1,2,3]]]},
-{d:'2027-01-08',ch:[['ray',[1]]],b:['Trig basics (sin, cos, cos²)']},
-{d:'2027-01-09',ch:[['ray',[2,3]]]},
-{d:'2027-01-10',ch:[['wop',[1,2,3]]],cp:'phy'},
-{d:'2027-01-11',ch:[['seq',[1,2,3]]]},
-{d:'2027-01-12',ch:[['pnc',[1,3]]]},
-{d:'2027-01-13',ch:[['bin',[1,2,3]]],x:['Admit card is out today: download it and check every detail.']},
-{d:'2027-01-14',ch:[['mat',[1,2,3]]]},
-{d:'2027-01-15',ch:[['d3',[1]]]},
-{d:'2027-01-16',ch:[['d3',[2,3]]],cp:'math'},
-{d:'2027-01-17',pp:['2024 · 30 Jan Shift 2','2026 · 02 Apr Shift 1'],x:['Toughest shift (only 19 safe questions): target ≥ 60. Other paper: target ≥ 70.']},
-{d:'2027-01-18',pp:['2024 · 29 Jan Shift 2','2026 · 04 Apr Shift 1'],x:['Toughest shift: target ≥ 60. Other paper: target ≥ 70.']},
-{d:'2027-01-19',pp:['2026 · 05 Apr Shift 2','2026 · 06 Apr Shift 1','2026 · 06 Apr Shift 2'],x:['Target ≥ 70 in each. Sleep early: exam from 20 Jan.']}];
+{d:'2026-12-25',ch:[['mol',[1]]],b:['log / ln basics'],x:['Mole Concept: only molarity, molality, mole fraction, stoichiometry and % yield (Layer 1 covers exactly these).','Check your SC certificate today: valid, correct name and format.']},
+{d:'2026-12-26',ch:[['atm',[1,2,3]]]},
+{d:'2026-12-27',ch:[['per',[1,2,3]]],n:'NCERT Periodic Table p1–22'},
+{d:'2026-12-28',ch:[['bon',[1]],['dfb',[1]]],n:'NCERT Periodic Table p23–26 (exercises)',x:['Bonding: only hybridisation → shape. d & f: only 3d configuration and oxidation state.']},
+{d:'2026-12-29',ch:[['coo',[1]]],n:'NCERT Coordination p1–11'},
+{d:'2026-12-30',ch:[['coo',[2,3]]],n:'NCERT Coordination p11–23'},
+{d:'2026-12-31',ch:[['sol',[1,3]]],x:['City intimation slip came out yesterday (30 Dec): check your exam city and date.']},
+{d:'2027-01-01',ch:[['kin',[1,2,3]]]},
+{d:'2027-01-02',ch:[['hyd',[1]],['ami',[1]],['bio',[1,3]]],b:['GOC + IUPAC basics','Identifying functional groups'],n:'NCERT Biomolecules p1–22',x:['Hydrocarbons and Amines: only the tests (Layer 1).']},
+{d:'2027-01-03',ch:[['poc',[1,2]]],n:'NCERT POC (Basic Principles chapter) p23–36',cp:'chem'},
+{d:'2027-01-04',ch:[['units',[1,2]]],b:['Vectors: addition, dot, cross']},
+{d:'2027-01-05',ch:[['els',[1]]],b:['Basic integration (∫xⁿ dx)']},
+{d:'2027-01-06',ch:[['els',[2,3]]]},
+{d:'2027-01-07',ch:[['emw',[1,3]],['sem',[1,2,3]]]},
+{d:'2027-01-08',ch:[['dua',[1,2,3]]]},
+{d:'2027-01-09',ch:[['ray',[1]]],b:['Trig basics (sin, cos, cos²)']},
+{d:'2027-01-10',ch:[['ray',[2,3]]]},
+{d:'2027-01-11',ch:[['wop',[1,2,3]]],cp:'phy'},
+{d:'2027-01-12',ch:[['seq',[1,2,3]]]},
+{d:'2027-01-13',ch:[['pnc',[1,3]]]},
+{d:'2027-01-14',ch:[['bin',[1,2,3]]],x:['Admit card came out yesterday (13 Jan): download it and check every detail.']},
+{d:'2027-01-15',ch:[['mat',[1,2,3]]]},
+{d:'2027-01-16',ch:[['d3',[1]]]},
+{d:'2027-01-17',ch:[['d3',[2,3]]],cp:'math'},
+{d:'2027-01-18',pp:['2024 · 30 Jan Shift 2','2026 · 02 Apr Shift 1'],x:['Toughest shift (only 19 safe questions): target ≥ 60. Other paper: target ≥ 70.']},
+{d:'2027-01-19',pp:['2024 · 29 Jan Shift 2','2026 · 04 Apr Shift 1'],x:['Toughest shift: target ≥ 60. Other paper: target ≥ 70.']},
+{d:'2027-01-20',pp:['2026 · 05 Apr Shift 2','2026 · 06 Apr Shift 1','2026 · 06 Apr Shift 2'],x:['Target ≥ 70 in each. If your exam is on 20 Jan, skip these papers today and just revise lightly.']}];
 const LN=['','Layer 1 · fixed templates','Layer 2 · next most frequent sub-topics','Layer 3 · rest of the chapter'];
 function dayIdx(){const td=todayStr();let i=PLAN.findIndex(p=>p.d===td);if(i<0)i=td<PLAN[0].d?0:PLAN.length-1;return i}
 const fmtD=d=>{const x=new Date(d+'T00:00');return x.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][x.getMonth()]};
@@ -617,7 +617,7 @@ function renderToday(){const i=dayIdx(),P=PLAN[i],D=LS.get('todo',{}),td=todaySt
   <section class="card"><div class="row" style="justify-content:space-between"><b>${done} / ${T.length} done today</b></div><div class="bar"><i style="width:${T.length?100*done/T.length:0}%"></i></div>
   ${T.map(t=>`<div class="ck ${D[t.k]?'done':''}" style="align-items:flex-start"><input type="checkbox" data-k="${t.k}" ${D[t.k]?'checked':''} style="margin-top:4px"><span style="flex:1">${t.h}${t.btn?`<span class="row" style="margin-top:6px;gap:6px">${t.btn.map(([l,a])=>`<button class="gon" data-a="${esc(a)}">${esc(l)}</button>`).join('')}</span>`:''}</span></div>`).join('')}</section>
   <section class="card"><h3>Mistake book</h3><p class="muted" style="margin:0">${M} question${M===1?'':'s'} you got wrong and have not yet got right twice.</p>${M?'<div class="row" style="margin-top:8px"><button class="gon" data-a="mk:">Practise 25 mistakes</button></div>':''}</section>
-  <section class="card"><h3>Past papers (safe zone)</h3><p class="muted" style="margin:0">Goal by 19 Jan: last 5 unseen papers ≥ 70, toughest shift ≥ 60.</p>${H.length?H.map(h=>`<div class="hrow"><span>${esc(h.name.replace('Past paper · ',''))} · <b>${h.score}</b>/${h.max} ${h.score>=70?'✅':'❌'}</span></div>`).join(''):'<p class="muted">No past papers yet.</p>'}</section>
+  <section class="card"><h3>Past papers (safe zone)</h3><p class="muted" style="margin:0">Goal by 20 Jan: last 5 unseen papers ≥ 70, toughest shift ≥ 60.</p>${H.length?H.map(h=>`<div class="hrow"><span>${esc(h.name.replace('Past paper · ',''))} · <b>${h.score}</b>/${h.max} ${h.score>=70?'✅':'❌'}</span></div>`).join(''):'<p class="muted">No past papers yet.</p>'}</section>
   <details class="chc"><summary><h3><span>Daily timetable</span></h3></summary><div class="hrow"><span><b>6:00</b> · Wake up</span></div><div class="hrow"><span><b>6:30–8:30</b> · Revision: Sure-Shot, formula sheets, mistakes</span></div><div class="hrow"><span><b>9:00–12:00</b> · Today’s chapter: learn + Layer 1 PYQs</span></div><div class="hrow"><span><b>12:00–1:00</b> · Lunch + rest</span></div><div class="hrow"><span><b>1:00–3:00</b> · Layer 2 + 3 PYQs</span></div><div class="hrow"><span><b>3:00–6:00</b> · Timed test + solution of every wrong question</span></div><div class="hrow"><span><b>6:00–7:00</b> · Walk / break</span></div><div class="hrow"><span><b>7:00–8:30</b> · NCERT (chemistry days) or formula sheet + mistakes</span></div><div class="hrow"><span><b>9:00</b> · Check tomorrow, tick today</span></div><div class="hrow"><span><b>10:00</b> · Sleep (7.5 hours, part of the plan)</span></div></details>
   <details class="chc"><summary><h3><span>Full plan (27 days)</span></h3></summary>${list}</details>`;
   $('todayBox').querySelectorAll('input[data-k]').forEach(x=>x.onchange=()=>{const D=LS.get('todo',{});if(x.checked)D[x.dataset.k]=1;else delete D[x.dataset.k];LS.set('todo',D);renderToday()});
@@ -630,7 +630,7 @@ function renderToday(){const i=dayIdx(),P=PLAN[i],D=LS.get('todo',{}),td=todaySt
 
 function fillPP(){const S={};QS.filter(q=>CORE.has(q.ch)&&(q.y===2024||q.y===2026)).forEach(q=>{const l=shiftOf(q);S[l]=(S[l]||0)+1});
   const done=new Set(ppHist().map(h=>h.name.replace('Past paper · ','')));
-  $('ppSel').innerHTML=Object.keys(S).sort().map(l=>{const lk=isLocked({lab:l});return `<option value="${esc(l)}"${lk?' disabled':''}>${esc(l)} · ${S[l]} Q${/2026 · \d\d Jan/.test(l)?' (may be incomplete)':''}${lk?' 🔒 until 17 Jan':''}${done.has(l)?' ✓':''}</option>`}).join('');
+  $('ppSel').innerHTML=Object.keys(S).sort().map(l=>{const lk=isLocked({lab:l});return `<option value="${esc(l)}"${lk?' disabled':''}>${esc(l)} · ${S[l]} Q${/2026 · \d\d Jan/.test(l)?' (may be incomplete)':''}${lk?' 🔒 until 18 Jan':''}${done.has(l)?' ✓':''}</option>`}).join('');
   const f=[...$('ppSel').options].find(o=>!o.disabled);if(f)$('ppSel').value=f.value}
 $('ppSel').onchange=renderSetup;
 const NAMES={raj:'Rajendra',ab:'Abhay'};
