@@ -47,7 +47,7 @@ header.top div{max-width:860px;margin:0 auto;display:flex;align-items:center;gap
 .logo{font:800 26px/1 Archivo,sans-serif;font-stretch:112%;letter-spacing:-.5px}
 .logo i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-left:2px}
 nav.tabs button{white-space:nowrap;font-size:12.5px!important;padding-left:0;padding-right:0}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 nav.tabs button{border:0;background:none;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink2);min-height:52px}
 nav.tabs button svg{width:22px;height:22px}
 nav.tabs button[aria-current=page]{color:var(--ink)}
@@ -199,6 +199,10 @@ nav.tabs button[aria-current=page] svg{color:var(--red)}
 .bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--red)}
 .ck{display:flex;gap:10px;align-items:flex-start;font-size:15px;padding:4px 0;cursor:pointer}
+.rt{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:13px 2px;margin:0;color:var(--ink);font-weight:400;font-size:16px}.rt b{display:block}.rt small{color:var(--ink2);font-size:13px}.rt .rtk{flex:none;width:24px;text-align:center;color:var(--ok);font-weight:700}
+.rk1{padding:12px 0;border-top:1px solid var(--line)}.rk1 b{display:block;margin-bottom:3px;line-height:1.4}.rk1 p{margin:0;line-height:1.55}.rk1 p,.rk1 b,.rk1 .fx{overflow-wrap:anywhere}.rk1 .fx{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-weight:700;line-height:1.5}.rk1 small{display:block;color:var(--ink2);margin-top:3px}
+.hid .rk1{cursor:pointer}.hid .rk1:not(.on) .an{display:none}.hid .rk1:not(.on)::after{content:"Tap to see the answer";color:var(--bl);font-size:13px;font-weight:700}
+.rseg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 12px}.rseg button{margin:0;min-height:46px;font-weight:700}.rseg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}#ratBox>.card{margin:12px 0}#ratBox>.card.ns{margin:12px 0}
 .af{border-top:1px solid var(--line,rgba(128,128,128,.25));padding:12px 0}.af p{margin:2px 0 6px 32px}.af ul{margin:0 0 10px 32px;padding-left:18px;line-height:1.5;font-size:15px}.af .gon{margin:0 0 0 32px;padding:10px 16px}
 .ck input{width:22px;height:22px;flex:none;accent-color:var(--red);margin-top:1px}
 .ck.done span{color:var(--ink2);text-decoration:line-through}
@@ -259,6 +263,7 @@ details summary::-webkit-details-marker{display:none}
   <section class="card"><div id="starInfo" class="muted"></div><div class="hidden" id="starBtns" style="display:flex;flex-direction:column;gap:8px"><select id="starDue" class="sel"><option value="">All starred</option><option value="due">Due for revision today</option></select><select id="starSub" class="sel"></select><select id="starCh" class="sel"></select><select id="starCon" class="sel"></select><button class="red" id="starGo">Practice these</button></div></section>
   <div id="starList" class="sub"></div>
 </main>
+<main id="v-rat" class="hidden"><div id="ratBox"></div></main>
 <main id="v-info" class="hidden">
   <h2>About Air 1</h2>
   <section class="card">
@@ -280,6 +285,7 @@ details summary::-webkit-details-marker{display:none}
   <button data-v="star"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Starred</button>
   <button data-v="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7 7.5l4 8.5M17 7.5l-4 8.5"/></svg>Map</button>
   <button data-v="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l2 2 3-3M4 13l2 2 3-3M12 7h8M12 14h8M12 20h8"/></svg>To-do</button>
+  <button data-v="rat" id="ratBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>Ratta</button>
   <button data-v="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Info</button>
 </nav>
 
@@ -294,6 +300,7 @@ details summary::-webkit-details-marker{display:none}
 <script src="con.js"></script>
 <script src="prac.js"></script>
 <script src="after.js"></script>
+<script src="rat.js"></script>
 <script src="quick.js"></script>
 <link rel="stylesheet" href="katex/katex.min.css">
 <script src="katex/katex.min.js"></script>
@@ -304,7 +311,7 @@ details summary::-webkit-details-marker{display:none}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let WHO='raj';try{WHO=localStorage.getItem('air1_who')||''}catch(e){}
-const PK=k=>(WHO==='ab'&&['todo','hist','exam','rev','star','why','att','srev'].includes(k))?k+'_ab':k;
+const PK=k=>(WHO==='ab'&&['todo','hist','exam','rev','star','why','att','srev','rat'].includes(k))?k+'_ab':k;
 const LS={get(k,d){try{const v=localStorage.getItem('air1_'+PK(k));return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('air1_'+PK(k),JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('air1_'+PK(k))}catch(e){}}};
 const QS=window.QS||[];const byId=Object.fromEntries(QS.map(q=>[q.id,q]));(window.DRILL||[]).forEach(q=>byId[q.id]=q);const PRAC=window.PRAC||{};
 const SEC=144;const SUBN={phy:'Physics',chem:'Chemistry',math:'Mathematics'};
@@ -324,10 +331,10 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()
 const fmt=s=>{s=Math.max(0,s);return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':')};
 
 /* ---------- views ---------- */
-function show(v){const pv=show.cur;show.cur=v;const bR=document.getElementById('backR');if(bR)bR.classList.add('hidden');['test','notes','star','map','todo','info','result'].forEach(x=>$('v-'+x).classList.toggle('hidden',x!==v));
+function show(v){const pv=show.cur;show.cur=v;const bR=document.getElementById('backR');if(bR)bR.classList.add('hidden');['test','notes','star','map','todo','rat','info','result'].forEach(x=>$('v-'+x).classList.toggle('hidden',x!==v));
   $('v-exam').classList.add('hidden');$('tabs').classList.remove('hidden');$('topbar').classList.remove('hidden');
   document.querySelectorAll('#tabs button').forEach(x=>{if(x.dataset.v===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
-  if(v==='notes')renderNotes();if(v==='map')drawMap();if(v==='todo')renderTodo();if(v==='test')renderSetup();if(v==='info')renderInfo();if(v==='star')renderStar();window.scrollTo(0,0)}
+  if(v==='notes')renderNotes();if(v==='map')drawMap();if(v==='todo')renderTodo();if(v==='rat')renderRat();if(v==='test')renderSetup();if(v==='info')renderInfo();if(v==='star')renderStar();window.scrollTo(0,0)}
 document.querySelectorAll('#tabs button').forEach(x=>x.addEventListener('click',()=>show(x.dataset.v)));
 function modal(text,btns){$('mText').textContent=text;$('mBtns').innerHTML='';btns.forEach(([l,cls,fn])=>{const e=document.createElement('button');e.textContent=l;if(cls)e.className=cls;e.onclick=()=>{$('modal').classList.add('hidden');fn&&fn()};$('mBtns').appendChild(e)});$('modal').classList.remove('hidden')}
 function segBind(boxSel,attr,fn){document.querySelectorAll(boxSel+' button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(boxSel+' button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));fn(b.dataset[attr])}))}
@@ -387,7 +394,7 @@ $('resume').onclick=()=>{ex=LS.get('exam',null);if(ex)openExam()};
 let ex=null,tick=null;
 function save(){LS.set('exam',ex)}
 function showIns(cfg){ex={ids:cfg.ids,secs:cfg.secs,name:cfg.name,cur:0,ans:{},mk:{},vis:{0:1},left:cfg.time,total:cfg.time};save();openExam()}
-function openExam(){['test','notes','star','map','todo','info','result'].forEach(x=>$('v-'+x).classList.add('hidden'));$('tabs').classList.add('hidden');$('v-exam').classList.remove('hidden');
+function openExam(){['test','notes','star','map','todo','rat','info','result'].forEach(x=>$('v-'+x).classList.add('hidden'));$('tabs').classList.add('hidden');$('v-exam').classList.remove('hidden');
   clearInterval(tick);tick=setInterval(()=>{ex.left--;ex.tq=ex.tq||{};ex.tq[ex.cur]=(ex.tq[ex.cur]||0)+1;if(ex.left%5===0)save();drawTimer();if(ex.left<=0){clearInterval(tick);finish()}},1000);drawTimer();drawQ();window.scrollTo(0,0)}
 function drawTimer(){const s=Math.max(0,ex.left);$('timer').textContent=fmt(s);$('timer').classList.toggle('low',s<120)}
 const secOf=i=>ex.secs.find(s=>i>=s.a&&i<s.b)||ex.secs[0];
@@ -536,6 +543,52 @@ function drawAfter(D){const box=$('todoList'),was=[...box.querySelectorAll('deta
     const d=rs.filter(r=>D[r[0]]).length,op=n in was?was[n]:first&&d<rs.length;if(d<rs.length)first=false;
     return `<details class="chc" data-g="${n}" ${op?'open':''}><summary><h3><span>${n+1}. ${esc(g.n)}</span><span class="muted">${d}/${rs.length}</span></h3><p class="muted" style="margin:4px 0 0">About ${g.r.toFixed(1)} questions per paper (2024–26)</p><div class="bar" style="margin-top:6px"><i style="width:${100*d/rs.length}%"></i></div></summary>${g.w?`<p class="muted">${esc(g.w)}</p>`:''}${rs.map(r=>row(...r)).join('')}</details>`}).join('');
   box.querySelectorAll('input').forEach(x=>x.onchange=()=>{const D=LS.get('todo',{});if(x.checked)D[x.dataset.k]=1;else delete D[x.dataset.k];LS.set('todo',D);renderTodo()})}
+
+/* ---------- ratta: memory-only lists of every chapter (rat.js; safe-zone chapters use quick.js) ---------- */
+const RT=window.RAT||{};if(WHO==='ab')$('ratBtn').classList.add('hidden');
+let rTop='all',rSub='phy',rCh='',rTab='r',rHide=false,rBack=0;
+const RTABS=[['r','🧠 Ratta list'],['f','🔁 Repeated facts'],['t','⚠️ Traps'],['q','✍️ Short PYQs']];
+const ONLYR=[
+ ['p-Block','About 1.0 question per paper. Learn the trends and the exceptions.',['pb1','pb2','pb3']],
+ ['Salt Analysis','About 0.6. Learn reagent → colour.',['salt']],
+ ['d & f Block','About 1.2. KMnO₄, K₂Cr₂O₇, colours, trends.',['dfb'],['r_dfb','d & f Block PYQs']],
+ ['Gravitation','About 0.7. Formula and ratio.',['gra']],
+ ['Kinetic Theory of Gases','About 0.7. Speeds, degrees of freedom, γ.',['ktg'],['r_ktg','KTG PYQs']],
+ ['Elasticity','About 0.6. Y, bulk modulus, energy.',['ela']],
+ ['Organic tests + name reactions','Iodoform, Tollens, Lucas, Cannizzaro and more.',['ald','hal','car','oxr','aro','ami'],['r_org','Organic tests PYQs']]];
+const ratD=k=>{const c=RT[k];if(!c.z)return c;const q=(window.QUICK||{})[k]||{};return {...c,r:q.r||[],f:q.f||[],t:q.t||[]}};
+const ratPer=c=>c.e?`About ${c.e.toFixed(1)} per paper`:c.w?c.w[0].toUpperCase()+c.w.slice(1):'';
+const ratRow=k=>{const c=RT[k],D=LS.get('rat',{});return `<button class="rt" data-rk="${k}"><span style="flex:1"><b>${esc(c.n)}</b><small>${esc(ratPer(c))}${c.z?' · safe zone':''}</small></span><span class="rtk">${D[k]?'✓':'›'}</span></button>`};
+function renderRat(){const B=$('ratBox'),D=LS.get('rat',{});
+  if(rCh){drawRatCh(B,D);return}
+  const ks=Object.keys(RT),seg=(o,cur,a)=>o.map(([v,n])=>`<button data-${a}="${v}" aria-pressed="${v===cur}">${n}</button>`).join('');
+  let h=`<h2>Ratta</h2><p class="muted">Things to remember, no long solving. ${ks.filter(k=>D[k]).length} / ${ks.length} chapters done.</p><div class="rseg" role="group" aria-label="Ratta section">${seg([['all','All chapters'],['only','Only Ratta']],rTop,'rtop')}</div>`;
+  if(rTop==='all'){const L=ks.filter(k=>RT[k].s===rSub).sort((a,b)=>(RT[b].e||0)-(RT[a].e||0));
+    h+=`<div class="row seg" role="group" aria-label="Subject">${seg([['phy','Physics'],['chem','Chemistry'],['math','Maths']],rSub,'rsub')}</div><section class="card"><p class="muted" style="margin:0 0 8px">Most asked chapters first.</p>${L.map(ratRow).join('')}</section>`}
+  else h+=`<p class="muted">Chapters where remembering gives marks. Do them in this order, about 30 minutes a day.</p>`+ONLYR.map(([n,w,c,p],i)=>`<section class="card"><h3>${i+1}. ${esc(n)}</h3><p class="muted" style="margin:0 0 8px">${esc(w)}</p>${c.map(ratRow).join('')}${p&&PRAC[p[0]]?`<button class="gon" style="padding:10px 16px;margin:10px 0 0" data-pk="${p[0]}" data-nm="${esc('Only Ratta · '+p[1])}">Practice ${Math.min(PMAX,PRAC[p[0]].q.length)} PYQs</button>`:''}</section>`).join('');
+  B.innerHTML=h;
+  B.querySelectorAll('[data-rtop]').forEach(b=>b.onclick=()=>{rTop=b.dataset.rtop;renderRat()});
+  B.querySelectorAll('[data-rsub]').forEach(b=>b.onclick=()=>{rSub=b.dataset.rsub;renderRat()});
+  B.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{rBack=window.scrollY;rCh=b.dataset.rk;rTab='r';rHide=false;renderRat();window.scrollTo(0,0)})}
+function drawRatCh(B,D){const c=ratD(rCh),T=RTABS.filter(([t])=>(c[t]||[]).length);if(!T.some(([t])=>t===rTab))rTab='r';
+  const it=(top,an,sm)=>`<div class="rk1">${top?`<b>${esc(top)}</b>`:''}<div class="an">${an}</div>${sm?`<small>${esc(sm)}</small>`:''}</div>`;
+  const plain=x=>`<div class="rk1 on"><div class="an">${x}</div></div>`;
+  const body={r:()=>c.r.map(x=>x[0]?it(x[0],`<div class="fx">${esc(x[1])}</div>`,x[2]):plain(`<div class="fx">${esc(x[1])}</div>${x[2]?`<small>${esc(x[2])}</small>`:''}`)),
+    f:()=>c.f.map(x=>x[0]?it(x[0],`<p>${esc(x[1])}</p>`,x[2]&&!c.z?`Asked ${x[2].replace(/^~/,'about ')} times`:''):plain(`<p>${esc(x[1])}</p>`)),
+    t:()=>c.t.map(x=>x[1]?`<div class="rk1"><b>❌ ${esc(x[0])}</b><div class="an"><p>✅ ${esc(x[1])}</p></div></div>`:plain(`<p>⚠️ ${esc(x[0])}</p>`)),
+    q:()=>c.q.map(x=>it(x[1],`<div class="fx">${esc(x[2])}</div>`,x[0]))};
+  const hd=rHide||rTab==='q',can=rTab==='r'&&c.r.filter(x=>x[0]).length>2||rTab==='f'&&c.f.filter(x=>x[0]).length>2;
+  const sub={r:'Learn these by heart.',f:c.fa?'This chapter’s doc has no repeated-facts list, so its tricks and must-know points are here.':'These come again and again in the PYQs.',t:'Read this just before a test, to save the −1.',q:'Short form of real PYQs, mostly 2024–26. Say the answer first, then tap.'}[rTab];
+  B.innerHTML=`<button id="rBk" style="margin:0 0 10px">← All chapters</button><h2>${esc(c.n)}</h2><p class="muted">${esc(ratPer(c))}</p><div class="rseg" role="group" aria-label="List">${T.map(([t,n])=>`<button data-rt="${t}" aria-pressed="${t===rTab}">${n} (${c[t].length})</button>`).join('')}</div>
+  <section class="card"><p class="muted" style="margin:0 0 8px">${sub}</p>${can?`<button id="rHd" style="margin:0 0 10px">${rHide?'Show all answers':'Test me: hide answers'}</button>`:''}<div id="rList2" class="${hd?'hid':''}">${body[rTab]().join('')}</div></section>
+  ${c.o&&rTab!=='q'?`<details class="card ns"><summary><h3>Old syllabus, skip (${c.o.length})</h3></summary><p class="muted">Not in the 2027 syllabus, or almost never asked now.</p>${c.o.map(x=>`<div class="rk1">${x.length>1?`<b>${esc(x[0])}</b>`:''}<p>${esc(x.length>1?x[1]:x[0])}</p></div>`).join('')}</details>`:''}
+  <button id="rDn" class="${D[rCh]?'':'pri'}" style="width:100%">${D[rCh]?'Remembered ✓ (tap to undo)':'Mark as remembered'}</button>`;
+  $('rBk').onclick=()=>{rCh='';renderRat();window.scrollTo(0,rBack)};
+  B.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{rTab=b.dataset.rt;rHide=false;renderRat()});
+  if($('rHd'))$('rHd').onclick=()=>{rHide=!rHide;renderRat()};
+  if(hd)$('rList2').querySelectorAll('.rk1').forEach(x=>x.onclick=()=>x.classList.toggle('on'));
+  $('rDn').onclick=()=>{const D=LS.get('rat',{});if(D[rCh])delete D[rCh];else D[rCh]=1;LS.set('rat',D);renderRat()}}
+document.querySelector('#tabs [data-v="rat"]').addEventListener('click',()=>{if(rCh){rCh='';renderRat()}});
 
 /* ---------- notes ---------- */
 const NT=window.NOTES||{q:{},ch:{}};
