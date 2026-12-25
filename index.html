@@ -169,6 +169,7 @@ nav.tabs button[aria-current=page] svg{color:var(--red)}
 .nd text{font:600 13px Archivo,sans-serif;fill:var(--ink);pointer-events:none}
 .nd circle{pointer-events:none}.nd{cursor:pointer}
 .ed{fill:none;stroke:var(--ink2);stroke-width:1.6;opacity:.75}.ed.h{stroke-dasharray:6 5}
+.fnl{border:0;background:none;padding:0;min-height:0;text-align:left;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.fpq{border-top:1px solid var(--line);padding:12px 0}.fpq ul{margin:8px 0 0;padding-left:18px;display:grid;gap:8px}
 .fpl{display:flex;flex-wrap:wrap;gap:6px}#fpI{scroll-margin-top:80px}.fpk{min-height:36px;border-radius:8px;padding:6px 10px;font-size:14px}.fph{margin:12px 0 5px;font-weight:700}.fpo{margin:0;padding-left:22px}
 .dim .nd,.dim .ed{opacity:.18}.dim .on{opacity:1}
 .nd.sel rect{stroke:#f0b429;stroke-width:3.5}.ed.on{stroke:#f0b429;stroke-width:2.6}
@@ -314,6 +315,8 @@ details summary::-webkit-details-marker{display:none}
 <script src="rat.js"></script>
 <script src="fk.js"></script>
 <script src="fkmock.js"></script>
+<script src="fq.js"></script>
+<script src="fn.js"></script>
 <script src="quick.js"></script>
 <link rel="stylesheet" href="katex/katex.min.css">
 <script src="katex/katex.min.js"></script>
@@ -342,7 +345,7 @@ const RINS={};
 const RAJX=RAJ.flatMap(c=>[c,...(RINS[c[0]]||[]).map(k=>[k,EXTRA[k][0]+' (extra)',EXTRA[k][1],null])]);
 const CH=ABX?ABO.map(k=>{const r=RAJ.find(c=>c[0]===k);return r?[k,r[1].replace(' (required extra)',''),r[2],r[3]]:[k,EXTRA[k][0],EXTRA[k][1],null]}):RAJX;
 const CHK=new Set(CH.map(c=>c[0]));if(window.FKQ)CHK.add('log');
-const chName=k=>(CH.find(c=>c[0]===k)||[,k==='log'?'Logarithm':k])[1];
+const chName=k=>(CH.find(c=>c[0]===k)||(FC.i[k]&&[k,FC.i[k].n])||[,k==='log'?'Logarithm':k])[1];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const fmt=s=>{s=Math.max(0,s);return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':')};
 
@@ -487,14 +490,14 @@ function renderStar(){const all=starAll();$('starBtns').classList.toggle('hidden
   const dn=all.filter(isDue).length;$('starDue').options[1].text=`Due for revision today (${dn})`;$('starInfo').textContent+=` ${dn} due for revision today (revision after 1, 3, 7 and 21 days; a wrong answer restarts it).`;const cnt=f=>all.filter(f).length;
   fillSel($('starSub'),[['','All subjects ('+all.length+')'],...['phy','chem','math'].filter(sb=>cnt(i=>byId[i].sub===sb)).map(sb=>[sb,SUBN[sb]+' ('+cnt(i=>byId[i].sub===sb)+')'])]);
   const sb=$('starSub').value,inS=all.filter(i=>!sb||byId[i].sub===sb);
-  fillSel($('starCh'),[['','All chapters ('+inS.length+')'],...CH.filter(c=>inS.some(i=>byId[i].ch===c[0])).map(c=>[c[0],c[1]+' ('+inS.filter(i=>byId[i].ch===c[0]).length+')'])]);
+  fillSel($('starCh'),[['','All chapters ('+inS.length+')'],...CHS.filter(c=>inS.some(i=>byId[i].ch===c[0])).map(c=>[c[0],c[1]+' ('+inS.filter(i=>byId[i].ch===c[0]).length+')'])]);
   const ch=$('starCh').value;$('starCon').classList.toggle('hidden',!ch);
   if(ch){const inC=inS.filter(i=>byId[i].ch===ch),cs={};inC.forEach(i=>qConcepts(i).forEach(c=>cs[c]=(cs[c]||0)+1));
     fillSel($('starCon'),[['','All concepts ('+inC.length+')'],...Object.keys(cs).sort((a,b)=>cs[b]-cs[a]||+a.slice(1)-+b.slice(1)).map(c=>[c,c+' · '+conName(ch,c)+' ('+cs[c]+')'])])}else $('starCon').value='';
   const ids=starIds();let h='',n=0;
   ['phy','chem','math'].forEach(sbj=>{const S=ids.filter(i=>byId[i].sub===sbj);if(!S.length)return;h+=`<h3 class="sgh">${SUBN[sbj]} · ${S.length}</h3>`;
-    CH.filter(c=>S.some(i=>byId[i].ch===c[0])).forEach(c=>{const C=S.filter(i=>byId[i].ch===c[0]),grp={};C.forEach(i=>{const m=$('starCon').value||mainCon(i);(grp[m]=grp[m]||[]).push(i)});
-      h+=`<details class="chc" open><summary><h3><span>${esc(c[1])}</span><span class="muted">${C.length}</span></h3></summary>`+Object.keys(grp).sort((a,b)=>(a?+a.slice(1):999)-(b?+b.slice(1):999)).map(m=>`<div class="sgc">${m?esc(m+' · '+conName(c[0],m)):'Concept notes coming soon'} (${grp[m].length})</div>`+grp[m].map(id=>{const q=byId[id];n++;
+    CHS.filter(c=>S.some(i=>byId[i].ch===c[0])).forEach(c=>{const C=S.filter(i=>byId[i].ch===c[0]),grp={};C.forEach(i=>{const m=$('starCon').value||mainCon(i);(grp[m]=grp[m]||[]).push(i)});
+      h+=`<details class="chc" open><summary><h3><span>${esc(c[1])}</span><span class="muted">${C.length}</span></h3></summary>`+Object.keys(grp).sort((a,b)=>(a?+a.slice(1):999)-(b?+b.slice(1):999)).map(m=>`<div class="sgc">${m?esc(m+' · '+conName(c[0],m)):'By concept: open the notes below each question'} (${grp[m].length})</div>`+grp[m].map(id=>{const q=byId[id];n++;
         return `<div class="rv card"><div class="row" style="justify-content:space-between"><b>${esc(q.lab)}</b><span class="row" style="gap:6px">${dueLabel(id)}${starBtn(id)}</span></div>${qConcepts(id).length>1?`<div class="muted">Concepts: ${qConcepts(id).map(x=>esc(x)).join(', ')}</div>`:''}${q.img?`<div class="qimg"><img loading="lazy" src="${esc(q.img)}" alt=""></div>`:`<div class="qtxt">${q.txt}</div>`}<details><summary class="muted"><b>Show answer</b></summary><div class="muted">Correct answer: <b>${esc(q.a)}</b>${q.opt?' — '+esc(q.opt[+q.a-1]):''}</div></details>${qNote(id,false)}</div>`}).join('')).join('')+'</details>'})});
   $('starList').innerHTML=h}
 $('starDue').onchange=renderStar;$('starSub').onchange=()=>{$('starCh').value='';renderStar()};$('starCh').onchange=()=>{$('starCon').value='';renderStar()};$('starCon').onchange=renderStar;
@@ -624,17 +627,65 @@ const fkDone=k=>Object.keys((LS.get('fk',{}))[k]||{}).length;
 const FKM=(window.FKM||[]).map(m=>({...m,t:(m.t||[]).map(x=>({n:x.n,q:x.q.filter(i=>byId[i])}))})).map(m=>({...m,q:[...new Set(m.q?m.q.filter(i=>byId[i]):m.t.flatMap(x=>x.q))]})).filter(m=>m.q.length);
 const fkSw=()=>WHO==='ab'?'':`<div class="rseg" style="grid-template-columns:repeat(3,1fr)" role="group" aria-label="Section">${[['docs','Docs'],['mock','Mock'],['map','Map']].map(([v,n])=>`<button data-ftop="${v}" aria-pressed="${v===fTop}">${n}</button>`).join('')}</div>`;
 const fkSwBind=B=>B.querySelectorAll('[data-ftop]').forEach(b=>b.onclick=()=>{fTop=b.dataset.ftop;renderFk();window.scrollTo(0,0)});
-function fkMock(B){const ok=q=>q.filter(i=>lastSt(i)==='ok').length,row=(id,n,q)=>`<button class="rt" data-fm="${id}"><span style="flex:1"><b>${esc(n)}</b><small>${q.length} PYQs · ${ok(q)} correct so far</small></span><span class="rtk">${ok(q)===q.length?'✓':'›'}</span></button>`;
-  const all=[...new Set(FKM.flatMap(m=>m.q))];
-  B.innerHTML=`<h2>Fuck</h2><p class="muted">Mock tests of only the chapters and topics you choose.</p>${fkSw()}${FKM.length?`<section class="card" style="margin:12px 0"><h3>Questions in one mock</h3><div class="row seg" role="group" aria-label="Questions in one mock">${['10','25','50','All'].map(n=>`<button data-fmn="${n}" aria-pressed="${n===fmN}">${n}</button>`).join('')}</div><p class="muted" style="margin:8px 0 0">Questions you have not got right yet come first.</p></section>
-  ${FKM.map((m,i)=>`<section class="card" style="margin:12px 0"><h3>${esc(m.n)}</h3>${row(i,m.t.length?'All topics':'Start mock',m.q)}${m.t.map((x,j)=>x.q.length?row(i+'.'+j,x.n,x.q):'').join('')}</section>`).join('')}${FKM.length>1?`<section class="card" style="margin:12px 0"><h3>Mixed mock</h3>${row('all','All chapters above, mixed',all)}</section>`:''}`:`<section class="card" style="margin:12px 0"><h3>No chapters added yet</h3><p style="margin:8px 0 0">Tell Claude the chapter or topic names. They will come here, one by one.</p></section>`}`;
-  fkSwBind(B);
-  B.querySelectorAll('[data-fmn]').forEach(b=>b.onclick=()=>{fmN=b.dataset.fmn;const y=window.scrollY;renderFk();window.scrollTo(0,y)});
-  B.querySelectorAll('[data-fm]').forEach(b=>b.onclick=()=>{const v=b.dataset.fm,[i,j]=v.split('.'),q=v==='all'?all:j===undefined?FKM[i].q:FKM[i].t[j].q,nm=v==='all'?'Mixed mock':FKM[i].n+(j===undefined?'':' · '+FKM[i].t[j].n);
-    const pr=x=>{const st=lastSt(x);return st==null?0:st==='ok'?2:1},sb=x=>Object.keys(SUBN).indexOf(byId[x].sub);
-    const ids=shuffle(q.slice()).sort((a,b)=>pr(a)-pr(b)).slice(0,fmN==='All'?q.length:+fmN).sort((a,b)=>sb(a)-sb(b)),secs=[];
-    ids.forEach((x,n)=>{const N=SUBN[byId[x].sub],l=secs[secs.length-1];l&&l.n===N?l.b=n+1:secs.push({n:N,a:n,b:n+1})});
-    showIns({ids,secs,name:'Fuck · '+nm,time:ids.length*SEC})})}
+/* Every chapter, 2002-26 (questions in fq.js, concept notes in fn.js) */
+const FC={k:[],i:{},t:{},q:{}};(()=>{const D=window.FQ;if(!D||!window.FN)return;FC.k=D.k.map((c,i)=>({k:c[0],n:c[1],s:c[2],x:c[3],i}));FC.k.forEach(c=>{FC.i[c.k]=c;FC.q[c.k]={}});
+  const put=(id,tg)=>{FC.t[id]=tg.map(([a,b])=>[FC.k[a].k,b]);tg.forEach(([a,b])=>{const q=FC.q[FC.k[a].k];(q[b]=q[b]||[]).push(id)})};
+  Object.entries(D.n).forEach(([p,g])=>g[2].forEach(e=>{const id=p+'_'+e[0],c=FC.k[e[2][0][0]],num=typeof e[1]==='string';byId[id]={id,ch:c.k,sub:c.s,img:`q/x/${p}/${e[0]}.webp`,lab:e[3]||g[0]+' · Q'+e[0],y:g[1],t:num?'num':'mcq',a:String(e[1]),tpl:fcTn(c.k,e[2][0][1]),fq:1};put(id,e[2])}));
+  Object.entries(D.e).forEach(([id,tg])=>{if(byId[id])put(id,tg)});FC.k.forEach(c=>CHK.add(c.k))})();
+function fcTn(k,t){const r=((window.FN||{n:{}}).n[k]||[]).find(x=>x[0]===t);return r?r[1]:'Mixed questions'}
+const CHS=[...CH,...FC.k.filter(c=>!CH.some(x=>x[0]===c.k)).map(c=>[c.k,c.n,c.s,null])];
+const FY=[['0','2002–26'],['2019','2019–26'],['2021','2021–26'],['2024','2024–26']];let fmY=LS.get('fmy','0'),fmS='phy',fmC='',fmV='',fmBack=0;
+const fcIds=(k,t)=>{const y=+fmY,Q=FC.q[k]||{};return [...new Set(t===undefined?Object.values(Q).flat():Q[t]||[])].filter(i=>byId[i]&&byId[i].y>=y)};
+const fcTop=k=>{const L=((window.FN.n[k])||[]).map(x=>x[0]),X=Object.keys(FC.q[k]).map(Number).filter(t=>!L.includes(t));return [...L,...X]};
+const fcOk=q=>q.filter(i=>lastSt(i)==='ok').length;
+const fcRow=(id,n,q,x)=>`<button class="rt" data-fc="${id}" ${q.length?'':'disabled'}><span style="flex:1"><b>${n}</b><small>${q.length} PYQs${q.length?` · ${fcOk(q)} correct so far`:''}${x||''}</small></span><span class="rtk">${q.length&&fcOk(q)===q.length?'✓':'›'}</span></button>`;
+function fcStart(q,nm){const pr=x=>{const st=lastSt(x);return st==null?0:st==='ok'?2:1},sb=x=>Object.keys(SUBN).indexOf(byId[x].sub);
+  const ids=shuffle(q.slice()).sort((a,b)=>pr(a)-pr(b)).slice(0,fmN==='All'?q.length:+fmN).sort((a,b)=>sb(a)-sb(b)),secs=[];if(!ids.length)return;
+  ids.forEach((x,n)=>{const N=SUBN[byId[x].sub],l=secs[secs.length-1];l&&l.n===N?l.b=n+1:secs.push({n:N,a:n,b:n+1})});showIns({ids,secs,name:'Fuck · '+nm,time:ids.length*SEC})}
+const fcY=()=>FY.find(y=>y[0]===fmY)[1];
+const fcSeg=()=>`<section class="card" style="margin:12px 0"><h3>Years</h3><div class="row seg" role="group" aria-label="Years">${FY.map(([v,n])=>`<button data-fmy="${v}" aria-pressed="${v===fmY}">${n}</button>`).join('')}</div><h3 style="margin-top:12px">Questions in one mock</h3><div class="row seg" role="group" aria-label="Questions in one mock">${['10','25','50','All'].map(n=>`<button data-fmn="${n}" aria-pressed="${n===fmN}">${n}</button>`).join('')}</div><p class="muted" style="margin:8px 0 0">Questions you have not got right yet come first.</p></section>`;
+function fcBind(B){const re=()=>{const y=window.scrollY;renderFk();window.scrollTo(0,y)};
+  B.querySelectorAll('[data-fmn]').forEach(b=>b.onclick=()=>{fmN=b.dataset.fmn;re()});B.querySelectorAll('[data-fmy]').forEach(b=>b.onclick=()=>{fmY=b.dataset.fmy;LS.set('fmy',fmY);re()});
+  B.querySelectorAll('[data-fc]').forEach(b=>b.onclick=()=>{const [k,t]=b.dataset.fc.split(':');if(k==='*'){fcStart([...new Set(FC.k.filter(c=>c.s===fmS&&!c.x).flatMap(c=>fcIds(c.k)))],SUBN[fmS]+' mixed · '+fcY());return}
+    if(t===undefined){fmBack=window.scrollY;fmC=k;fmV='';renderFk();window.scrollTo(0,0);return}fcStart(t==='all'?fcIds(k):fcIds(k,+t),FC.i[k].n+(t==='all'?'':' · '+fcTn(k,+t))+' · '+fcY())})}
+function fkMock(B){if(fmC){fmV==='n'?fcNotes(B):fcChap(B);return}
+  const C=FC.k.filter(c=>c.s===fmS),row=(c,i)=>fcRow(c.k,(i?i+'. ':'')+esc(c.n),fcIds(c.k)),all=[...new Set(C.filter(c=>!c.x).flatMap(c=>fcIds(c.k)))];
+  B.innerHTML=`<h2>Fuck</h2><p class="muted">PYQs of every chapter, in study order. Open a chapter to see its concepts, mock tests and notes.</p>${fkSw()}${fcSeg()}
+  <div class="row seg" role="group" aria-label="Subject">${[['phy','Physics'],['chem','Chemistry'],['math','Maths']].map(([v,n])=>`<button data-fms="${v}" aria-pressed="${v===fmS}">${n}</button>`).join('')}</div>
+  <section class="card" style="margin:12px 0"><h3>${SUBN[fmS]}, chapter by chapter</h3>${C.filter(c=>!c.x).map((c,i)=>row(c,i+1)).join('')}${fcRow('*','Mixed mock of all these chapters',all)}</section>
+  <details class="card ns"><summary><h3>Old syllabus chapters</h3></summary><p class="muted">Not in the 2027 syllabus. Kept here only for practice.</p>${C.filter(c=>c.x).map(c=>row(c)).join('')}</details>
+  ${FKM.length?`<details class="card ns" ${fmPk?'open':''} id="fmPk"><summary><h3>Your picked topics (log questions)</h3></summary>${FKM.map((m,i)=>`<h4 style="margin:12px 0 4px">${esc(m.n)}</h4>${fkPr(i,m.t.length?'All topics':'Start mock',m.q)}${m.t.map((x,j)=>x.q.length?fkPr(i+'.'+j,x.n,x.q):'').join('')}`).join('')}</details>`:''}`;
+  fkSwBind(B);fcBind(B);if($('fmPk'))$('fmPk').ontoggle=()=>fmPk=$('fmPk').open;
+  B.querySelectorAll('[data-fms]').forEach(b=>b.onclick=()=>{fmS=b.dataset.fms;renderFk()});
+  B.querySelectorAll('[data-fm]').forEach(b=>b.onclick=()=>{const [i,j]=b.dataset.fm.split('.');fcStart(j===undefined?FKM[i].q:FKM[i].t[j].q,FKM[i].n+(j===undefined?'':' · '+FKM[i].t[j].n))})}
+let fmPk=false;const fkPr=(id,n,q)=>fcRow('',esc(n),q).replace('data-fc=""',`data-fm="${id}"`);
+const fcHead=(c,t)=>{const L=FC.k.filter(x=>x.s===c.s&&!x.x);return `<button id="fcBk" style="margin:0 0 10px">← ${t?esc(c.n):'All chapters'}</button><h2>${esc(c.n)}</h2><p class="muted">${SUBN[c.s]}${c.x?' · old syllabus':` · chapter ${L.indexOf(c)+1} of ${L.length} in study order`}</p>`};
+function fcChap(B){const c=FC.i[fmC],T=fcTop(c.k).map(t=>[t,fcIds(c.k,t)]).filter(x=>x[1].length).sort((a,b)=>b[1].length-a[1].length);
+  B.innerHTML=fcHead(c)+`<button id="fcN" style="width:100%;margin:4px 0 0">📋 Notes: concepts and basics</button>${fcSeg()}<section class="card" style="margin:12px 0"><h3>Full chapter</h3>${fcRow(c.k+':all','All concepts, '+fcY(),fcIds(c.k))}</section><section class="card" style="margin:12px 0"><h3>Concept by concept</h3><p class="muted" style="margin:0 0 6px">Most asked first (${fcY()}).</p>${T.map(([t,q],i)=>fcRow(c.k+':'+t,(i+1)+'. '+esc(fcTn(c.k,t)),q)).join('')||'<p>No question in these years.</p>'}</section>`;
+  fcBind(B);$('fcN').onclick=()=>{fmV='n';renderFk();window.scrollTo(0,0)};$('fcBk').onclick=()=>{fmC='';renderFk();window.scrollTo(0,fmBack)}}
+const LVN={F:'FORMULA',B:'BASIC',N:'NCERT',M:'JEE MAIN',A:'ADVANCED'};
+const fnI=(id,t,L)=>`<div class="ni" data-id="${esc(id)}"><span class="code"></span><div><b>${esc(t)}</b>${L.map(x=>`<p class="nl">• ${esc(x)}</p>`).join('')}</div></div>`;
+function fcNotes(B){const c=FC.i[fmC],k=c.k,N=window.FN.n[k]||[],BS=window.FN.b,P=window.FN.p[k]||[],cn=x=>fcIds(k,x).length,bc={};N.forEach(x=>x[3].forEach(b=>bc[b]=(bc[b]||0)+cn(x[0])));
+  const row=(x,i)=>`<div class="cq"><span class="rk">${i+1}</span><div><button class="fnl" data-fnj="${x[0]}"><b>${esc(x[1])}</b></button> <span class="muted">${cn(x[0])} Q</span></div>${cn(x[0])?`<button class="gon" data-fc="${k}:${x[0]}">Practice</button>`:'<span></span>'}</div>`;
+  const sec=(h,b,o)=>`<details class="card ns" ${o?'open':''}><summary><h3>${h}</h3></summary><div>${b}</div></details>`;
+  const pre=P.map(([p,n,rq,v])=>`<div class="fpq"><p style="margin:0"><b>${esc(n)}</b> <span class="muted">${rq?'Required':'Helpful'}</span>${p&&FC.i[p]?` <button class="gon" data-fno="${p}">Open its notes</button>`:''}</p><ul>${v.map(t=>`<li><span class="tg b">${LVN[t[0]]}</span> ${esc(t[1])}<br><small class="muted">Used for: ${esc(t[2])}</small></li>`).join('')}</ul></div>`).join('');
+  B.innerHTML=fcHead(c,1)+`<div class="row seg" role="group" aria-label="Years" style="margin:8px 0 12px">${FY.map(([v,n])=>`<button data-fmy="${v}" aria-pressed="${v===fmY}">${n}</button>`).join('')}</div>`
+  +sec('1. Concepts by number of questions',N.slice().sort((a,b)=>cn(b[0])-cn(a[0])).map(row).join(''),1)+(N.length>1?sec('2. Concepts in the order to study',N.map(row).join(''),1):'')
+  +sec((N.length>1?3:2)+'. Concept points',N.map(x=>fnI('t'+x[0],x[1]+' — '+cn(x[0])+' Q',x[2])).join(''))
+  +sec((N.length>1?4:3)+`. Basics needed (${Object.keys(bc).length}, most used first)`,Object.keys(bc).sort((a,b)=>bc[b]-bc[a]).map(b=>fnI('b'+b,BS[b][0]+' — '+bc[b]+' Q',BS[b][1])).join(''))
+  +(pre?sec((N.length>1?5:4)+'. Topics to know from earlier chapters',`<p class="muted">From your PCM Prerequisite Topics page.</p>${pre}`):'');
+  fcBind(B);$('fcBk').onclick=()=>{fmV='';renderFk();window.scrollTo(0,0)};
+  B.querySelectorAll('[data-fnj]').forEach(b=>b.onclick=()=>fnHi('t'+b.dataset.fnj));B.querySelectorAll('[data-fno]').forEach(b=>b.onclick=()=>{fmC=b.dataset.fno;fmS=FC.i[fmC].s;renderFk();window.scrollTo(0,0)})}
+function fnHi(id){const el=[...$('fkBox').querySelectorAll('.ni')].find(x=>x.dataset.id===id);if(!el)return;el.closest('details').open=true;$('fkBox').querySelectorAll('.ni.hl').forEach(x=>x.classList.remove('hl'));el.classList.add('hl');setTimeout(()=>window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-90),60)}
+/* jump from a question to these notes and back to the same place */
+function goFN(k,id){const from=show.cur,can=['result','star'].includes(from),y=window.scrollY,box=can?$('v-'+from):null,op=box?[...box.querySelectorAll('details')].map(d=>d.open):null;fTop='mock';fmC=k;fmV='n';fmS=FC.i[k].s;fmY='0';show('fk');if(id)fnHi(id);if(!can)return;
+  let b=$('backR');if(!b){b=document.createElement('button');b.id='backR';document.body.appendChild(b)}b.textContent=from==='star'?'← Back to starred':'← Back to question';b.classList.remove('hidden');
+  const ret=()=>{b.classList.add('hidden');goNote.ret=null;show(from);if(from!=='result')[...box.querySelectorAll('details')].forEach((d,i)=>{if(op[i]!=null)d.open=op[i]});setTimeout(()=>window.scrollTo(0,y),50)};goNote.ret=ret;try{history.pushState({nb:1},'')}catch(e){}
+  b.onclick=()=>{ret();try{if(history.state&&history.state.nb)history.back()}catch(e){}}}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-gf]');if(!g)return;e.preventDefault();e.stopPropagation();const [k,id]=g.dataset.gf.split('|');goFN(k,id)});
+function fcNote(id,open){const T=FC.t[id]||[],BS=(window.FN||{}).b;if(!T.length)return'';const go=(k,i,t)=>`<button class="gon" data-gf="${k}|${i}">${esc(t)}</button>`;
+  const X=T.map(([k,t])=>[k,t,(window.FN.n[k]||[]).find(x=>x[0]===t)]),bs=[...new Map(X.flatMap(([k,t,n])=>n?n[3].map(b=>[b,k]):[])).entries()];
+  return `<div class="jmp"><span class="muted">Go to Notes:</span>${X.map(([k,t,n])=>go(k,n?'t'+t:'',FC.i[k].n+(n?' · '+n[1]:''))).join('')}</div><details class="nb" ${open?'open':''}><summary>Concept and what you need</summary><div class="nh2">Main concept</div>${X.map(([k,t,n])=>`<p class="nl"><b>${esc(n?n[1]:'Mixed question')}</b> (${esc(FC.i[k].n)}${n?`, ${FC.q[k][t].length} PYQs from 2002–26`:''})</p>${n?`<ul>${n[2].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`).join('')}${bs.length?`<div class="nh2">What you need for this concept</div><ul>${bs.map(([b,k])=>`<li><b>${esc(BS[b][0])}:</b> ${esc(BS[b][1][0])}${go(k,'b'+b,'in Notes →')}</li>`).join('')}</ul>`:''}</details>`}
 /* Map part of this tab: Rajendra's own "PCM Prerequisite Topics" page, unchanged (pmap.html) */
 function fkMap(B){B.innerHTML=`<h2>Fuck</h2>${fkSw()}<iframe id="fpF" src="pmap.html" title="PCM Prerequisite Topics" style="width:100%;height:1500px;border:0;display:block" scrolling="no"></iframe>`;fkSwBind(B)}
 function renderFk(){const B=$('fkBox');if(fTop==='mock'&&WHO!=='ab'){fkMock(B);return}if(fTop==='map'&&WHO!=='ab'&&!fCh){fkMap(B);return}if(fCh){fkDraw(B);return}
@@ -690,7 +741,7 @@ function goNote(ch,c){const fromV=show.cur;$('nmodal').classList.add('hidden');c
   const y=backY,ret=()=>{b.classList.add('hidden');goNote.ret=null;show(fromV);if(fromV!=='result')[...box.querySelectorAll('details')].forEach((d,i)=>{if(opens[i]!=null)d.open=opens[i]});setTimeout(()=>window.scrollTo(0,y),50)};goNote.ret=ret;
   try{history.pushState({nb:1},'')}catch(e){}
   b.onclick=()=>{ret();try{if(history.state&&history.state.nb)history.back()}catch(e){}}}
-window.addEventListener('popstate',()=>{const b=$('backR');if(goNote.ret&&b&&!b.classList.contains('hidden')&&show.cur==='notes')goNote.ret()});
+window.addEventListener('popstate',()=>{const b=$('backR');if(goNote.ret&&b&&!b.classList.contains('hidden')&&['notes','fk'].includes(show.cur))goNote.ret()});
 document.addEventListener('click',e=>{const g=e.target.closest('.gon[data-c]');if(g){e.preventDefault();e.stopPropagation();goNote(g.dataset.ch,g.dataset.c);return}const b=e.target.closest('.cb');if(b){e.preventDefault();showRef(b.dataset.ch,b.dataset.c)}});
 function subCard(ch,tp){const c=((window.SUBC||{})[ch]||{})[tp];if(!c)return '';return `<div class="nh2">Key ideas</div>${linesHTML(c.k.map(x=>'• '+x))}<div class="nh2">First step</div>${linesHTML(['→ '+c.s])}<div class="nh2">Traps</div>${linesHTML(c.t.map(x=>'⚠ '+x))}`}
 const cqOf=id=>{const q=byId[id];return q&&RJ&&CQ[q.ch]&&!CQ[q.ch].x&&CQ[q.ch].r.find(r=>r.q.includes(id))};
@@ -699,7 +750,7 @@ function cqStart(ch,k){const all=k?cqGet(ch,k).q:CQ[ch].r.flatMap(r=>r.q),ids=sh
 const PMAX=25;function pkStart(k,nm){const pr=i=>{const st=lastSt(i);return st==null?0:st==='ok'?2:1};const ids=shuffle(PRAC[k].q.filter(i=>byId[i])).sort((a,b)=>pr(a)-pr(b)).slice(0,PMAX);if(!ids.length)return;showIns({ids,secs:[{n:SUBN[byId[ids[0]].sub],a:0,b:ids.length}],name:nm,time:ids.length*SEC})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(b){e.preventDefault();pkStart(b.dataset.pk,b.dataset.nm)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cq]');if(b){e.preventDefault();const [c,k]=b.dataset.cq.split(':');cqStart(c,k)}});
-function qNote(id,open){if(byId[id]&&byId[id].dr)return `<details class="nb" ${open?'open':''}><summary>Why</summary><p class="nl">${esc(byId[id].sol)}</p></details>`;const n=NT.q[id];const Q0=byId[id];if(Q0&&Q0.ms)return `<details class="nb" ${open?'open':''}><summary>Concept and what you need</summary><div class="nh2">Main concept</div><p class="nl"><b>${esc(Q0.ms[0])}</b></p><details class="cat"><summary>Short solution</summary>${Q0.ms[1].map((x,i)=>`<p class="nl ds"><b>${i+1}.</b><span>${esc(x)}</span></p>`).join('')}</details>${Q0.ty?'<p class="muted">Typed again from the paper, because the PDF print was not clear.</p>':''}</details>`;if(!n&&Q0&&subCard(Q0.ch,Q0.tpl))return `<details class="nb" ${open?'open':''}><summary>🧩 Concept card · ${esc(Q0.tpl)}</summary><p class="trk" style="margin:4px 0">Full solution is not written for this question. Answer key: option/value <b>${esc(Q0.a)}</b>. Use this card to solve it, then check.</p>${subCard(Q0.ch,Q0.tpl)}</details>`;if(!n)return `<div class="trk" style="margin-top:6px"><b>Notes for this question are not made yet.</b> Concepts used, basics and the blue “in Notes →” buttons come once the notes of ${esc(chName(byId[id].ch))} are made. Chapters with notes now: ${Object.keys(NT.ch).map(k=>esc(chName(k))).join(', ')}.</div>`;CURCH=byId[id].ch;const RX=REFIX[CURCH]||{};
+function qNote(id,open){if(byId[id]&&byId[id].dr)return `<details class="nb" ${open?'open':''}><summary>Why</summary><p class="nl">${esc(byId[id].sol)}</p></details>`;const n=NT.q[id];const Q0=byId[id];if(Q0&&(Q0.fq||(!n&&!Q0.ms&&FC.t[id])))return fcNote(id,open);if(Q0&&Q0.ms)return `<details class="nb" ${open?'open':''}><summary>Concept and what you need</summary><div class="nh2">Main concept</div><p class="nl"><b>${esc(Q0.ms[0])}</b></p><details class="cat"><summary>Short solution</summary>${Q0.ms[1].map((x,i)=>`<p class="nl ds"><b>${i+1}.</b><span>${esc(x)}</span></p>`).join('')}</details>${Q0.ty?'<p class="muted">Typed again from the paper, because the PDF print was not clear.</p>':''}</details>`;if(!n&&Q0&&subCard(Q0.ch,Q0.tpl))return `<details class="nb" ${open?'open':''}><summary>🧩 Concept card · ${esc(Q0.tpl)}</summary><p class="trk" style="margin:4px 0">Full solution is not written for this question. Answer key: option/value <b>${esc(Q0.a)}</b>. Use this card to solve it, then check.</p>${subCard(Q0.ch,Q0.tpl)}</details>`;if(!n)return `<div class="trk" style="margin-top:6px"><b>Notes for this question are not made yet.</b> Concepts used, basics and the blue “in Notes →” buttons come once the notes of ${esc(chName(byId[id].ch))} are made. Chapters with notes now: ${Object.keys(NT.ch).map(k=>esc(chName(k))).join(', ')}.</div>`;CURCH=byId[id].ch;const RX=REFIX[CURCH]||{};
   const nm=c=>RX[c].t.replace(/ — \d+ Q$/,'').replace(/ ⭐/g,''),cds=t=>[...new Set((String(t).match(/\[([A-Z]+\d+)\]/g)||[]).map(x=>x.slice(1,-1)))].filter(c=>RX[c]),nt=x=>x.replace(/\s*\[[A-Z]+\d+\]/g,''),go=(c,t)=>`<button class="gon" data-ch="${CURCH}" data-c="${c}">${esc(t||c+' in Notes →')}</button>`;
   const W=(window.NEED||{})[id]||{k:[],o:[]},L=n.s,cc=cds(n.c.join(' ')),bb=cds(n.b.join(' ')+' '+W.k.map(c=>'['+c+']').join(' ')).filter(c=>!cc.includes(c)&&c[0]!=='C'),tr=bb.filter(c=>c[0]==='T'),inB=cds(n.b.join(' ')),more=bb.filter(c=>c[0]!=='T'&&!inB.includes(c));
   const brief=t=>{const p=t.split('; ');let o=p[0];for(let i=1;i<p.length&&(o+p[i]).length<110;i++)o+='; '+p[i];return o.replace(/[.;]$/,'')+'.'};let k=0,sol='',tb=[];const fl=()=>{if(tb.length){sol+=linesHTML(tb);tb=[]}};L.forEach(x=>{if(x[0]==='|'){tb.push(x);return}fl();const m=x.match(/^(Observe|Trap|Quick way|Others|Check|Method):/);sol+=m?`<p class="nl dt"><b>${m[1]}:</b>${fmtMath(x.slice(m[0].length))}</p>`:`<p class="nl ds"><b>${++k}.</b><span>${fmtMath(x)}</span></p>`});fl();
