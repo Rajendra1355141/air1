@@ -82,7 +82,7 @@ nav.tabs button[aria-current=page] svg{color:var(--red)}
       <button data-n="10" aria-pressed="false">10</button><button data-n="25" aria-pressed="true">25</button><button data-n="50" aria-pressed="false">50</button><button data-n="0" aria-pressed="false">All</button>
     </div>
     <div class="row seg" role="group" aria-label="Years" id="ySeg">
-      <button data-y="all" aria-pressed="true">2019–2026</button><button data-y="new" aria-pressed="false">2024–2026 only</button>
+      <button data-y="all" aria-pressed="true">2019–2026</button><button data-y="21" aria-pressed="false">2021–2026</button><button data-y="new" aria-pressed="false">2024–2026 only</button>
     </div>
     <p id="pool" class="muted"></p>
     <div class="row"><button class="red" id="start">Start test</button><button id="resume" class="hidden">Resume unfinished test</button></div>
@@ -322,10 +322,10 @@ function modal(text,btns){$('mText').textContent=text;$('mBtns').innerHTML='';bt
 function segBind(boxSel,attr,fn){document.querySelectorAll(boxSel+' button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(boxSel+' button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));fn(b.dataset[attr])}))}
 
 /* ---------- setup ---------- */
-let mode='ch',nPick=25,yNew=false,lPick=0;
+let mode='ch',nPick=25,yMin=0,lPick=0;
 segBind('#v-test .seg[aria-label="Test type"]','m',v=>{mode=v;renderSetup()});
 segBind('#nSeg','n',v=>{nPick=+v;renderSetup()});
-segBind('#v-test .seg[aria-label="Years"]','y',v=>{yNew=v==='new';renderSetup()});segBind('#lSeg','l',v=>{lPick=+v;renderSetup()});
+segBind('#v-test .seg[aria-label="Years"]','y',v=>{yMin=v==='new'?2024:v==='21'?2021:0;renderSetup()});segBind('#lSeg','l',v=>{lPick=+v;renderSetup()});
 $('chSel').innerHTML=['phy','chem','math'].map(s=>`<optgroup label="${SUBN[s]}">`+CH.filter(c=>c[2]===s).map(c=>`<option value="${c[0]}">${esc(c[1])} — ${QS.filter(q=>q.ch===c[0]).length} Q</option>`).join('')+'</optgroup>').join('');
 const REPF={};Object.values(window.XTRA||{}).forEach(v=>(v.rq||[]).forEach(f=>f.ids.forEach(i=>{(REPF[i]=REPF[i]||[]).push(f.f)})));
 const isRep=id=>!!REPF[id];
@@ -341,7 +341,7 @@ const tqIds=()=>{const c=$('tqCh').value,t=$('tqT').value;return new Set((c?[c]:
 function fillTq(){const c=$('tqCh').value;$('tqT').innerHTML='<option value="">All templates</option>'+(c?TQ[c].map((t,i)=>`<option value="${i}">${esc(t[0])} (${t[1].length} Q)</option>`).join(''):'')}
 $('tqCh').innerHTML=`<option value="">All chapters — ${Object.keys(TQ).reduce((a,k)=>a+TQN(k),0)} Q</option>`+['chem','phy','math'].map(s=>`<optgroup label="${SUBN[s]}">`+CH.filter(c=>TQ[c[0]]&&c[2]===s).sort((a,b)=>Object.keys(TQ).indexOf(a[0])-Object.keys(TQ).indexOf(b[0])).map(c=>`<option value="${c[0]}">${esc(c[1])} — ${TQN(c[0])} Q</option>`).join('')+'</optgroup>').join('');
 $('tqCh').onchange=()=>{fillTq();renderSetup()};$('tqT').onchange=()=>renderSetup();fillTq();if(WHO==='ab'||!Object.keys(TQ).length)$('tpBtn').classList.add('hidden');
-function basePool(){let p=QS.filter(q=>CHK.has(q.ch)&&!isLocked(q));if(yNew)p=p.filter(q=>q.y>=2024);return p}
+function basePool(){let p=QS.filter(q=>CHK.has(q.ch)&&!isLocked(q));if(yMin)p=p.filter(q=>q.y>=yMin);return p}
 function pool(){let p=basePool();if(mode==='ch'){p=p.filter(q=>q.ch===$('chSel').value);{const v=$('tpSel').value;if(v==='r:')p=p.filter(q=>isRep(q.id));else if(v.startsWith('c:'))p=p.filter(q=>qConcepts(q.id).includes(v.slice(2)));else if(v==='st:')p=p.filter(q=>q.st);else if(v.startsWith('t:'))p=p.filter(q=>q.tpl===v.slice(2)&&!qConcepts(q.id).length);else if(v)p=p.filter(q=>q.tpl===v)}if(lPick)p=p.filter(q=>q.L===lPick)}else if(mode==='pp'){const l=$('ppSel').value;p=l?QS.filter(q=>CORE.has(q.ch)&&shiftOf(q)===l&&!isLocked(q)):[]}else if(mode==='sub')p=p.filter(q=>q.sub===$('subSel').value);else if(mode==='rep')p=p.filter(q=>isRep(q.id));else if(mode==='tp'){const s=tqIds();p=p.filter(q=>s.has(q.id))}return p}
 function fixOldHist(){const H=LS.get('hist',[]);if(!H.some(h=>!h.res))return;const A=LS.get('att',{}),G={};
   Object.entries(A).forEach(([id,L])=>L.forEach(([st,t,ts])=>(G[ts]=G[ts]||[]).push([id,null,st,t])));const gs=Object.keys(G).map(Number).sort((a,b)=>a-b);
@@ -354,7 +354,7 @@ function renderSetup(){fixOldHist();
   $('chBox').classList.toggle('hidden',mode!=='ch');$('subBox').classList.toggle('hidden',mode!=='sub');$('tqBox').classList.toggle('hidden',mode!=='tp');$('nSeg').classList.toggle('hidden',mode==='full'||mode==='pp');$('ppBox').classList.toggle('hidden',mode!=='pp');$('ySeg').classList.toggle('hidden',mode==='pp');$('lSeg').classList.toggle('hidden',!(mode==='ch'&&RJ));if(mode==='pp'&&!$('ppSel').options.length)fillPP();
   if(mode==='full'){$('pool').textContent=`75 questions (25 each: 20 MCQ + 5 numerical) from all safe-zone chapters · 180 min`}
   else if(mode==='pp'){const p=pool();$('pool').textContent=p.length?`${p.length} safe-zone questions of this shift · ${Math.round(p.length*SEC/60)} min · target ≥ 70 marks`:'This shift is locked until 17 Jan (kept unseen for your final test).'}
-  else{const p=pool(),n=nPick&&nPick<p.length?nPick:p.length;$('pool').textContent=(mode==='rep'?'Questions that NTA repeated (same question or same template), from the Repeat PYQs section of every chapter doc. ':mode==='tp'?(()=>{const s=tqIds(),lk=QS.filter(q=>s.has(q.id)&&isLocked(q)).length;return 'Only questions that match your safe-zone templates. '+(lk?`${lk} more are in the locked past papers. `:'')})():'')+`${p.length} available · this test: ${n} questions · ${Math.round(n*SEC/60)} min`}
+  else{const p=pool(),n=nPick&&nPick<p.length?nPick:p.length;$('pool').textContent=(mode==='rep'?'Questions that NTA repeated (same question or same template), from the Repeat PYQs section of every chapter doc. ':mode==='tp'?(()=>{const s=tqIds(),lk=QS.filter(q=>s.has(q.id)&&q.y>=yMin&&isLocked(q)).length;return 'Only questions that match your safe-zone templates. '+(lk?`${lk} more are in the locked past papers. `:'')})():'')+`${p.length} available · this test: ${n} questions · ${Math.round(n*SEC/60)} min`}
   $('resume').classList.toggle('hidden',!LS.get('exam',null));
   renderAna();const H=LS.get('hist',[]);$('histList').innerHTML=H.length?H.map((h,i)=>[h,i]).reverse().map(([h,i])=>`<div class="hrow"><span>${esc(h.d)} · ${esc(h.name)} · <b>${h.score}/${h.max}</b> (${h.c} correct, ${h.w} wrong)</span>${h.res?`<button class="gon" data-hist="${i}">Open solutions →</button>`:'<span class="muted" style="font-size:12px">(taken before tests were saved, cannot reopen)</span>'}</div>`).join(''):'No tests yet.';$('histList').querySelectorAll('[data-hist]').forEach(b=>b.onclick=()=>{const h=LS.get('hist',[])[+b.dataset.hist];if(!h||!h.res)return;if(h.old&&!(h.sec||[]).length){h.sec=['phy','chem','math'].map(sb=>{const xs=h.res.filter(x=>byId[x[0]]&&byId[x[0]].sub===sb);return xs.length?{n:SUBN[sb],sc:4*xs.filter(x=>x[2]==='ok').length-xs.filter(x=>x[2]==='bad').length,cc:xs.filter(x=>x[2]==='ok').length,ww:xs.filter(x=>x[2]==='bad').length,max:4*xs.length}:null}).filter(Boolean);h.used=h.res.reduce((a,x)=>a+(x[3]||0),0)}showResult({old:h.old,name:h.name,d:h.d,c:h.c,w:h.w,u:h.u??0,sec:h.sec||[],score:h.score,max:h.max,used:h.used||0,res:h.res.filter(x=>byId[x[0]]).map(x=>({id:x[0],a:x[1],st:x[2],t:x[3]}))})})}
 function pickFull(){const secs=[],ids=[];['phy','chem','math'].forEach(s=>{const p=basePool().filter(q=>q.sub===s);const mc=shuffle(p.filter(q=>q.t==='mcq')),nu=shuffle(p.filter(q=>q.t==='num'));let a=mc.slice(0,20),b=nu.slice(0,5);if(b.length<5)a=mc.slice(0,25-b.length);const st=ids.length;[...a,...b].forEach(q=>ids.push(q.id));secs.push({n:SUBN[s],a:st,b:ids.length})});return{ids,secs}}
