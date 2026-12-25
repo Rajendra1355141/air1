@@ -284,7 +284,7 @@ details summary::-webkit-details-marker{display:none}
 <script src="notes.js"></script>
 <script src="extra.js"></script>
 <script src="tpl.js"></script>
-<script src="det.js"></script>
+<script src="need.js"></script>
 <link rel="stylesheet" href="katex/katex.min.css">
 <script src="katex/katex.min.js"></script>
 <script src="formulas.js"></script>
@@ -533,12 +533,13 @@ document.addEventListener('click',e=>{const g=e.target.closest('.gon[data-c]');i
 function subCard(ch,tp){const c=((window.SUBC||{})[ch]||{})[tp];if(!c)return '';return `<div class="nh2">Key ideas</div>${linesHTML(c.k.map(x=>'• '+x))}<div class="nh2">First step</div>${linesHTML(['→ '+c.s])}<div class="nh2">Traps</div>${linesHTML(c.t.map(x=>'⚠ '+x))}`}
 function qNote(id,open){const n=NT.q[id];const Q0=byId[id];if(!n&&Q0&&subCard(Q0.ch,Q0.tpl))return `<details class="nb" ${open?'open':''}><summary>🧩 Concept card · ${esc(Q0.tpl)}</summary><p class="trk" style="margin:4px 0">Full solution is not written for this question. Answer key: option/value <b>${esc(Q0.a)}</b>. Use this card to solve it, then check.</p>${subCard(Q0.ch,Q0.tpl)}</details>`;if(!n)return `<div class="trk" style="margin-top:6px"><b>Notes for this question are not made yet.</b> Concepts used, basics and the blue “in Notes →” buttons come once the notes of ${esc(chName(byId[id].ch))} are made. Chapters with notes now: ${Object.keys(NT.ch).map(k=>esc(chName(k))).join(', ')}.</div>`;CURCH=byId[id].ch;const RX=REFIX[CURCH]||{};
   const nm=c=>RX[c].t.replace(/ — \d+ Q$/,'').replace(/ ⭐/g,''),cds=t=>[...new Set((String(t).match(/\[([A-Z]+\d+)\]/g)||[]).map(x=>x.slice(1,-1)))].filter(c=>RX[c]),nt=x=>x.replace(/\s*\[[A-Z]+\d+\]/g,''),go=(c,t)=>`<button class="gon" data-ch="${CURCH}" data-c="${c}">${esc(t||c+' in Notes →')}</button>`;
-  const det=(window.DET||{})[id],L=det||n.s,cc=cds(n.c.join(' ')),bb=cds(n.b.join(' ')+' '+L.join(' ')).filter(c=>!cc.includes(c)&&c[0]!=='C'),tr=bb.filter(c=>c[0]==='T'),inB=cds(n.b.join(' ')),more=bb.filter(c=>c[0]!=='T'&&!inB.includes(c));
+  const W=(window.NEED||{})[id]||{k:[],o:[]},L=n.s,cc=cds(n.c.join(' ')),bb=cds(n.b.join(' ')+' '+W.k.map(c=>'['+c+']').join(' ')).filter(c=>!cc.includes(c)&&c[0]!=='C'),tr=bb.filter(c=>c[0]==='T'),inB=cds(n.b.join(' ')),more=bb.filter(c=>c[0]!=='T'&&!inB.includes(c));
   const brief=t=>{const p=t.split('; ');let o=p[0];for(let i=1;i<p.length&&(o+p[i]).length<110;i++)o+='; '+p[i];return o.replace(/[.;]$/,'')+'.'};let k=0,sol='',tb=[];const fl=()=>{if(tb.length){sol+=linesHTML(tb);tb=[]}};L.forEach(x=>{if(x[0]==='|'){tb.push(x);return}fl();const m=x.match(/^(Observe|Trap|Quick way|Others|Check|Method):/);sol+=m?`<p class="nl dt"><b>${m[1]}:</b>${fmtMath(x.slice(m[0].length))}</p>`:`<p class="nl ds"><b>${++k}.</b><span>${fmtMath(x)}</span></p>`});fl();
-  return `<div class="jmp"><span class="muted">Go to Notes:</span>${[...cc,...bb].map(c=>go(c,c+' · '+nm(c))).join('')}</div><details class="nb" ${open?'open':''}><summary>Solution and what you need</summary>
-  <div class="nh2">${det?'Detailed solution':'Solution'}</div>${sol}
+  return `<div class="jmp"><span class="muted">Go to Notes:</span>${[...cc,...bb].map(c=>go(c,c+' · '+nm(c))).join('')}</div><details class="nb" ${open?'open':''}><summary>Concept and what you need</summary>
   <div class="nh2">Main concept</div>${n.c.map(x=>{const c=cds(x);return c.length?c.map(z=>`<p class="nl"><b>${esc(nm(z))}</b> — ${fmtMath(brief(nt(RX[z].l[0]||'')))} ${go(z)}</p>`).join(''):`<p class="nl">${fmtCodes(x)}</p>`}).join('')}
   <div class="nh2">What you need for this question</div><ul>${n.b.map(x=>`<li>${fmtMath(nt(x))}${cds(x).map(c=>go(c)).join('')}</li>`).join('')}${more.map(c=>`<li>${esc(nm(c))}${go(c)}</li>`).join('')}${tr.map(c=>`<li>Trick: ${esc(nm(c))}${go(c)}</li>`).join('')}</ul>
+  ${W.o.length?`<div class="nh2">Notice this</div>${W.o.map(x=>`<p class="nl dt">${fmtMath(x)}</p>`).join('')}`:''}
+  <details class="cat"><summary>Short solution</summary>${sol}</details>
   ${n.t?`<div class="trk"><b>Note:</b> ${esc(n.t)}</div>`:''}</details>`}
 function renderNotes(){const XT=window.XTRA||{};const has=k=>NT.ch[k]||XT[k];const ks=CH.map(c=>c[0]).filter(has);
   $('nSel').innerHTML=['phy','chem','math'].map(sb=>`<optgroup label="${SUBN[sb]}">`+CH.filter(c=>c[2]===sb).map(c=>has(c[0])?`<option value="${c[0]}">${esc(c[1])}${NT.ch[c[0]]?'':' (concept notes coming)'}</option>`:`<option disabled>${esc(c[1])} — coming soon</option>`).join('')+'</optgroup>').join('');
