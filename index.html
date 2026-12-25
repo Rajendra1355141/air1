@@ -210,6 +210,8 @@ nav.tabs button[aria-current=page] svg{color:var(--red)}
 .gm .kv{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin:0 0 11px}.gm .kv .k{font-weight:700;line-height:1.5;margin:0 0 5px}.gm .kv .k:last-child{margin:0}.gm .kv .no{display:inline-block;min-width:24px;padding:0 7px;margin-right:9px;border-radius:12px;background:var(--line);font-size:14px;text-align:center}.gm .kv .v{margin-top:8px}.gm .kv i{display:block;font-style:normal;color:var(--ink2);font-size:13px;line-height:1.4}
 .gm .th1{color:var(--ink2);font-size:14px;margin:18px 0 9px}.gm .tw{overflow-x:auto;margin:0 0 18px;border:1px solid var(--line);border-radius:12px}.gm table{border-collapse:collapse;width:100%;font-size:15px}.gm th,.gm td{padding:9px 11px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:normal}.gm th{color:var(--ink2);font-size:13px}.gm tr:last-child td{border-bottom:0}
 .gm figure{margin:0 0 18px}.gm img{width:100%;height:auto;border-radius:12px;background:#fff;display:block}.gm .cp{display:block;color:var(--ink2);font-size:13px;margin-top:5px}.gm blockquote{margin:0 0 16px;padding:12px 15px;border-left:3px solid var(--bl);background:var(--card);border-radius:0 12px 12px 0}.gm a{color:var(--bl);text-decoration:underline;cursor:pointer}
+.rseg.r3{grid-template-columns:repeat(3,1fr)}.rseg.r3 button{padding:8px 4px}.pday{margin:10px 0!important}.pday summary{display:flex;gap:10px;align-items:center;cursor:pointer;list-style:none}.pday summary b{display:block}.pday summary small{color:var(--ink2);font-size:13px}.pday.now{border-color:var(--red)}.ptag{font-size:12px;font-weight:700;background:var(--red);color:#fff;border-radius:6px;padding:2px 7px;margin-left:6px;white-space:nowrap}
+.pst{display:flex;gap:11px;align-items:flex-start;padding:13px 0;border-top:1px solid var(--line)}.pst:first-of-type{margin-top:12px}.pst input{width:22px;height:22px;flex:none;margin:2px 0 0}.pst p{margin:0;line-height:1.5}.pst small{display:block;color:var(--ink2);font-size:13px;font-weight:600;margin-bottom:2px}.pst button{margin:9px 0 0;padding:8px 14px}.pst.done p{opacity:.55}
 .af{border-top:1px solid var(--line,rgba(128,128,128,.25));padding:12px 0}.af p{margin:2px 0 6px 32px}.af ul{margin:0 0 10px 32px;padding-left:18px;line-height:1.5;font-size:15px}.af .gon{margin:0 0 0 32px;padding:10px 16px}
 .ck input{width:22px;height:22px;flex:none;accent-color:var(--red);margin-top:1px}
 .ck.done span{color:var(--ink2);text-decoration:line-through}
@@ -324,7 +326,7 @@ let WHO='raj';try{WHO=localStorage.getItem('air1_who')||''}catch(e){}
 /* Abhay's profile shows Rajendra's content for now. Abhay's own setup (chapters, to-do, map note) stays in the code and his earlier
    progress stays saved under the "_ab" keys; set AB_OWN to true to bring both back. */
 const AB_OWN=false;const ABX=WHO==='ab'&&AB_OWN;
-const PK=k=>(WHO==='ab'&&['todo','hist','exam','rev','star','why','att','srev','rat','fk','fkc'].includes(k))?k+(AB_OWN?'_ab':'_ab2'):k;
+const PK=k=>(WHO==='ab'&&['todo','hist','exam','rev','star','why','att','srev','rat','rplan','fk','fkc'].includes(k))?k+(AB_OWN?'_ab':'_ab2'):k;
 const LS={get(k,d){try{const v=localStorage.getItem('air1_'+PK(k));return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('air1_'+PK(k),JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('air1_'+PK(k))}catch(e){}}};
 const QS=window.QS||[];const byId=Object.fromEntries(QS.map(q=>[q.id,q]));(window.DRILL||[]).forEach(q=>byId[q.id]=q);const PRAC=window.PRAC||{};
 const SEC=144;const SUBN={phy:'Physics',chem:'Chemistry',math:'Mathematics'};
@@ -558,8 +560,8 @@ function drawAfter(D){const box=$('todoList'),was=[...box.querySelectorAll('deta
   box.querySelectorAll('input').forEach(x=>x.onchange=()=>{const D=LS.get('todo',{});if(x.checked)D[x.dataset.k]=1;else delete D[x.dataset.k];LS.set('todo',D);renderTodo()})}
 
 /* ---------- ratta: memory-only lists of every chapter (rat.js; safe-zone chapters use quick.js) ---------- */
-const RT=window.RAT||{};if(ABX)$('ratBtn').classList.add('hidden');
-let rTop='all',rSub='phy',rCh='',rTab='r',rHide=false,rBack=0;
+const RT=window.RAT||{};if(WHO==='ab')$('ratBtn').classList.add('hidden');
+let rTop='plan',rSub='phy',rCh='',rTab='r',rHide=false,rBack=0;
 const RTABS=[['r','🧠 Ratta list'],['f','🔁 Repeated facts'],['t','⚠️ Traps'],['q','✍️ Short PYQs']];
 const ONLYR=[
  ['p-Block','About 1.0 question per paper. Learn the trends and the exceptions.',['pb1','pb2','pb3']],
@@ -572,14 +574,53 @@ const ONLYR=[
 const ratD=k=>{const c=RT[k];if(!c.z)return c;const q=(window.QUICK||{})[k]||{};return {...c,r:q.r||[],f:q.f||[],t:q.t||[]}};
 const ratPer=c=>c.e?`About ${c.e.toFixed(1)} per paper`:c.w?c.w[0].toUpperCase()+c.w.slice(1):'';
 const ratRow=k=>{const c=RT[k],D=LS.get('rat',{});return `<button class="rt" data-rk="${k}"><span style="flex:1"><b>${esc(c.n)}</b><small>${esc(ratPer(c))}${c.z?' · safe zone':''}</small></span><span class="rtk">${D[k]?'✓':'›'}</span></button>`};
+/* daily plan, 25 Dec to 19 Jan, 30 minutes a day; a step = [minutes, text, chapter, list, hide answers] or [minutes, text, '', practice key, name] */
+const RPLAN=(()=>{const n=k=>RT[k]?RT[k].n:k;let prev=null;const out=[];
+  const rev=()=>prev&&[5,`Revise yesterday: ${prev.map(n).join(', ')}. Hide the answers and say each one before you tap.`,prev[0],'r',1];
+  const add=(t,s,k)=>{out.push([t,s.filter(Boolean)]);prev=k};
+  const learn=(k,o={})=>{const r=rev(),q=(RT[k].q||[]).length;add(n(k),[r,[r?10:13,'Ratta list: read it twice. Then cover the screen and write it on paper.',k,'r'],[r?8:9,'Repeated facts: read slowly, once. Read the bold part again.',k,'f'],[3,'Traps: read all.',k,'t'],q?[r?4:5,'Short PYQs: say the answer, then tap. Do as many as you can.',k,'q']:[4,'Test yourself on the Ratta list with the answers hidden.',k,'r',1]],[k])};
+  const two=(k)=>{add(n(k)+' (part 1)',[rev(),[14,'Ratta list: read it twice. Then cover the screen and write it on paper.',k,'r'],[5,'Traps: read all.',k,'t'],[6,'Test yourself on the Ratta list with the answers hidden.',k,'r',1]],[k]);
+    add(n(k)+' (part 2)',[rev(),[14,'Repeated facts: read slowly, once. Read the bold part again.',k,'f'],[11,'Short PYQs: say the answer, then tap. Do as many as you can.',k,'q']],[k])};
+  const prac=(t,pk,nm,k)=>add(t,[[5,'Revise the Ratta list with the answers hidden.',k,'r',1],[20,'Practice PYQs. The test shows 60 minutes, but stop at 20: answer if you remember it, skip if not, then Submit.','',pk,nm],[5,'Look at your wrong answers. Write each correct fact in one line.']],[k]);
+  const many=(t,ks,m,tx,l,h)=>add(t,[...ks.map(k=>[m,`${n(k)}: ${tx}`,k,l,h]),...(30-m*ks.length>0?[[30-m*ks.length,'Go back to the ones you forgot and write them once.']]:[])],ks.slice(-1));
+  const H='say each one, then tap.';
+  learn('pb1');learn('pb2');learn('pb3');two('salt');many('Revision: p-Block + Salt Analysis',['pb1','pb2','pb3','salt'],6,H,'r',1);
+  learn('dfb');prac('d & f Block practice','r_dfb','d & f Block PYQs','dfb');learn('gra');learn('ktg');prac('KTG practice','r_ktg','KTG PYQs','ktg');learn('ela');
+  many('Revision: d & f, Gravitation, KTG, Elasticity',['dfb','gra','ktg','ela'],6,H,'r',1);
+  learn('ald');two('hal');learn('car');learn('oxr');learn('aro');learn('ami');prac('Organic tests practice','r_org','Organic tests PYQs','ald');
+  many('Safe zone: Physics',['units','sem','emw','dua','wop','ray','els'],4,H,'r',1);
+  many('Safe zone: Chemistry',['atm','kin','sol','per','coo','bio','poc'],4,H,'r',1);
+  many('Safe zone: Maths',['mat','d3','seq','bin','pnc'],5,H,'r',1);
+  many('Full revision: Only Ratta',['pb1','pb2','pb3','salt','dfb','gra','ktg','ela','ald','hal','car','oxr','aro','ami'],2,H,'r',1);
+  add('Light day before the exam',[[10,'Traps of p-Block and Salt Analysis. Read only.','salt','t'],[10,'Traps of d & f Block. Then read your own written lines.','dfb','t'],[10,'Read your wrong-answer lines once. Close the phone and sleep early.']],['dfb']);
+  return out.map(([t,s],i)=>({t,s,d:new Date(2026,11,25+i)}))})();
+let pOpen=null;
+const planNow=()=>{const t=new Date();t.setHours(0,0,0,0);return Math.round((t-RPLAN[0].d)/864e5)};
+const planDone=(i,P)=>RPLAN[i].s.every((_,j)=>P[i+'.'+j]);
+function planHTML(){const P=LS.get('rplan',{}),T=planNow(),st=P.at||'22:00',[hh,mm]=st.split(':').map(Number),ck=m=>{const x=(hh*60+mm+m)%1440,h=Math.floor(x/60);return `${h%12||12}:${String(x%60).padStart(2,'0')}`};
+  const dn=RPLAN.filter((_,i)=>planDone(i,P)).length,miss=RPLAN.map((_,i)=>i).filter(i=>i<T&&!planDone(i,P));
+  if(pOpen===null)pOpen=Math.max(0,Math.min(T,RPLAN.length-1));
+  return `<section class="card" style="margin:12px 0"><p style="margin:0 0 10px"><b>30 minutes a day, 25 Dec to 19 Jan.</b> ${dn} / ${RPLAN.length} days done.</p><label style="display:flex;gap:10px;align-items:center;justify-content:space-between"><span>Start time every day</span><input type="time" id="pAt" value="${esc(st)}" style="min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg)"></label>
+  <p class="muted" style="margin:10px 0 0">Templates come first in the day. This is only for the last 30 minutes. When the time of a step is over, move to the next one.</p>
+  ${miss.length?`<p style="margin:10px 0 0"><b>${miss.length} earlier ${miss.length>1?'days are':'day is'} not done.</b> Do today first. Then do one old day, only if you have 30 minutes more. <button id="pMiss" style="margin:8px 0 0">Open ${esc(RPLAN[miss[0]].t)}</button></p>`:''}
+  ${T>=RPLAN.length?'<p style="margin:10px 0 0"><b>The plan is over.</b> If your exam is later, repeat the last 5 days until your exam day.</p>':''}</section>
+  ${(L=>{const c=Math.max(0,Math.min(T,RPLAN.length));return L.slice(c).join('')+(c?`<details class="card ns" id="pOld" style="margin:12px 0" ${pOpen>=0&&pOpen<c?'open':''}><summary><h3>Earlier days (${c})</h3></summary>${L.slice(0,c).join('')}</details>`:'')})(RPLAN.map((D,i)=>{let a=0;const f=planDone(i,P);return `<details class="card ns pday ${i===T?'now':''}" data-pd="${i}" ${pOpen===i?'open':''}><summary><span style="flex:1"><b>${D.d.getDate()} ${MON[D.d.getMonth()]} · ${esc(D.t)}${i===T?'<span class="ptag">TODAY</span>':''}</b><small>Day ${i+1} · 30 min · ${D.s.length} steps</small></span><span class="rtk">${f?'✓':'›'}</span></summary>${D.s.map(([m,tx,k,l,h],j)=>{const x=a;a+=m;const id=i+'.'+j;return `<div class="pst ${P[id]?'done':''}"><input type="checkbox" data-ps="${id}" aria-label="Step ${j+1} done" ${P[id]?'checked':''}><div style="flex:1"><small>Step ${j+1} · ${ck(x)} to ${ck(a)} · ${m} min</small><p>${esc(tx)}</p>${k?`<button data-po="${k}|${l}|${h?1:''}">Open</button>`:l?`<button data-pk="${l}" data-nm="${esc('Only Ratta · '+h)}">Start practice</button>`:''}</div></div>`}).join('')}</details>`}))}`}
+function planBind(B){$('pAt').onchange=e=>{const P=LS.get('rplan',{});P.at=e.target.value||'22:00';LS.set('rplan',P);renderRat()};
+  const go=i=>{pOpen=i;renderRat();const e=$('ratBox').querySelector(`[data-pd="${i}"]`);if(e)e.scrollIntoView({block:'start'})};
+  if($('pMiss'))$('pMiss').onclick=()=>{const P=LS.get('rplan',{});go(RPLAN.findIndex((_,i)=>!planDone(i,P)))};
+  B.querySelectorAll('.pday summary').forEach(x=>x.onclick=e=>{e.preventDefault();const i=+x.parentNode.dataset.pd;pOpen=pOpen===i?-1:i;const y=window.scrollY,t0=x.getBoundingClientRect().top;renderRat();const n=$('ratBox').querySelector(`[data-pd="${i}"]`);window.scrollTo(0,y+n.getBoundingClientRect().top-t0+(window.scrollY-y))});
+  B.querySelectorAll('[data-ps]').forEach(c=>c.onchange=()=>{const P=LS.get('rplan',{});if(c.checked)P[c.dataset.ps]=1;else delete P[c.dataset.ps];LS.set('rplan',P);const y=window.scrollY;renderRat();window.scrollTo(0,y)});
+  B.querySelectorAll('[data-po]').forEach(b=>b.onclick=()=>{const [k,l,h]=b.dataset.po.split('|');rBack=window.scrollY;rCh=k;rTab=l;rHide=!!h;renderRat();window.scrollTo(0,0)})}
 function renderRat(){const B=$('ratBox'),D=LS.get('rat',{});
   if(rCh){drawRatCh(B,D);return}
   const ks=Object.keys(RT),seg=(o,cur,a)=>o.map(([v,n])=>`<button data-${a}="${v}" aria-pressed="${v===cur}">${n}</button>`).join('');
-  let h=`<h2>Ratta</h2><p class="muted">Things to remember, no long solving. ${ks.filter(k=>D[k]).length} / ${ks.length} chapters done.</p><div class="rseg" role="group" aria-label="Ratta section">${seg([['all','All chapters'],['only','Only Ratta']],rTop,'rtop')}</div>`;
-  if(rTop==='all'){const L=ks.filter(k=>RT[k].s===rSub).sort((a,b)=>(RT[b].e||0)-(RT[a].e||0));
+  let h=`<h2>Ratta</h2><p class="muted">Things to remember, no long solving. ${ks.filter(k=>D[k]).length} / ${ks.length} chapters done.</p><div class="rseg r3" role="group" aria-label="Ratta section">${seg([['plan','Daily plan'],['only','Only Ratta'],['all','All chapters']],rTop,'rtop')}</div>`;
+  if(rTop==='plan')h+=planHTML();
+  else if(rTop==='all'){const L=ks.filter(k=>RT[k].s===rSub).sort((a,b)=>(RT[b].e||0)-(RT[a].e||0));
     h+=`<div class="row seg" role="group" aria-label="Subject">${seg([['phy','Physics'],['chem','Chemistry'],['math','Maths']],rSub,'rsub')}</div><section class="card"><p class="muted" style="margin:0 0 8px">Most asked chapters first.</p>${L.map(ratRow).join('')}</section>`}
   else h+=`<p class="muted">Chapters where remembering gives marks. Do them in this order, about 30 minutes a day.</p>`+ONLYR.map(([n,w,c,p],i)=>`<section class="card"><h3>${i+1}. ${esc(n)}</h3><p class="muted" style="margin:0 0 8px">${esc(w)}</p>${c.map(ratRow).join('')}${p&&PRAC[p[0]]?`<button class="gon" style="padding:10px 16px;margin:10px 0 0" data-pk="${p[0]}" data-nm="${esc('Only Ratta · '+p[1])}">Practice ${Math.min(PMAX,PRAC[p[0]].q.length)} PYQs</button>`:''}</section>`).join('');
   B.innerHTML=h;
+  if(rTop==='plan')planBind(B);
   B.querySelectorAll('[data-rtop]').forEach(b=>b.onclick=()=>{rTop=b.dataset.rtop;renderRat()});
   B.querySelectorAll('[data-rsub]').forEach(b=>b.onclick=()=>{rSub=b.dataset.rsub;renderRat()});
   B.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{rBack=window.scrollY;rCh=b.dataset.rk;rTab='r';rHide=false;renderRat();window.scrollTo(0,0)})}
@@ -592,7 +633,7 @@ function drawRatCh(B,D){const c=ratD(rCh),T=RTABS.filter(([t])=>(c[t]||[]).lengt
     q:()=>c.q.map(x=>it(x[1],`<div class="fx">${esc(x[2])}</div>`,x[0]))};
   const hd=rHide||rTab==='q',can=rTab==='r'&&c.r.filter(x=>x[0]).length>2||rTab==='f'&&c.f.filter(x=>x[0]).length>2;
   const sub={r:'Learn these by heart.',f:c.fa?'This chapter’s doc has no repeated-facts list, so its tricks and must-know points are here.':'These come again and again in the PYQs.',t:'Read this just before a test, to save the −1.',q:'Short form of real PYQs, mostly 2024–26. Say the answer first, then tap.'}[rTab];
-  B.innerHTML=`<button id="rBk" style="margin:0 0 10px">← All chapters</button><h2>${esc(c.n)}</h2><p class="muted">${esc(ratPer(c))}</p><div class="rseg" role="group" aria-label="List">${T.map(([t,n])=>`<button data-rt="${t}" aria-pressed="${t===rTab}">${n} (${c[t].length})</button>`).join('')}</div>
+  B.innerHTML=`<button id="rBk" style="margin:0 0 10px">← ${rTop==='plan'?'Daily plan':'All chapters'}</button><h2>${esc(c.n)}</h2><p class="muted">${esc(ratPer(c))}</p><div class="rseg" role="group" aria-label="List">${T.map(([t,n])=>`<button data-rt="${t}" aria-pressed="${t===rTab}">${n} (${c[t].length})</button>`).join('')}</div>
   <section class="card"><p class="muted" style="margin:0 0 8px">${sub}</p>${can?`<button id="rHd" style="margin:0 0 10px">${rHide?'Show all answers':'Test me: hide answers'}</button>`:''}<div id="rList2" class="${hd?'hid':''}">${body[rTab]().join('')}</div></section>
   ${c.o&&rTab!=='q'?`<details class="card ns"><summary><h3>Old syllabus, skip (${c.o.length})</h3></summary><p class="muted">Not in the 2027 syllabus, or almost never asked now.</p>${c.o.map(x=>`<div class="rk1">${x.length>1?`<b>${esc(x[0])}</b>`:''}<p>${esc(x.length>1?x[1]:x[0])}</p></div>`).join('')}</details>`:''}
   <button id="rDn" class="${D[rCh]?'':'pri'}" style="width:100%">${D[rCh]?'Remembered ✓ (tap to undo)':'Mark as remembered'}</button>`;
