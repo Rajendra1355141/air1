@@ -1,4 +1,4 @@
-const C='air1-v156';const F='air1-docs';const SHELL=['./','index.html','data.js','mapdata.js','notes.js','extra.js','tpl.js','need.js','con.js','prac.js','after.js','rat.js','fk.js','fkmock.js','quick.js','formulas.js','ratta.js','subc.js','katex/katex.min.js','katex/katex.min.css','manifest.json','icon-192.png','icon-512.png','apple-touch-icon.png'];
+const C='air1-v157';const F='air1-docs';const SHELL=['./','index.html','data.js','mapdata.js','notes.js','extra.js','tpl.js','need.js','con.js','prac.js','after.js','rat.js','fk.js','fkmock.js','fkmap.js','quick.js','formulas.js','ratta.js','subc.js','katex/katex.min.js','katex/katex.min.css','manifest.json','icon-192.png','icon-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL.map(x=>new Request(x,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!==F).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);

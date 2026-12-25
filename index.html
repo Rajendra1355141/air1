@@ -169,6 +169,7 @@ nav.tabs button[aria-current=page] svg{color:var(--red)}
 .nd text{font:600 13px Archivo,sans-serif;fill:var(--ink);pointer-events:none}
 .nd circle{pointer-events:none}.nd{cursor:pointer}
 .ed{fill:none;stroke:var(--ink2);stroke-width:1.6;opacity:.75}.ed.h{stroke-dasharray:6 5}
+.fpl{display:flex;flex-wrap:wrap;gap:6px}.fpk{min-height:36px;border-radius:8px;padding:6px 10px;font-size:14px}.fph{margin:12px 0 5px;font-weight:700}.fpo{margin:0;padding-left:22px}
 .dim .nd,.dim .ed{opacity:.18}.dim .on{opacity:1}
 .nd.sel rect{stroke:#f0b429;stroke-width:3.5}.ed.on{stroke:#f0b429;stroke-width:2.6}
 .mleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--ink2);align-items:center}
@@ -313,6 +314,7 @@ details summary::-webkit-details-marker{display:none}
 <script src="rat.js"></script>
 <script src="fk.js"></script>
 <script src="fkmock.js"></script>
+<script src="fkmap.js"></script>
 <script src="quick.js"></script>
 <link rel="stylesheet" href="katex/katex.min.css">
 <script src="katex/katex.min.js"></script>
@@ -621,7 +623,7 @@ const fkGet=k=>fkMem[k]?Promise.resolve(fkMem[k]):fetch(`f/${k}.json?v=${FKD.v}`
 const fkDone=k=>Object.keys((LS.get('fk',{}))[k]||{}).length;
 /* Mock part of this tab: only the chapters and topics that Rajendra names (list in fkmock.js) */
 const FKM=(window.FKM||[]).map(m=>({...m,t:(m.t||[]).map(x=>({n:x.n,q:x.q.filter(i=>byId[i])}))})).map(m=>({...m,q:[...new Set(m.q?m.q.filter(i=>byId[i]):m.t.flatMap(x=>x.q))]})).filter(m=>m.q.length);
-const fkSw=()=>WHO==='ab'?'':`<div class="rseg" role="group" aria-label="Section">${[['docs','Docs'],['mock','Mock']].map(([v,n])=>`<button data-ftop="${v}" aria-pressed="${v===fTop}">${n}</button>`).join('')}</div>`;
+const fkSw=()=>WHO==='ab'?'':`<div class="rseg" style="grid-template-columns:repeat(3,1fr)" role="group" aria-label="Section">${[['docs','Docs'],['mock','Mock'],['map','Map']].map(([v,n])=>`<button data-ftop="${v}" aria-pressed="${v===fTop}">${n}</button>`).join('')}</div>`;
 const fkSwBind=B=>B.querySelectorAll('[data-ftop]').forEach(b=>b.onclick=()=>{fTop=b.dataset.ftop;renderFk();window.scrollTo(0,0)});
 function fkMock(B){const ok=q=>q.filter(i=>lastSt(i)==='ok').length,row=(id,n,q)=>`<button class="rt" data-fm="${id}"><span style="flex:1"><b>${esc(n)}</b><small>${q.length} PYQs · ${ok(q)} correct so far</small></span><span class="rtk">${ok(q)===q.length?'✓':'›'}</span></button>`;
   const all=[...new Set(FKM.flatMap(m=>m.q))];
@@ -634,7 +636,40 @@ function fkMock(B){const ok=q=>q.filter(i=>lastSt(i)==='ok').length,row=(id,n,q)
     const ids=shuffle(q.slice()).sort((a,b)=>pr(a)-pr(b)).slice(0,fmN==='All'?q.length:+fmN).sort((a,b)=>sb(a)-sb(b)),secs=[];
     ids.forEach((x,n)=>{const N=SUBN[byId[x].sub],l=secs[secs.length-1];l&&l.n===N?l.b=n+1:secs.push({n:N,a:n,b:n+1})});
     showIns({ids,secs,name:'Fuck · '+nm,time:ids.length*SEC})})}
-function renderFk(){const B=$('fkBox');if(fTop==='mock'&&WHO!=='ab'){fkMock(B);return}if(fCh){fkDraw(B);return}
+/* Map part of this tab: every JEE Main chapter, basic at the top (data in fkmap.js) */
+let fpSel='',fpZoom=false;
+function fkMap(B){const P=window.FKP[fSub],LW=128,RH=66,BW=116,BH=46,PX=6,PY=28,by=Object.fromEntries(P.n.map(n=>[n[0],n])),E=P.e.map(x=>x.split('>')),nm=k=>FKD.d[k][0].replace(' (Moving Charges + Magnetism)','').replace(' (Practical Organic)','').replace('Trigonometric','Trig').replace('Greatest Integer & Fractional Part','GIF + Fractional Part').replace(' (Oxidation & Reduction)','').replace('Organic Oxidation & Reduction','Organic Redox reagents');
+  const walk=(id,up)=>{const o=new Set(),st=[id];while(st.length){const x=st.pop();E.forEach(([a,b])=>{const f=up?b:a,t=up?a:b;if(f===x&&!o.has(t)){o.add(t);st.push(t)}})}return o};
+  const ord=q=>P.n.filter(n=>q.has(n[0])).map(n=>n[0]),links=q=>q.length?q.map(k=>`<button class="fpk" data-fp="${k}">${by[k][4]}. ${esc(nm(k))}</button>`).join(''):'<span class="muted">None</span>';
+  B.innerHTML=`<h2>Fuck</h2><p class="muted">Prerequisite map of every JEE Main chapter. Basic is at the top.</p>${fkSw()}
+  <div class="row seg" role="group" aria-label="Subject">${[['phy','Physics'],['chem','Chemistry'],['math','Maths']].map(([v,n])=>`<button data-fsub="${v}" aria-pressed="${v===fSub}">${n}</button>`).join('')}</div>
+  <p class="muted" style="margin:10px 0 6px">An arrow means: study the upper chapter first. The number in a box is its place in the study order. Tap a chapter to see what comes before and after it.</p>
+  <div class="mleg"><span><i class="dot" style="background:var(--red)"></i>Must</span><span><i class="dot" style="background:#d98a00"></i>High</span><span><i class="dot" style="background:var(--bl)"></i>Medium</span><span><i class="dot" style="background:var(--ink2)"></i>Low</span></div>
+  <div class="row" style="justify-content:space-between;margin:6px 0"><span class="muted">${fpZoom?'Scroll sideways to see the rest':'Whole map on screen'}</span><button id="fpZ" style="min-height:36px;border-radius:8px">${fpZoom?'Fit whole map':'Zoom in'}</button></div>
+  <div class="mwrap ${fpZoom?'':'fit'}" id="fpW"><svg id="fpG" role="img" aria-label="Prerequisite map"></svg></div><section class="card" id="fpI" style="margin:12px 0"></section>
+  <section class="card" style="margin:12px 0"><h3>Full study order</h3><div class="fpl">${links(P.n.map(n=>n[0]))}</div></section>`;
+  const svg=$('fpG'),W=PX*2+P.l.length*LW,H=PY+(Math.max(...P.n.map(n=>n[2]))+1)*RH,X=n=>PX+n[1]*LW+(LW-BW)/2,Y=n=>PY+n[2]*RH;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('width',W);svg.setAttribute('height',H);
+  const df=mk('defs',{},svg),mr=mk('marker',{id:'fpA',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:6,markerHeight:6,orient:'auto'},df);mk('path',{d:'M0 0L10 5L0 10z',style:'fill:var(--ink2)'},mr);
+  P.l.forEach((l,i)=>mk('text',{x:PX+i*LW+LW/2,y:18,'text-anchor':'middle','class':'lv'},svg,l));
+  E.forEach(([a,b])=>{const m=by[a],n=by[b],x1=X(m)+BW/2,y1=Y(m)+BH,x2=X(n)+BW/2,y2=Y(n)-2,c=(y1+y2)/2,gap=n[1]===m[1]&&n[2]-m[2]>1&&P.n.some(q=>q[1]===m[1]&&q[2]>m[2]&&q[2]<n[2]),far=x1+BW/2+5;
+    mk('path',{d:gap?`M${x1+30} ${y1}C${far} ${y1+20} ${far} ${y2-20} ${x2+30} ${y2}`:`M${x1} ${y1}C${x1} ${c} ${x2} ${c} ${x2} ${y2}`,'class':'ed','data-a':a,'data-b':b,'marker-end':'url(#fpA)'},svg)});
+  const CO={m:'var(--red)',h:'#d98a00',d:'var(--bl)',l:'var(--ink2)'};
+  P.n.forEach(n=>{const g=mk('g',{'class':'nd','data-id':n[0],tabindex:0,role:'button','aria-label':nm(n[0])},svg),x=X(n),y=Y(n);mk('rect',{x,y,width:BW,height:BH,rx:8,style:'stroke:'+CO[n[3]]},g);
+    let L=[''];(n[4]+'. '+nm(n[0])).split(' ').forEach(w=>{const c=(L[L.length-1]+' '+w).trim();if(c.length<=16||!L[L.length-1])L[L.length-1]=c;else L.push(w)});if(L.length>2)L=[L[0],L.slice(1).join(' ').slice(0,15)+'…'];
+    L.forEach((t,i)=>mk('text',{x:x+BW/2,y:y+(L.length===1?28:20+i*16),'text-anchor':'middle',style:'font-size:12px'},g,t));g.onclick=()=>pick(n[0]);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(n[0])}}});
+  function pick(id,keep){fpSel=fpSel===id&&!keep?'':id;const up=fpSel?walk(id,true):new Set(),dn=fpSel?walk(id,false):new Set(),all=new Set([id,...up,...dn]);svg.classList.toggle('dim',!!fpSel);
+    svg.querySelectorAll('.nd').forEach(g=>{g.classList.toggle('on',all.has(g.dataset.id));g.classList.toggle('sel',!!fpSel&&g.dataset.id===id)});
+    svg.querySelectorAll('.ed').forEach(p=>{const a=p.dataset.a,b=p.dataset.b;p.classList.toggle('on',!!fpSel&&((up.has(a)&&(up.has(b)||b===id))||(dn.has(b)&&(dn.has(a)||a===id))))});
+    if(!fpSel){$('fpI').innerHTML='<p class="muted" style="margin:0">Tap a chapter.</p>';return}
+    const D=q=>P.n.map(n=>n[0]).filter(k=>q.includes(k));
+    $('fpI').innerHTML=`<h3>${by[id][4]}. ${esc(nm(id))}</h3><p class="fph">Study just before this</p><div class="fpl">${links(D(E.filter(e=>e[1]===id).map(e=>e[0])))}</div>${up.size?`<p class="fph">Whole chain from the start</p><p style="margin:0">${ord(up).map(k=>esc(nm(k))).join(' → ')}</p>`:''}<p class="fph">Opens next</p><div class="fpl">${links(D(E.filter(e=>e[0]===id).map(e=>e[1])))}</div><p class="fph">Topics in study order</p><ol class="fpo">${by[id][5].map(t=>`<li>${esc(t)}</li>`).join('')}</ol><button id="fpD" class="pri" style="width:100%;margin-top:10px">Open this chapter’s doc</button>`;
+    $('fpD').onclick=()=>{fTop='docs';fCh=id;fSec=-1;fHist=[];fBack=0;renderFk();window.scrollTo(0,0)};bind($('fpI'))}
+  const bind=R=>R.querySelectorAll('[data-fp]').forEach(b=>b.onclick=()=>{pick(b.dataset.fp,true);$('fpI').scrollIntoView({block:'nearest'})});
+  fkSwBind(B);bind(B);B.querySelectorAll('[data-fsub]').forEach(b=>b.onclick=()=>{fSub=b.dataset.fsub;fpSel='';renderFk()});
+  $('fpZ').onclick=()=>{fpZoom=!fpZoom;const y=window.scrollY;renderFk();window.scrollTo(0,y)};
+  if(fpSel&&by[fpSel])pick(fpSel,true);else $('fpI').innerHTML='<p class="muted" style="margin:0">Tap a chapter.</p>'}
+function renderFk(){const B=$('fkBox');if(fTop==='mock'&&WHO!=='ab'){fkMock(B);return}if(fTop==='map'&&WHO!=='ab'&&!fCh){fkMap(B);return}if(fCh){fkDraw(B);return}
   const keys=Object.keys(FKD.d),tot=keys.reduce((a,k)=>a+FKD.d[k][1],0),dn=keys.reduce((a,k)=>a+fkDone(k),0);
   const row=(k,n,sm)=>{const c=FKD.d[k],d=fkDone(k);return `<button class="rt" data-fk="${k}"><span style="flex:1"><b>${esc(n)}</b><small>${esc(sm)}${sm?' · ':''}${c[1]} topics${d?` · ${d} read`:''}</small></span><span class="rtk">${d>=c[1]?'✓':'›'}</span></button>`};
   B.innerHTML=`<h2>Fuck</h2><p class="muted">Your full 2002–26 docs, every chapter and every topic. ${dn} / ${tot} topics read.</p>${fkSw()}
