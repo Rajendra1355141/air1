@@ -312,6 +312,7 @@ details summary::-webkit-details-marker{display:none}
 <script src="after.js"></script>
 <script src="rat.js"></script>
 <script src="fk.js"></script>
+<script src="fkmock.js"></script>
 <script src="quick.js"></script>
 <link rel="stylesheet" href="katex/katex.min.css">
 <script src="katex/katex.min.js"></script>
@@ -613,18 +614,34 @@ document.querySelector('#tabs [data-v="rat"]').addEventListener('click',()=>{if(
 
 /* ---------- the full 2002-26 docs, every chapter and every topic (index in fk.js, text in f/<key>.json) ---------- */
 const FKD=window.FK||{c:[],d:{}},fkMem={};if(ABX)$('fkBtn').classList.add('hidden');
-let fSub='phy',fCh='',fSec=-1,fBack=0,fBack2=0,fHist=[];
+let fTop='docs',fmN='25',fSub='phy',fCh='',fSec=-1,fBack=0,fBack2=0,fHist=[];
 const fkIc=t=>{const L=[[/sure-shot/i,''],[/ratta|yaad/i,'🧠'],[/trap/i,'⚠️'],[/baar-baar|repeated fact/i,'🔁'],[/repeat/i,'♻️'],[/trick/i,'🪄'],[/word|vocab/i,'📖'],[/must|pata hona/i,'⭐'],[/toolkit|formula sheet|direct result/i,'🧰'],[/question type|pehchan/i,'🔍'],[/pehle ye|prereq/i,'🧱'],[/kaise badlein|translat|formula me/i,'🔄'],[/concept/i,'💡'],[/sub-topic pyq|pyq notes/i,'📝'],[/strategy/i,'🧭'],[/overview/i,'📊'],[/map/i,'🗺️'],[/update|audit/i,'🆕'],[/observation/i,'👀'],[/checklist/i,'✅'],[/appendix/i,'📎'],[/is doc me|sub-topics/i,'📋']];const r=L.find(x=>x[0].test(t));return r?r[1]:'📄'};
 const fLast={},fkNm=t=>t.replace(/^\d+\.\s*/,'').replace(/\s*\([^)]*\)/g,'').replace(/\s+[—–]\s.*$/,'').replace(/:.*$/,'').trim()||t;
 const fkGet=k=>fkMem[k]?Promise.resolve(fkMem[k]):fetch(`f/${k}.json?v=${FKD.v}`).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>fkMem[k]=d);
 const fkDone=k=>Object.keys((LS.get('fk',{}))[k]||{}).length;
-function renderFk(){const B=$('fkBox');if(fCh){fkDraw(B);return}
+/* Mock part of this tab: only the chapters and topics that Rajendra names (list in fkmock.js) */
+const FKM=(window.FKM||[]).map(m=>({...m,t:(m.t||[]).map(x=>({n:x.n,q:x.q.filter(i=>byId[i])}))})).map(m=>({...m,q:[...new Set(m.q?m.q.filter(i=>byId[i]):m.t.flatMap(x=>x.q))]})).filter(m=>m.q.length);
+const fkSw=()=>WHO==='ab'?'':`<div class="rseg" role="group" aria-label="Section">${[['docs','Docs'],['mock','Mock']].map(([v,n])=>`<button data-ftop="${v}" aria-pressed="${v===fTop}">${n}</button>`).join('')}</div>`;
+const fkSwBind=B=>B.querySelectorAll('[data-ftop]').forEach(b=>b.onclick=()=>{fTop=b.dataset.ftop;renderFk();window.scrollTo(0,0)});
+function fkMock(B){const ok=q=>q.filter(i=>lastSt(i)==='ok').length,row=(id,n,q)=>`<button class="rt" data-fm="${id}"><span style="flex:1"><b>${esc(n)}</b><small>${q.length} PYQs · ${ok(q)} correct so far</small></span><span class="rtk">${ok(q)===q.length?'✓':'›'}</span></button>`;
+  const all=[...new Set(FKM.flatMap(m=>m.q))];
+  B.innerHTML=`<h2>Fuck</h2><p class="muted">Mock tests of only the chapters and topics you choose.</p>${fkSw()}${FKM.length?`<section class="card" style="margin:12px 0"><h3>Questions in one mock</h3><div class="row seg" role="group" aria-label="Questions in one mock">${['10','25','50','All'].map(n=>`<button data-fmn="${n}" aria-pressed="${n===fmN}">${n}</button>`).join('')}</div><p class="muted" style="margin:8px 0 0">Questions you have not got right yet come first.</p></section>
+  ${FKM.map((m,i)=>`<section class="card" style="margin:12px 0"><h3>${esc(m.n)}</h3>${row(i,m.t.length?'All topics':'Start mock',m.q)}${m.t.map((x,j)=>x.q.length?row(i+'.'+j,x.n,x.q):'').join('')}</section>`).join('')}${FKM.length>1?`<section class="card" style="margin:12px 0"><h3>Mixed mock</h3>${row('all','All chapters above, mixed',all)}</section>`:''}`:`<section class="card" style="margin:12px 0"><h3>No chapters added yet</h3><p style="margin:8px 0 0">Tell Claude the chapter or topic names. They will come here, one by one.</p></section>`}`;
+  fkSwBind(B);
+  B.querySelectorAll('[data-fmn]').forEach(b=>b.onclick=()=>{fmN=b.dataset.fmn;const y=window.scrollY;renderFk();window.scrollTo(0,y)});
+  B.querySelectorAll('[data-fm]').forEach(b=>b.onclick=()=>{const v=b.dataset.fm,[i,j]=v.split('.'),q=v==='all'?all:j===undefined?FKM[i].q:FKM[i].t[j].q,nm=v==='all'?'Mixed mock':FKM[i].n+(j===undefined?'':' · '+FKM[i].t[j].n);
+    const pr=x=>{const st=lastSt(x);return st==null?0:st==='ok'?2:1},sb=x=>Object.keys(SUBN).indexOf(byId[x].sub);
+    const ids=shuffle(q.slice()).sort((a,b)=>pr(a)-pr(b)).slice(0,fmN==='All'?q.length:+fmN).sort((a,b)=>sb(a)-sb(b)),secs=[];
+    ids.forEach((x,n)=>{const N=SUBN[byId[x].sub],l=secs[secs.length-1];l&&l.n===N?l.b=n+1:secs.push({n:N,a:n,b:n+1})});
+    showIns({ids,secs,name:'Fuck · '+nm,time:ids.length*SEC})})}
+function renderFk(){const B=$('fkBox');if(fTop==='mock'&&WHO!=='ab'){fkMock(B);return}if(fCh){fkDraw(B);return}
   const keys=Object.keys(FKD.d),tot=keys.reduce((a,k)=>a+FKD.d[k][1],0),dn=keys.reduce((a,k)=>a+fkDone(k),0);
   const row=(k,n,sm)=>{const c=FKD.d[k],d=fkDone(k);return `<button class="rt" data-fk="${k}"><span style="flex:1"><b>${esc(n)}</b><small>${esc(sm)}${sm?' · ':''}${c[1]} topics${d?` · ${d} read`:''}</small></span><span class="rtk">${d>=c[1]?'✓':'›'}</span></button>`};
-  B.innerHTML=`<h2>Fuck</h2><p class="muted">Your full 2002–26 docs, every chapter and every topic. ${dn} / ${tot} topics read.</p>
+  B.innerHTML=`<h2>Fuck</h2><p class="muted">Your full 2002–26 docs, every chapter and every topic. ${dn} / ${tot} topics read.</p>${fkSw()}
   <div class="row seg" role="group" aria-label="Subject">${[['phy','Physics'],['chem','Chemistry'],['math','Maths']].map(([v,n])=>`<button data-fsub="${v}" aria-pressed="${v===fSub}">${n}</button>`).join('')}</div>
   <section class="card" style="margin:12px 0"><p class="muted" style="margin:0 0 8px">Same order as your ranking doc: most asked first.</p>${FKD.c.filter(c=>c[0]===fSub).map(([s,r,n,e,t,ks])=>{const sm=e?`${t} · ${e} per paper`:'';return ks.length===1?row(ks[0],`${r}. ${n}`,sm):`<div class="fkg"><b>${r}. ${esc(n)}</b><small>${esc(sm)}</small></div><div class="fks">${ks.map(k=>row(k,FKD.d[k][0],'')).join('')}</div>`}).join('')}</section>
   <button id="fkOff" style="width:100%">Save all chapters for offline use (10 MB)</button>`;
+  fkSwBind(B);
   B.querySelectorAll('[data-fsub]').forEach(b=>b.onclick=()=>{fSub=b.dataset.fsub;renderFk()});
   B.querySelectorAll('[data-fk]').forEach(b=>b.onclick=()=>{fBack=window.scrollY;fCh=b.dataset.fk;fSec=-1;fHist=[];renderFk();window.scrollTo(0,0)});
   $('fkOff').onclick=async()=>{const b=$('fkOff');b.disabled=true;let i=0,bad=0;for(const k of keys){try{const d=await fkGet(k);const im=[...new Set(d.map(x=>x[1]).join('').match(/f\/i\/\w+\.webp/g)||[])];await Promise.all(im.map(u=>fetch(u)))}catch(e){bad++}i++;b.textContent=`Saving ${i} / ${keys.length}`}b.disabled=false;b.textContent=bad?`${bad} chapters not saved. Tap to try again`:'Saved for offline use ✓'}}
