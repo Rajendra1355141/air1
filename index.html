@@ -95,11 +95,11 @@ nav.tabs button[aria-current=page] svg{color:var(--red)}
 
 <!-- ===== exam ===== -->
 <style>
-.nm{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px}
-.nm>div{background:#fff;color:#222;border-radius:6px;max-width:520px;width:100%;padding:16px;display:flex;flex-direction:column;gap:12px;font:15px Arial,sans-serif}
+.nm{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px}
+.nm>div{background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:16px;max-width:520px;width:100%;padding:18px;display:flex;flex-direction:column;gap:14px;font-size:16.5px;line-height:1.5}.nm p{margin:0}#mBtns{flex-wrap:wrap;gap:10px}#mBtns button{margin:0;color:var(--ink)}#mBtns button.pri{color:var(--bg)}#mBtns button.red{color:#fff}
 .nm table{border-collapse:collapse;width:100%;font-size:13.5px}
-.nm th,.nm td{border:1px solid #ccc;padding:5px;text-align:center}
-.nm th{background:#e9eef5}
+.nm th,.nm td{border:1px solid var(--line);padding:5px;text-align:center}
+.nm th{background:var(--card)}
 #v-exam{max-width:860px;margin:0 auto;padding:10px 12px;display:flex;flex-direction:column;gap:12px}
 .ebar{display:flex;align-items:center;gap:10px;justify-content:space-between;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:4}
 .timer{font:700 22px/1 Archivo,sans-serif;font-variant-numeric:tabular-nums}
@@ -248,7 +248,7 @@ details summary::-webkit-details-marker{display:none}
 .cat{border-left:3px solid var(--bl);padding:2px 0 2px 8px;margin:4px 0}
 .cat summary{cursor:pointer;font-size:14.5px}
 .ns summary{list-style:none;cursor:pointer}.ns summary::-webkit-details-marker{display:none}
-.refm{display:flex;flex-direction:column;gap:6px;max-height:70vh;overflow-y:auto;color:#222}.refm>*{flex-shrink:0}
+.refm{display:flex;flex-direction:column;gap:6px;max-height:70vh;overflow-y:auto;color:var(--ink)}.refm>*{flex-shrink:0}
 .refm .nt th{background:#eef1f5}.refm .nt th,.refm .nt td{border-color:#ccd}
 .nb .trk{font-size:14.5px;background:color-mix(in srgb,var(--bl) 12%,transparent);border-radius:8px;padding:6px 8px}
 .code{font-size:12px;font-weight:700;color:var(--bl);white-space:nowrap}
