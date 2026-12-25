@@ -203,6 +203,13 @@ nav.tabs button[aria-current=page] svg{color:var(--red)}
 .rk1{padding:12px 0;border-top:1px solid var(--line)}.rk1 b{display:block;margin-bottom:3px;line-height:1.4}.rk1 p{margin:0;line-height:1.55}.rk1 p,.rk1 b,.rk1 .fx{overflow-wrap:anywhere}.rk1 .fx{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-weight:700;line-height:1.5}.rk1 small{display:block;color:var(--ink2);margin-top:3px}
 .hid .rk1{cursor:pointer}.hid .rk1:not(.on) .an{display:none}.hid .rk1:not(.on)::after{content:"Tap to see the answer";color:var(--bl);font-size:13px;font-weight:700}
 .rseg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 12px}.rseg button{margin:0;min-height:46px;font-weight:700}.rseg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}#ratBox>.card{margin:12px 0}#ratBox>.card.ns{margin:12px 0}
+.fic{flex:none;width:26px;text-align:center}.fkg{border-top:1px solid var(--line);padding:13px 2px 6px}.fkg b{display:block}.fkg small{color:var(--ink2);font-size:13px}.fks{padding-left:14px;border-left:2px solid var(--line);margin:0 0 10px 4px}.fks .rt:first-child{border-top:0}
+.gm{font-size:16.5px;line-height:1.65;overflow-wrap:anywhere}.gm h2{font-size:23px;line-height:1.3;margin:4px 0 16px}.gm h3{font-size:19px;line-height:1.35;margin:30px 0 12px;padding-top:18px;border-top:1px solid var(--line)}.gm p{margin:0 0 16px}.gm strong{color:var(--ink);font-weight:700}
+.gm ul,.gm ol{margin:0 0 16px;padding-left:24px}.gm li{margin:0 0 12px;padding-left:3px}.gm li::marker{color:var(--ink2);font-weight:700}.gm .task-list{list-style:none;padding-left:0}.gm label{display:flex;gap:10px;align-items:flex-start}.gm input{width:20px;height:20px;flex:none;margin:4px 0 0}
+.gm .l{display:block;margin:0 0 9px}.gm .l:last-child{margin-bottom:0}.gm .l.x{display:block;margin:0 0 9px;border-left:3px solid var(--bl);padding-left:11px}
+.gm .kv{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin:0 0 11px}.gm .kv .k{font-weight:700;line-height:1.5;margin:0 0 5px}.gm .kv .k:last-child{margin:0}.gm .kv .no{display:inline-block;min-width:24px;padding:0 7px;margin-right:9px;border-radius:12px;background:var(--line);font-size:14px;text-align:center}.gm .kv .v{margin-top:8px}.gm .kv i{display:block;font-style:normal;color:var(--ink2);font-size:13px;line-height:1.4}
+.gm .th1{color:var(--ink2);font-size:14px;margin:18px 0 9px}.gm .tw{overflow-x:auto;margin:0 0 18px;border:1px solid var(--line);border-radius:12px}.gm table{border-collapse:collapse;width:100%;font-size:15px}.gm th,.gm td{padding:9px 11px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:normal}.gm th{color:var(--ink2);font-size:13px}.gm tr:last-child td{border-bottom:0}
+.gm figure{margin:0 0 18px}.gm img{width:100%;height:auto;border-radius:12px;background:#fff;display:block}.gm .cp{display:block;color:var(--ink2);font-size:13px;margin-top:5px}.gm blockquote{margin:0 0 16px;padding:12px 15px;border-left:3px solid var(--bl);background:var(--card);border-radius:0 12px 12px 0}.gm a{color:var(--bl);text-decoration:underline;cursor:pointer}
 .af{border-top:1px solid var(--line,rgba(128,128,128,.25));padding:12px 0}.af p{margin:2px 0 6px 32px}.af ul{margin:0 0 10px 32px;padding-left:18px;line-height:1.5;font-size:15px}.af .gon{margin:0 0 0 32px;padding:10px 16px}
 .ck input{width:22px;height:22px;flex:none;accent-color:var(--red);margin-top:1px}
 .ck.done span{color:var(--ink2);text-decoration:line-through}
@@ -264,6 +271,7 @@ details summary::-webkit-details-marker{display:none}
   <div id="starList" class="sub"></div>
 </main>
 <main id="v-rat" class="hidden"><div id="ratBox"></div></main>
+<main id="v-fk" class="hidden"><div id="fkBox"></div></main>
 <main id="v-info" class="hidden">
   <h2>About Air 1</h2>
   <section class="card">
@@ -286,6 +294,7 @@ details summary::-webkit-details-marker{display:none}
   <button data-v="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7 7.5l4 8.5M17 7.5l-4 8.5"/></svg>Map</button>
   <button data-v="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l2 2 3-3M4 13l2 2 3-3M12 7h8M12 14h8M12 20h8"/></svg>To-do</button>
   <button data-v="rat" id="ratBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>Ratta</button>
+  <button data-v="fk" id="fkBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 6.5C10 5 7 4.5 3 5v14c4-.5 7 0 9 1.500 2-1.500 5-2 9-1.500V5c-4-.5-7 0-9 1.500zM12 6.500v14"/></svg>Fuck</button>
   <button data-v="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Info</button>
 </nav>
 
@@ -301,6 +310,7 @@ details summary::-webkit-details-marker{display:none}
 <script src="prac.js"></script>
 <script src="after.js"></script>
 <script src="rat.js"></script>
+<script src="fk.js"></script>
 <script src="quick.js"></script>
 <link rel="stylesheet" href="katex/katex.min.css">
 <script src="katex/katex.min.js"></script>
@@ -311,7 +321,7 @@ details summary::-webkit-details-marker{display:none}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let WHO='raj';try{WHO=localStorage.getItem('air1_who')||''}catch(e){}
-const PK=k=>(WHO==='ab'&&['todo','hist','exam','rev','star','why','att','srev','rat'].includes(k))?k+'_ab':k;
+const PK=k=>(WHO==='ab'&&['todo','hist','exam','rev','star','why','att','srev','rat','fk','fkc'].includes(k))?k+'_ab':k;
 const LS={get(k,d){try{const v=localStorage.getItem('air1_'+PK(k));return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('air1_'+PK(k),JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('air1_'+PK(k))}catch(e){}}};
 const QS=window.QS||[];const byId=Object.fromEntries(QS.map(q=>[q.id,q]));(window.DRILL||[]).forEach(q=>byId[q.id]=q);const PRAC=window.PRAC||{};
 const SEC=144;const SUBN={phy:'Physics',chem:'Chemistry',math:'Mathematics'};
@@ -331,10 +341,10 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()
 const fmt=s=>{s=Math.max(0,s);return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':')};
 
 /* ---------- views ---------- */
-function show(v){const pv=show.cur;show.cur=v;const bR=document.getElementById('backR');if(bR)bR.classList.add('hidden');['test','notes','star','map','todo','rat','info','result'].forEach(x=>$('v-'+x).classList.toggle('hidden',x!==v));
+function show(v){const pv=show.cur;show.cur=v;const bR=document.getElementById('backR');if(bR)bR.classList.add('hidden');['test','notes','star','map','todo','rat','fk','info','result'].forEach(x=>$('v-'+x).classList.toggle('hidden',x!==v));
   $('v-exam').classList.add('hidden');$('tabs').classList.remove('hidden');$('topbar').classList.remove('hidden');
   document.querySelectorAll('#tabs button').forEach(x=>{if(x.dataset.v===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
-  if(v==='notes')renderNotes();if(v==='map')drawMap();if(v==='todo')renderTodo();if(v==='rat')renderRat();if(v==='test')renderSetup();if(v==='info')renderInfo();if(v==='star')renderStar();window.scrollTo(0,0)}
+  if(v==='notes')renderNotes();if(v==='map')drawMap();if(v==='todo')renderTodo();if(v==='rat')renderRat();if(v==='fk')renderFk();if(v==='test')renderSetup();if(v==='info')renderInfo();if(v==='star')renderStar();window.scrollTo(0,0)}
 document.querySelectorAll('#tabs button').forEach(x=>x.addEventListener('click',()=>show(x.dataset.v)));
 function modal(text,btns){$('mText').textContent=text;$('mBtns').innerHTML='';btns.forEach(([l,cls,fn])=>{const e=document.createElement('button');e.textContent=l;if(cls)e.className=cls;e.onclick=()=>{$('modal').classList.add('hidden');fn&&fn()};$('mBtns').appendChild(e)});$('modal').classList.remove('hidden')}
 function segBind(boxSel,attr,fn){document.querySelectorAll(boxSel+' button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(boxSel+' button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));fn(b.dataset[attr])}))}
@@ -394,7 +404,7 @@ $('resume').onclick=()=>{ex=LS.get('exam',null);if(ex)openExam()};
 let ex=null,tick=null;
 function save(){LS.set('exam',ex)}
 function showIns(cfg){ex={ids:cfg.ids,secs:cfg.secs,name:cfg.name,cur:0,ans:{},mk:{},vis:{0:1},left:cfg.time,total:cfg.time};save();openExam()}
-function openExam(){['test','notes','star','map','todo','rat','info','result'].forEach(x=>$('v-'+x).classList.add('hidden'));$('tabs').classList.add('hidden');$('v-exam').classList.remove('hidden');
+function openExam(){['test','notes','star','map','todo','rat','fk','info','result'].forEach(x=>$('v-'+x).classList.add('hidden'));$('tabs').classList.add('hidden');$('v-exam').classList.remove('hidden');
   clearInterval(tick);tick=setInterval(()=>{ex.left--;ex.tq=ex.tq||{};ex.tq[ex.cur]=(ex.tq[ex.cur]||0)+1;if(ex.left%5===0)save();drawTimer();if(ex.left<=0){clearInterval(tick);finish()}},1000);drawTimer();drawQ();window.scrollTo(0,0)}
 function drawTimer(){const s=Math.max(0,ex.left);$('timer').textContent=fmt(s);$('timer').classList.toggle('low',s<120)}
 const secOf=i=>ex.secs.find(s=>i>=s.a&&i<s.b)||ex.secs[0];
@@ -589,6 +599,42 @@ function drawRatCh(B,D){const c=ratD(rCh),T=RTABS.filter(([t])=>(c[t]||[]).lengt
   if(hd)$('rList2').querySelectorAll('.rk1').forEach(x=>x.onclick=()=>x.classList.toggle('on'));
   $('rDn').onclick=()=>{const D=LS.get('rat',{});if(D[rCh])delete D[rCh];else D[rCh]=1;LS.set('rat',D);renderRat()}}
 document.querySelector('#tabs [data-v="rat"]').addEventListener('click',()=>{if(rCh){rCh='';renderRat()}});
+
+/* ---------- the full 2002-26 docs, every chapter and every topic (index in fk.js, text in f/<key>.json) ---------- */
+const FKD=window.FK||{c:[],d:{}},fkMem={};if(WHO==='ab')$('fkBtn').classList.add('hidden');
+let fSub='phy',fCh='',fSec=-1,fBack=0,fBack2=0,fHist=[];
+const fkIc=t=>{const L=[[/sure-shot/i,''],[/ratta|yaad/i,'🧠'],[/trap/i,'⚠️'],[/baar-baar|repeated fact/i,'🔁'],[/repeat/i,'♻️'],[/trick/i,'🪄'],[/word|vocab/i,'📖'],[/must|pata hona/i,'⭐'],[/toolkit|formula sheet|direct result/i,'🧰'],[/question type|pehchan/i,'🔍'],[/pehle ye|prereq/i,'🧱'],[/kaise badlein|translat|formula me/i,'🔄'],[/concept/i,'💡'],[/sub-topic pyq|pyq notes/i,'📝'],[/strategy/i,'🧭'],[/overview/i,'📊'],[/map/i,'🗺️'],[/update|audit/i,'🆕'],[/observation/i,'👀'],[/checklist/i,'✅'],[/appendix/i,'📎'],[/is doc me|sub-topics/i,'📋']];const r=L.find(x=>x[0].test(t));return r?r[1]:'📄'};
+const fkGet=k=>fkMem[k]?Promise.resolve(fkMem[k]):fetch(`f/${k}.json?v=${FKD.v}`).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>fkMem[k]=d);
+const fkDone=k=>Object.keys((LS.get('fk',{}))[k]||{}).length;
+function renderFk(){const B=$('fkBox');if(fCh){fkDraw(B);return}
+  const keys=Object.keys(FKD.d),tot=keys.reduce((a,k)=>a+FKD.d[k][1],0),dn=keys.reduce((a,k)=>a+fkDone(k),0);
+  const row=(k,n,sm)=>{const c=FKD.d[k],d=fkDone(k);return `<button class="rt" data-fk="${k}"><span style="flex:1"><b>${esc(n)}</b><small>${esc(sm)}${sm?' · ':''}${c[1]} topics${d?` · ${d} read`:''}</small></span><span class="rtk">${d>=c[1]?'✓':'›'}</span></button>`};
+  B.innerHTML=`<h2>Fuck</h2><p class="muted">Your full 2002–26 docs, every chapter and every topic. ${dn} / ${tot} topics read.</p>
+  <div class="row seg" role="group" aria-label="Subject">${[['phy','Physics'],['chem','Chemistry'],['math','Maths']].map(([v,n])=>`<button data-fsub="${v}" aria-pressed="${v===fSub}">${n}</button>`).join('')}</div>
+  <section class="card" style="margin:12px 0"><p class="muted" style="margin:0 0 8px">Same order as your ranking doc: most asked first.</p>${FKD.c.filter(c=>c[0]===fSub).map(([s,r,n,e,t,ks])=>{const sm=e?`${t} · ${e} per paper`:'';return ks.length===1?row(ks[0],`${r}. ${n}`,sm):`<div class="fkg"><b>${r}. ${esc(n)}</b><small>${esc(sm)}</small></div><div class="fks">${ks.map(k=>row(k,FKD.d[k][0],'')).join('')}</div>`}).join('')}</section>
+  <button id="fkOff" style="width:100%">Save all chapters for offline use (10 MB)</button>`;
+  B.querySelectorAll('[data-fsub]').forEach(b=>b.onclick=()=>{fSub=b.dataset.fsub;renderFk()});
+  B.querySelectorAll('[data-fk]').forEach(b=>b.onclick=()=>{fBack=window.scrollY;fCh=b.dataset.fk;fSec=-1;fHist=[];renderFk();window.scrollTo(0,0)});
+  $('fkOff').onclick=async()=>{const b=$('fkOff');b.disabled=true;let i=0,bad=0;for(const k of keys){try{const d=await fkGet(k);const im=[...new Set(d.map(x=>x[1]).join('').match(/f\/i\/\w+\.webp/g)||[])];await Promise.all(im.map(u=>fetch(u)))}catch(e){bad++}i++;b.textContent=`Saving ${i} / ${keys.length}`}b.disabled=false;b.textContent=bad?`${bad} chapters not saved. Tap to try again`:'Saved for offline use ✓'}}
+function fkDraw(B){const k=fCh,C=FKD.d[k],back=`<button id="fBk" style="margin:0 0 10px">← ${fSec<0?'All chapters':'All topics'}</button>`;
+  if(!fkMem[k]){B.innerHTML=back+`<h2>${esc(C[0])}</h2><p class="muted" id="fkMsg">Opening…</p>`;$('fBk').onclick=()=>{fCh='';renderFk();window.scrollTo(0,fBack)};
+    fkGet(k).then(()=>{if(fCh===k)renderFk()}).catch(()=>{if($('fkMsg'))$('fkMsg').innerHTML='Could not open. Check the internet, then <button id="fkRe">try again</button>',$('fkRe').onclick=()=>renderFk()});return}
+  const D=fkMem[k],R=(LS.get('fk',{}))[k]||{};
+  if(fSec<0){B.innerHTML=back+`<h2>${esc(C[0])}</h2><p class="muted">${D.length} topics, in the same order as the doc. ${Object.keys(R).length} read.</p><section class="card" style="margin:12px 0">${D.map((x,i)=>`<button class="rt" data-fs="${i}"><span class="fic">${i?fkIc(x[0]):'⚡'}</span><span style="flex:1"><b>${esc(i?x[0]:'Sure-shot')}</b>${i?'':'<small>From your Sure-Shot doc</small>'}</span><span class="rtk">${R[i]?'✓':'›'}</span></button>`).join('')}</section>`;
+    $('fBk').onclick=()=>{fCh='';renderFk();window.scrollTo(0,fBack)};
+    B.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{fBack2=window.scrollY;fkGo(+b.dataset.fs)});return}
+  const i=fSec,x=D[i],nx=D[i+1],pv=D[i-1];
+  B.innerHTML=`${back}${fHist.length?`<button id="fHb" style="margin:0 0 10px 8px">↩ Back to where you were</button>`:''}<p class="muted" style="margin:0">${esc(C[0])} · ${i+1} of ${D.length}</p><article class="gm"><h2>${i?fkIc(x[0])+' '+esc(x[0]):'⚡ Sure-shot'}</h2>${x[1]||'<p>Nothing is written under this heading in the doc.</p>'}</article>
+  <button id="fRd" class="${R[i]?'':'pri'}" style="width:100%;margin:14px 0 8px">${R[i]?'Read ✓ (tap to undo)':'Mark as read'}</button>
+  <div class="rseg"><button id="fPv" ${pv?'':'disabled'}>← Previous</button><button id="fNx" ${nx?'':'disabled'}>Next →</button></div>${nx?`<p class="muted" style="text-align:center;margin:0">Next: ${esc(nx[0])}</p>`:''}`;
+  $('fBk').onclick=()=>{fSec=-1;fHist=[];renderFk();window.scrollTo(0,fBack2)};
+  if($('fHb'))$('fHb').onclick=()=>{const [s,y]=fHist.pop();fSec=s;renderFk();window.scrollTo(0,y)};
+  $('fPv').onclick=()=>fkGo(i-1);$('fNx').onclick=()=>fkGo(i+1);
+  $('fRd').onclick=()=>{const L=LS.get('fk',{}),o=L[k]||(L[k]={});if(o[i])delete o[i];else o[i]=1;LS.set('fk',L);const y=window.scrollY;renderFk();window.scrollTo(0,y)};
+  B.querySelectorAll('.gm [data-g]').forEach(a=>{a.setAttribute('role','link');a.tabIndex=0;a.onclick=()=>{const [s,h]=a.dataset.g.split(':');fHist.push([i,window.scrollY]);fkGo(+s,h,1)};a.onkeydown=e=>{if(e.key==='Enter')a.onclick()}});
+  const K=LS.get('fkc',{});B.querySelectorAll('.gm input').forEach((c,n)=>{const id=`${k}.${i}.${n}`;if(id in K)c.checked=!!K[id];c.onchange=()=>{const K=LS.get('fkc',{});K[id]=c.checked?1:0;LS.set('fkc',K)}})}
+function fkGo(s,h,keep){if(!keep)fHist=[];fSec=s;renderFk();const e=h&&document.getElementById(h);e?e.scrollIntoView():window.scrollTo(0,0)}
+document.querySelector('#tabs [data-v="fk"]').addEventListener('click',()=>{if(fCh){fCh='';fSec=-1;renderFk()}});
 
 /* ---------- notes ---------- */
 const NT=window.NOTES||{q:{},ch:{}};
