@@ -277,7 +277,7 @@ details summary::-webkit-details-marker{display:none}
   <section class="card">
     <p>The app has <b id="iCount"></b> previous-year questions from the safe-zone template topics (2019 – Jan 2026).</p>
     <div id="iTable" class="muted"></div>
-    <p class="muted">For Abhay's extra chapters (Errors, Capacitance, Current Electricity, Magnetism, Thermo + KTG, Fluids, Atoms + Nuclei, Electrochemistry, Chemical Thermo, DE, Definite Integration, Probability, Complex, Sets &amp; Relations) the questions are from 2019 – Jan 2026.</p>
+    <p class="muted hidden" id="abInfo">For Abhay's extra chapters (Errors, Capacitance, Current Electricity, Magnetism, Thermo + KTG, Fluids, Atoms + Nuclei, Electrochemistry, Chemical Thermo, DE, Definite Integration, Probability, Complex, Sets &amp; Relations) the questions are from 2019 – Jan 2026.</p>
     <p class="muted">Questions come from MathonGo PYQ PDFs. Answer keys are MathonGo's (Units &amp; Dimensions checked by hand). April 2026 papers and a few 2021 July/August questions are not included yet.</p>
     <p class="muted">To install: open in Chrome → menu (⋮) → Add to Home screen. Progress is saved separately on each phone.</p>
     <h3>Backup</h3><p class="muted">Everything (stars, to-do, test history, revision dates, mistake tags) is saved only in this browser. Download a backup now and then, and restore it if you change phone or clear the browser.</p>
@@ -321,7 +321,10 @@ details summary::-webkit-details-marker{display:none}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let WHO='raj';try{WHO=localStorage.getItem('air1_who')||''}catch(e){}
-const PK=k=>(WHO==='ab'&&['todo','hist','exam','rev','star','why','att','srev','rat','fk','fkc'].includes(k))?k+'_ab':k;
+/* Abhay's profile shows Rajendra's content for now. Abhay's own setup (chapters, to-do, map note) stays in the code and his earlier
+   progress stays saved under the "_ab" keys; set AB_OWN to true to bring both back. */
+const AB_OWN=false;const ABX=WHO==='ab'&&AB_OWN;
+const PK=k=>(WHO==='ab'&&['todo','hist','exam','rev','star','why','att','srev','rat','fk','fkc'].includes(k))?k+(AB_OWN?'_ab':'_ab2'):k;
 const LS={get(k,d){try{const v=localStorage.getItem('air1_'+PK(k));return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('air1_'+PK(k),JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('air1_'+PK(k))}catch(e){}}};
 const QS=window.QS||[];const byId=Object.fromEntries(QS.map(q=>[q.id,q]));(window.DRILL||[]).forEach(q=>byId[q.id]=q);const PRAC=window.PRAC||{};
 const SEC=144;const SUBN={phy:'Physics',chem:'Chemistry',math:'Mathematics'};
@@ -334,7 +337,7 @@ const EXTRA={err:['Errors & Measurements','phy'],cap:['Capacitance','phy'],cur:[
 const ABO=['units','err','sem','ray','wop','dua','atn','els','cap','cur','emw','mag','thk','flu','atm','mol','kin','sol','coo','per','bon','dfb','ech','cth','poc','bio','ami','hyd','d3','seq','bin','mat','pnc','prb','dif','dei','cpx','rel'];
 const RINS={};
 const RAJX=RAJ.flatMap(c=>[c,...(RINS[c[0]]||[]).map(k=>[k,EXTRA[k][0]+' (extra)',EXTRA[k][1],null])]);
-const CH=WHO==='ab'?ABO.map(k=>{const r=RAJ.find(c=>c[0]===k);return r?[k,r[1].replace(' (required extra)',''),r[2],r[3]]:[k,EXTRA[k][0],EXTRA[k][1],null]}):RAJX;
+const CH=ABX?ABO.map(k=>{const r=RAJ.find(c=>c[0]===k);return r?[k,r[1].replace(' (required extra)',''),r[2],r[3]]:[k,EXTRA[k][0],EXTRA[k][1],null]}):RAJX;
 const CHK=new Set(CH.map(c=>c[0]));
 const chName=k=>(CH.find(c=>c[0]===k)||[,k])[1];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -373,7 +376,7 @@ function drawTqC(){const c=$('tqCh').value,b=$('tqC');if(!c||!CQ[c]){b.innerHTML
 function setN(n){nPick=n;document.querySelectorAll('#nSeg button').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.n===n)))}
 function fillTq(){const c=$('tqCh').value;tqCon='';$('tqT').innerHTML='<option value="">All templates</option>'+(c?TQ[c].map((t,i)=>`<option value="${i}">${esc(t[0])} (${t[1].length} Q)</option>`).join(''):'');drawTqC()}
 $('tqCh').innerHTML=`<option value="">All chapters — ${Object.keys(TQ).reduce((a,k)=>a+TQN(k),0)} Q</option>`+['chem','phy','math'].map(s=>`<optgroup label="${SUBN[s]}">`+CH.filter(c=>TQ[c[0]]&&c[2]===s).sort((a,b)=>Object.keys(TQ).indexOf(a[0])-Object.keys(TQ).indexOf(b[0])).map(c=>`<option value="${c[0]}">${esc(c[1])} — ${TQN(c[0])} Q</option>`).join('')+'</optgroup>').join('');
-$('tqCh').onchange=()=>{fillTq();renderSetup()};$('tqT').onchange=()=>{tqCon='';drawTqC();renderSetup()};fillTq();if(WHO==='ab'||!Object.keys(TQ).length)$('tpBtn').classList.add('hidden');
+$('tqCh').onchange=()=>{fillTq();renderSetup()};$('tqT').onchange=()=>{tqCon='';drawTqC();renderSetup()};fillTq();if(ABX||!Object.keys(TQ).length)$('tpBtn').classList.add('hidden');
 function basePool(){let p=QS.filter(q=>CHK.has(q.ch)&&!isLocked(q));if(yMin)p=p.filter(q=>q.y>=yMin);return p}
 function pool(){let p=basePool();if(mode==='ch'){p=p.filter(q=>q.ch===$('chSel').value);{const v=$('tpSel').value;if(v==='r:')p=p.filter(q=>isRep(q.id));else if(v.startsWith('c:'))p=p.filter(q=>qConcepts(q.id).includes(v.slice(2)));else if(v==='st:')p=p.filter(q=>q.st);else if(v.startsWith('t:'))p=p.filter(q=>q.tpl===v.slice(2)&&!qConcepts(q.id).length);else if(v)p=p.filter(q=>q.tpl===v)}if(lPick)p=p.filter(q=>q.L===lPick)}else if(mode==='pp'){const l=$('ppSel').value;p=l?QS.filter(q=>CORE.has(q.ch)&&shiftOf(q)===l&&!isLocked(q)):[]}else if(mode==='sub')p=p.filter(q=>q.sub===$('subSel').value);else if(mode==='rep')p=p.filter(q=>isRep(q.id));else if(mode==='tp'){const s=tqIds();p=p.filter(q=>s.has(q.id))}return p}
 function fixOldHist(){const H=LS.get('hist',[]);if(!H.some(h=>!h.res))return;const A=LS.get('att',{}),G={};
@@ -535,9 +538,9 @@ const NCERT=[["2026-12-25", "Periodic Table p1–7", "Why classify, genesis, Men
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 /* To-do by concepts (most questions first). Old template list and its ticks are kept: set to false to show them again. */
 const TODO_CON=true;
-function items(){const out=[];const td=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);if(WHO!=='ab')NCERT.forEach(([d,p,w])=>out.push({s:'chem',ch:'📖 NCERT reading (Inorganic + Organic, by 19 Jan)',k:'n_'+d,t:`${+d.slice(8)} ${MON[+d.slice(5,7)-1]}${d===td?' (today)':''} · ${p} — ${w}`,pk:'n_'+d,nm:'NCERT practice · '+p}));['phy','chem','math'].forEach(s=>{STEP0[s].forEach((t,i)=>out.push({s,ch:'Step 0 — Basics',k:`b_${s}_${i}`,t,pk:`b_${s}_${i}`,nm:'Basics · '+t}));
-  CH.filter(c=>c[2]===s).forEach(c=>{if(TODO_CON&&WHO!=='ab'&&CQ[c[0]]){cqRows(c[0]).forEach(r=>out.push({s,ch:c[1],k:`c_${c[0]}_${r.k}`,t:`${r.n} — ${r.q.length} Q`,cq:c[0]+':'+r.k}));out.push({s,ch:c[1],k:`cf_${c[0]}`,t:`Full chapter test: all ${CQ[c[0]].n} questions, 90%+ correct in time`,cq:c[0]+':'});return}
-    const tp=c[3]?(window.MAPD[s].c[c[3]]||[]):[...new Set(QS.filter(q=>q.ch===c[0]).map(q=>q.tpl))].map(x=>[x]);tp.forEach((t,i)=>out.push({s,ch:c[1],k:`t_${c[0]}_${i}`,t:'Template: '+t[0]}));out.push({s,ch:c[1],k:`p_${c[0]}`,t:`Done test: all ${QS.filter(q=>q.ch===c[0]&&q.y>=2024).length} PYQs of 2024–26, unseen, 90%+ correct in time (Test tab → this chapter → 2024–2026 only → All)`})})});if(WHO!=='ab')(window.AFTER||[]).forEach((g,n)=>g.rows.forEach(r=>out.push({s:'aft',ch:`${n+1}. ${g.n}`,k:r.k,t:r.t})));return out}
+function items(){const out=[];const td=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);if(!ABX)NCERT.forEach(([d,p,w])=>out.push({s:'chem',ch:'📖 NCERT reading (Inorganic + Organic, by 19 Jan)',k:'n_'+d,t:`${+d.slice(8)} ${MON[+d.slice(5,7)-1]}${d===td?' (today)':''} · ${p} — ${w}`,pk:'n_'+d,nm:'NCERT practice · '+p}));['phy','chem','math'].forEach(s=>{STEP0[s].forEach((t,i)=>out.push({s,ch:'Step 0 — Basics',k:`b_${s}_${i}`,t,pk:`b_${s}_${i}`,nm:'Basics · '+t}));
+  CH.filter(c=>c[2]===s).forEach(c=>{if(TODO_CON&&!ABX&&CQ[c[0]]){cqRows(c[0]).forEach(r=>out.push({s,ch:c[1],k:`c_${c[0]}_${r.k}`,t:`${r.n} — ${r.q.length} Q`,cq:c[0]+':'+r.k}));out.push({s,ch:c[1],k:`cf_${c[0]}`,t:`Full chapter test: all ${CQ[c[0]].n} questions, 90%+ correct in time`,cq:c[0]+':'});return}
+    const tp=c[3]?(window.MAPD[s].c[c[3]]||[]):[...new Set(QS.filter(q=>q.ch===c[0]).map(q=>q.tpl))].map(x=>[x]);tp.forEach((t,i)=>out.push({s,ch:c[1],k:`t_${c[0]}_${i}`,t:'Template: '+t[0]}));out.push({s,ch:c[1],k:`p_${c[0]}`,t:`Done test: all ${QS.filter(q=>q.ch===c[0]&&q.y>=2024).length} PYQs of 2024–26, unseen, 90%+ correct in time (Test tab → this chapter → 2024–2026 only → All)`})})});if(!ABX)(window.AFTER||[]).forEach((g,n)=>g.rows.forEach(r=>out.push({s:'aft',ch:`${n+1}. ${g.n}`,k:r.k,t:r.t})));return out}
 function renderTodo(){const D=LS.get('todo',{}),all=items(),done=all.filter(i=>D[i.k]).length;$('tAll').textContent=`${done} / ${all.length} done`;$('tBar').style.width=(all.length?100*done/all.length:0)+'%';
   if(tsub==='aft'){drawAfter(D);return}
   const grp={};all.filter(i=>i.s===tsub).forEach(i=>(grp[i.ch]=grp[i.ch]||[]).push(i));
@@ -545,7 +548,7 @@ function renderTodo(){const D=LS.get('todo',{}),all=items(),done=all.filter(i=>D
   $('todoList').querySelectorAll('input').forEach(x=>x.onchange=()=>{const D=LS.get('todo',{});if(x.checked)D[x.dataset.k]=1;else delete D[x.dataset.k];LS.set('todo',D);const open=[...$('todoList').querySelectorAll('details')].map(d=>d.open);renderTodo();$('todoList').querySelectorAll('details').forEach((d,i)=>d.open=open[i])})}
 
 /* After templates: PYQs outside the Templates list, in the order to study (after.js) */
-if(WHO==='ab')$('aftBtn').classList.add('hidden');
+if(ABX)$('aftBtn').classList.add('hidden');
 function drawAfter(D){const box=$('todoList'),was=[...box.querySelectorAll('details[data-g]')].reduce((o,d)=>(o[d.dataset.g]=d.open,o),{});let first=true;
   const row=(k,t,q,btn,r,l)=>{const ok=q.filter(i=>lastSt(i)==='ok').length;return `<div class="af"><label class="ck ${D[k]?'done':''}"><input type="checkbox" data-k="${esc(k)}" ${D[k]?'checked':''}><span style="flex:1"><b>${esc(t)}</b></span></label><p class="muted">${q.length} questions${r?` · about ${r} per paper`:''} · ${ok} correct so far</p>${l&&l.length?`<ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${btn}</div>`};
   box.innerHTML=`<p class="muted" style="margin:4px 2px 12px">Start this when the Templates PYQs are done. Go from 1 to 8. In 1 to 7, Practice gives up to 25 questions, the ones not yet correct come first.</p>`+(window.AFTER||[]).map((g,n)=>{
@@ -555,7 +558,7 @@ function drawAfter(D){const box=$('todoList'),was=[...box.querySelectorAll('deta
   box.querySelectorAll('input').forEach(x=>x.onchange=()=>{const D=LS.get('todo',{});if(x.checked)D[x.dataset.k]=1;else delete D[x.dataset.k];LS.set('todo',D);renderTodo()})}
 
 /* ---------- ratta: memory-only lists of every chapter (rat.js; safe-zone chapters use quick.js) ---------- */
-const RT=window.RAT||{};if(WHO==='ab')$('ratBtn').classList.add('hidden');
+const RT=window.RAT||{};if(ABX)$('ratBtn').classList.add('hidden');
 let rTop='all',rSub='phy',rCh='',rTab='r',rHide=false,rBack=0;
 const RTABS=[['r','🧠 Ratta list'],['f','🔁 Repeated facts'],['t','⚠️ Traps'],['q','✍️ Short PYQs']];
 const ONLYR=[
@@ -601,7 +604,7 @@ function drawRatCh(B,D){const c=ratD(rCh),T=RTABS.filter(([t])=>(c[t]||[]).lengt
 document.querySelector('#tabs [data-v="rat"]').addEventListener('click',()=>{if(rCh){rCh='';renderRat()}});
 
 /* ---------- the full 2002-26 docs, every chapter and every topic (index in fk.js, text in f/<key>.json) ---------- */
-const FKD=window.FK||{c:[],d:{}},fkMem={};if(WHO==='ab')$('fkBtn').classList.add('hidden');
+const FKD=window.FK||{c:[],d:{}},fkMem={};if(ABX)$('fkBtn').classList.add('hidden');
 let fSub='phy',fCh='',fSec=-1,fBack=0,fBack2=0,fHist=[];
 const fkIc=t=>{const L=[[/sure-shot/i,''],[/ratta|yaad/i,'🧠'],[/trap/i,'⚠️'],[/baar-baar|repeated fact/i,'🔁'],[/repeat/i,'♻️'],[/trick/i,'🪄'],[/word|vocab/i,'📖'],[/must|pata hona/i,'⭐'],[/toolkit|formula sheet|direct result/i,'🧰'],[/question type|pehchan/i,'🔍'],[/pehle ye|prereq/i,'🧱'],[/kaise badlein|translat|formula me/i,'🔄'],[/concept/i,'💡'],[/sub-topic pyq|pyq notes/i,'📝'],[/strategy/i,'🧭'],[/overview/i,'📊'],[/map/i,'🗺️'],[/update|audit/i,'🆕'],[/observation/i,'👀'],[/checklist/i,'✅'],[/appendix/i,'📎'],[/is doc me|sub-topics/i,'📋']];const r=L.find(x=>x[0].test(t));return r?r[1]:'📄'};
 const fkGet=k=>fkMem[k]?Promise.resolve(fkMem[k]):fetch(`f/${k}.json?v=${FKD.v}`).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>fkMem[k]=d);
@@ -726,7 +729,7 @@ $('bkFile').onchange=async()=>{const f=$('bkFile').files[0];if(!f)return;let j;t
 $('resetAll').onclick=()=>modal('Delete all past tests of this profile? Stars, to-do, mistake tags and analysis are kept.',[['Yes, delete','red',()=>{LS.del('hist');show('test')}],['No','',null]]);
 
 /* ---------- Rajendra: 27-day safe-zone plan ---------- */
-const RJ=WHO!=='ab';
+const RJ=!ABX;
 /* Old-strategy options (Past paper, Layers) are only hidden; data and code are kept. Set to false to show them again. */
 const HIDE_OLD=true;
 /* Notes tab cards (Ratta, Exam-hall, Layer 2/3, Formula sheet, Sure-Shot, Repeat PYQs): hidden only, data kept. */
@@ -819,7 +822,7 @@ $('ppSel').onchange=renderSetup;
 const NAMES={raj:'Rajendra',ab:'Abhay'};
 function pickWho(first){modal(first?'Who is using Air 1 on this phone? Each person gets their own chapters, tests and progress.':'Switch profile? Your progress stays saved for each profile.',[['Rajendra',WHO==='raj'?'pri':'',()=>setWho('raj')],['Abhay',WHO==='ab'?'pri':'',()=>setWho('ab')]].concat(first?[]:[['Cancel','',null]]))}
 function setWho(w){try{localStorage.setItem('air1_who',w)}catch(e){}if(w!==WHO)location.reload();else $('who').textContent=NAMES[w]+' ⇄'}
-if(WHO==='ab')$('mNote').classList.remove('hidden');
+if(ABX){$('mNote').classList.remove('hidden');$('abInfo').classList.remove('hidden')}
 $('who').textContent=(NAMES[WHO]||'Choose')+' ⇄';$('who').onclick=()=>pickWho(false);
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 if(!RJ||HIDE_OLD)$('ppBtn').classList.add('hidden');
