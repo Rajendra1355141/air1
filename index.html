@@ -169,7 +169,7 @@ nav.tabs button[aria-current=page] svg{color:var(--red)}
 .nd text{font:600 13px Archivo,sans-serif;fill:var(--ink);pointer-events:none}
 .nd circle{pointer-events:none}.nd{cursor:pointer}
 .ed{fill:none;stroke:var(--ink2);stroke-width:1.6;opacity:.75}.ed.h{stroke-dasharray:6 5}
-.fpl{display:flex;flex-wrap:wrap;gap:6px}.fpk{min-height:36px;border-radius:8px;padding:6px 10px;font-size:14px}.fph{margin:12px 0 5px;font-weight:700}.fpo{margin:0;padding-left:22px}
+.fpl{display:flex;flex-wrap:wrap;gap:6px}#fpI{scroll-margin-top:80px}.fpk{min-height:36px;border-radius:8px;padding:6px 10px;font-size:14px}.fph{margin:12px 0 5px;font-weight:700}.fpo{margin:0;padding-left:22px}
 .dim .nd,.dim .ed{opacity:.18}.dim .on{opacity:1}
 .nd.sel rect{stroke:#f0b429;stroke-width:3.5}.ed.on{stroke:#f0b429;stroke-width:2.6}
 .mleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--ink2);align-items:center}
@@ -636,36 +636,41 @@ function fkMock(B){const ok=q=>q.filter(i=>lastSt(i)==='ok').length,row=(id,n,q)
     const ids=shuffle(q.slice()).sort((a,b)=>pr(a)-pr(b)).slice(0,fmN==='All'?q.length:+fmN).sort((a,b)=>sb(a)-sb(b)),secs=[];
     ids.forEach((x,n)=>{const N=SUBN[byId[x].sub],l=secs[secs.length-1];l&&l.n===N?l.b=n+1:secs.push({n:N,a:n,b:n+1})});
     showIns({ids,secs,name:'Fuck · '+nm,time:ids.length*SEC})})}
-/* Map part of this tab: every JEE Main chapter, basic at the top (data in fkmap.js) */
-let fpSel='',fpZoom=false;
-function fkMap(B){const P=window.FKP[fSub],LW=128,RH=66,BW=116,BH=46,PX=6,PY=28,by=Object.fromEntries(P.n.map(n=>[n[0],n])),E=P.e.map(x=>x.split('>')),nm=k=>FKD.d[k][0].replace(' (Moving Charges + Magnetism)','').replace(' (Practical Organic)','').replace('Trigonometric','Trig').replace('Greatest Integer & Fractional Part','GIF + Fractional Part').replace(' (Oxidation & Reduction)','').replace('Organic Oxidation & Reduction','Organic Redox reagents');
+/* Map part of this tab: every JEE Main chapter, drawn like the safe zone map (data in fkmap.js) */
+let fpSel='',fpZoom=true;
+function fkMap(B){const P=window.FKP[fSub],BW=170,BH=46,CW=206,RH=60,PX=10,PY=32,by=Object.fromEntries(P.n.map(n=>[n[0],n])),E=P.e.map(x=>x.split('>')),nm=k=>FKD.d[k][0].replace(' (Moving Charges + Magnetism)','').replace(' (Practical Organic)','').replace('Trigonometric','Trig').replace('Greatest Integer & Fractional Part','GIF + Fractional Part').replace(' (Oxidation & Reduction)','').replace('Organic Oxidation & Reduction','Organic Redox Reagents');
+  const lv={},get=id=>{if(lv[id]!=null)return lv[id];const ps=E.filter(e=>e[1]===id);return lv[id]=ps.length?1+Math.max(...ps.map(e=>get(e[0]))):by[id][6]==='b'?0:1};P.n.forEach(n=>get(n[0]));
+  const rows=[],pos={};P.l.forEach((l,i)=>{const base=rows.length;let mx=0;const used={};P.n.filter(n=>n[1]===i).sort((a,b)=>a[2]-b[2]).forEach(n=>{const c=lv[n[0]],r=used[c]=(used[c]||0)+1;mx=Math.max(mx,r);pos[n[0]]={x:PX+c*CW,y:PY+(base+r-1)*RH}});for(let k=0;k<mx;k++)rows.push(l)});
   const walk=(id,up)=>{const o=new Set(),st=[id];while(st.length){const x=st.pop();E.forEach(([a,b])=>{const f=up?b:a,t=up?a:b;if(f===x&&!o.has(t)){o.add(t);st.push(t)}})}return o};
-  const ord=q=>P.n.filter(n=>q.has(n[0])).map(n=>n[0]),links=q=>q.length?q.map(k=>`<button class="fpk" data-fp="${k}">${by[k][4]}. ${esc(nm(k))}</button>`).join(''):'<span class="muted">None</span>';
-  B.innerHTML=`<h2>Fuck</h2><p class="muted">Prerequisite map of every JEE Main chapter. Basic is at the top.</p>${fkSw()}
+  const links=(q,h)=>q.length?q.map(k=>`<button class="fpk" data-fp="${k}">${by[k][4]}. ${esc(nm(k))}${h&&h(k)?' (helpful)':''}</button>`).join(''):'<span class="muted">Nothing</span>';
+  B.innerHTML=`<h2>Prerequisite map</h2><p class="muted">Every JEE Main chapter.</p>${fkSw()}
   <div class="row seg" role="group" aria-label="Subject">${[['phy','Physics'],['chem','Chemistry'],['math','Maths']].map(([v,n])=>`<button data-fsub="${v}" aria-pressed="${v===fSub}">${n}</button>`).join('')}</div>
-  <p class="muted" style="margin:10px 0 6px">An arrow means: study the upper chapter first. The number in a box is its place in the study order. Tap a chapter to see what comes before and after it.</p>
-  <div class="mleg"><span><i class="dot" style="background:var(--red)"></i>Must</span><span><i class="dot" style="background:#d98a00"></i>High</span><span><i class="dot" style="background:var(--bl)"></i>Medium</span><span><i class="dot" style="background:var(--ink2)"></i>Low</span></div>
-  <div class="row" style="justify-content:space-between;margin:6px 0"><span class="muted">${fpZoom?'Scroll sideways to see the rest':'Whole map on screen'}</span><button id="fpZ" style="min-height:36px;border-radius:8px">${fpZoom?'Fit whole map':'Zoom in'}</button></div>
-  <div class="mwrap ${fpZoom?'':'fit'}" id="fpW"><svg id="fpG" role="img" aria-label="Prerequisite map"></svg></div><section class="card" id="fpI" style="margin:12px 0"></section>
-  <section class="card" style="margin:12px 0"><h3>Full study order</h3><div class="fpl">${links(P.n.map(n=>n[0]))}</div></section>`;
-  const svg=$('fpG'),W=PX*2+P.l.length*LW,H=PY+(Math.max(...P.n.map(n=>n[2]))+1)*RH,X=n=>PX+n[1]*LW+(LW-BW)/2,Y=n=>PY+n[2]*RH;
+  <div class="mleg" style="margin-top:12px"><span><i class="dot" style="background:var(--red)"></i>My safe zone</span><span><i class="dot" style="background:var(--bl)"></i>Other chapters</span><span><i class="dot" style="background:var(--ink2)"></i>Basic</span><span><i class="ln"></i>Required</span><span><i class="ln h"></i>Helpful</span></div>
+  <div class="row" style="justify-content:space-between;margin:10px 0"><span class="muted">${fpZoom?'Zoomed in (scroll sideways)':'Whole map on screen'}</span><button id="fpZ" style="min-height:36px;border-radius:8px">${fpZoom?'Fit whole map':'Zoom in'}</button></div>
+  <div class="mwrap ${fpZoom?'':'fit'}" id="fpW"><svg id="fpG" role="img" aria-label="Prerequisite map"></svg></div>
+  <p class="muted" style="margin:10px 0">Read left to right. The number is the study order. Tap “Zoom in” to read small text. Tap a chapter to highlight its chain and see its topics below.</p>
+  <section class="card" id="fpI" style="margin:12px 0"></section>
+  <details class="card ns"><summary><h3>Full study order (${P.n.length} chapters)</h3></summary><div class="fpl" style="margin-top:10px">${links(P.n.map(n=>n[0]))}</div></details>`;
+  const svg=$('fpG'),L=Math.max(...Object.values(lv)),W=PX*2+L*CW+BW,H=PY+rows.length*RH;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('width',W);svg.setAttribute('height',H);
-  const df=mk('defs',{},svg),mr=mk('marker',{id:'fpA',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:6,markerHeight:6,orient:'auto'},df);mk('path',{d:'M0 0L10 5L0 10z',style:'fill:var(--ink2)'},mr);
-  P.l.forEach((l,i)=>mk('text',{x:PX+i*LW+LW/2,y:18,'text-anchor':'middle','class':'lv'},svg,l));
-  E.forEach(([a,b])=>{const m=by[a],n=by[b],x1=X(m)+BW/2,y1=Y(m)+BH,x2=X(n)+BW/2,y2=Y(n)-2,c=(y1+y2)/2,gap=n[1]===m[1]&&n[2]-m[2]>1&&P.n.some(q=>q[1]===m[1]&&q[2]>m[2]&&q[2]<n[2]),far=x1+BW/2+5;
-    mk('path',{d:gap?`M${x1+30} ${y1}C${far} ${y1+20} ${far} ${y2-20} ${x2+30} ${y2}`:`M${x1} ${y1}C${x1} ${c} ${x2} ${c} ${x2} ${y2}`,'class':'ed','data-a':a,'data-b':b,'marker-end':'url(#fpA)'},svg)});
-  const CO={m:'var(--red)',h:'#d98a00',d:'var(--bl)',l:'var(--ink2)'};
-  P.n.forEach(n=>{const g=mk('g',{'class':'nd','data-id':n[0],tabindex:0,role:'button','aria-label':nm(n[0])},svg),x=X(n),y=Y(n);mk('rect',{x,y,width:BW,height:BH,rx:8,style:'stroke:'+CO[n[3]]},g);
-    let L=[''];(n[4]+'. '+nm(n[0])).split(' ').forEach(w=>{const c=(L[L.length-1]+' '+w).trim();if(c.length<=16||!L[L.length-1])L[L.length-1]=c;else L.push(w)});if(L.length>2)L=[L[0],L.slice(1).join(' ').slice(0,15)+'…'];
-    L.forEach((t,i)=>mk('text',{x:x+BW/2,y:y+(L.length===1?28:20+i*16),'text-anchor':'middle',style:'font-size:12px'},g,t));g.onclick=()=>pick(n[0]);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(n[0])}}});
+  for(let l=0;l<=L;l++)mk('text',{x:PX+l*CW+BW/2,y:20,'text-anchor':'middle','class':'lv'},svg,l===0?'Foundation':'Level '+l);
+  E.forEach(([a,b,t])=>{const p=pos[a],q=pos[b],x1=p.x+BW,y1=p.y+BH/2,x2=q.x,y2=q.y+BH/2,m=x2-(CW-BW)/2;
+    const busy=P.n.some(n=>n[0]!==a&&n[0]!==b&&pos[n[0]].y===q.y&&pos[n[0]].x>p.x&&pos[n[0]].x<q.x),s=(CW-BW),k=busy?y2-RH/2+3:y2;
+    mk('path',{d:x2-x1<=s?`M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}`:`M${x1} ${y1}C${x1+s/2} ${y1} ${x1+s/2} ${k} ${x1+s} ${k}L${x2-s} ${k}${busy?`C${x2-s/2} ${k} ${x2-s/2} ${y2} ${x2} ${y2}`:`L${x2} ${y2}`}`,'class':'ed'+(t==='h'?' h':''),'data-a':a,'data-b':b},svg)});
+  P.n.forEach(n=>{const k=n[0],q=pos[k],g=mk('g',{'class':'nd '+n[6],'data-id':k,tabindex:0,role:'button','aria-label':nm(k)},svg);mk('rect',{x:q.x,y:q.y,width:BW,height:BH,rx:9},g);
+    mk('circle',{cx:q.x+13,cy:q.y+BH/2,r:5,fill:n[6]==='sz'?'var(--red)':n[6]==='a'?'var(--bl)':'var(--ink2)'},g);
+    let l1='',l2='';for(const w of (n[4]+'. '+nm(k)).split(' ')){if((l1+' '+w).trim().length<=18&&!l2)l1=(l1+' '+w).trim();else l2=(l2+' '+w).trim()}if(l2.length>20)l2=l2.slice(0,19)+'…';
+    if(l2){mk('text',{x:q.x+25,y:q.y+20},g,l1);mk('text',{x:q.x+25,y:q.y+36},g,l2)}else mk('text',{x:q.x+25,y:q.y+28},g,l1);
+    g.onclick=()=>pick(k);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(k)}}});
   function pick(id,keep){fpSel=fpSel===id&&!keep?'':id;const up=fpSel?walk(id,true):new Set(),dn=fpSel?walk(id,false):new Set(),all=new Set([id,...up,...dn]);svg.classList.toggle('dim',!!fpSel);
-    svg.querySelectorAll('.nd').forEach(g=>{g.classList.toggle('on',all.has(g.dataset.id));g.classList.toggle('sel',!!fpSel&&g.dataset.id===id)});
+    svg.querySelectorAll('.nd').forEach(g=>{g.classList.toggle('on',!!fpSel&&all.has(g.dataset.id));g.classList.toggle('sel',!!fpSel&&g.dataset.id===id)});
     svg.querySelectorAll('.ed').forEach(p=>{const a=p.dataset.a,b=p.dataset.b;p.classList.toggle('on',!!fpSel&&((up.has(a)&&(up.has(b)||b===id))||(dn.has(b)&&(dn.has(a)||a===id))))});
     if(!fpSel){$('fpI').innerHTML='<p class="muted" style="margin:0">Tap a chapter.</p>';return}
-    const D=q=>P.n.map(n=>n[0]).filter(k=>q.includes(k));
-    $('fpI').innerHTML=`<h3>${by[id][4]}. ${esc(nm(id))}</h3><p class="fph">Study just before this</p><div class="fpl">${links(D(E.filter(e=>e[1]===id).map(e=>e[0])))}</div>${up.size?`<p class="fph">Whole chain from the start</p><p style="margin:0">${ord(up).map(k=>esc(nm(k))).join(' → ')}</p>`:''}<p class="fph">Opens next</p><div class="fpl">${links(D(E.filter(e=>e[0]===id).map(e=>e[1])))}</div><p class="fph">Topics in study order</p><ol class="fpo">${by[id][5].map(t=>`<li>${esc(t)}</li>`).join('')}</ol><button id="fpD" class="pri" style="width:100%;margin-top:10px">Open this chapter’s doc</button>`;
-    $('fpD').onclick=()=>{fTop='docs';fCh=id;fSec=-1;fHist=[];fBack=0;renderFk();window.scrollTo(0,0)};bind($('fpI'))}
-  const bind=R=>R.querySelectorAll('[data-fp]').forEach(b=>b.onclick=()=>{pick(b.dataset.fp,true);$('fpI').scrollIntoView({block:'nearest'})});
+    const D=q=>P.n.map(n=>n[0]).filter(k=>q.includes(k)),hp=E.filter(e=>e[2]==='h'),W2={m:'Must',h:'High',d:'Medium',l:'Low'};
+    $('fpI').innerHTML=`<h3>${by[id][4]}. ${esc(nm(id))}</h3><p class="muted" style="margin:2px 0 0">Weightage: ${W2[by[id][3]]}</p><p class="fph">Before this</p><div class="fpl">${links(D(E.filter(e=>e[1]===id).map(e=>e[0])),k=>hp.some(e=>e[0]===k&&e[1]===id))}</div>${up.size?`<p class="fph">Whole chain from the start</p><p style="margin:0">${D([...up]).map(k=>esc(nm(k))).join(' → ')}</p>`:''}<p class="fph">Opens next</p><div class="fpl">${links(D(E.filter(e=>e[0]===id).map(e=>e[1])),k=>hp.some(e=>e[1]===k&&e[0]===id))}</div><p class="fph">Topics in study order</p><ol class="fpo">${by[id][5].map(t=>`<li>${esc(t)}</li>`).join('')}</ol><div id="fpQ"></div><button id="fpD" class="pri" style="width:100%;margin-top:10px">Open this chapter’s doc</button>`;
+    $('fpD').onclick=()=>{fTop='docs';fCh=id;fSec=-1;fHist=[];fBack=0;renderFk();window.scrollTo(0,0)};bind($('fpI'));
+    fkGet(id).then(d=>{const x=d.find(x=>/prereq|pehle (ye|kya)/i.test(x[0]));if(x&&x[1]&&fpSel===id&&$('fpQ'))$('fpQ').innerHTML=`<p class="fph">What you must know first (from the doc)</p><article class="gm">${x[1].replace(/<a [^>]*>|<\/a>/g,'')}</article>`}).catch(()=>{})}
+  const bind=R=>R.querySelectorAll('[data-fp]').forEach(b=>b.onclick=()=>{pick(b.dataset.fp,true);$('fpI').scrollIntoView({block:'start'})});
   fkSwBind(B);bind(B);B.querySelectorAll('[data-fsub]').forEach(b=>b.onclick=()=>{fSub=b.dataset.fsub;fpSel='';renderFk()});
   $('fpZ').onclick=()=>{fpZoom=!fpZoom;const y=window.scrollY;renderFk();window.scrollTo(0,y)};
   if(fpSel&&by[fpSel])pick(fpSel,true);else $('fpI').innerHTML='<p class="muted" style="margin:0">Tap a chapter.</p>'}
