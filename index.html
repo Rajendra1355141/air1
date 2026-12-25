@@ -351,7 +351,7 @@ function fixOldHist(){const H=LS.get('hist',[]);if(!H.some(h=>!h.res))return;con
     if(g.length*4===h.max&&c===h.c&&w===h.w){h.res=g.sort((a,b)=>byId[a[0]]&&byId[b[0]]?byId[a[0]].sub.localeCompare(byId[b[0]].sub):0);h.u=g.length-c-w;h.old=1;h.sec=['phy','chem','math'].map(sb=>{const xs=h.res.filter(x=>byId[x[0]]&&byId[x[0]].sub===sb);return xs.length?{n:SUBN[sb],sc:4*xs.filter(x=>x[2]==='ok').length-xs.filter(x=>x[2]==='bad').length,cc:xs.filter(x=>x[2]==='ok').length,ww:xs.filter(x=>x[2]==='bad').length,max:4*xs.length}:null}).filter(Boolean);h.used=g.reduce((a,x)=>a+(x[3]||0),0);h.ts=gs[gi];ch=true;gi--}}
   if(ch)LS.set('hist',H)}
 function renderSetup(){fixOldHist();
-  $('chBox').classList.toggle('hidden',mode!=='ch');$('subBox').classList.toggle('hidden',mode!=='sub');$('tqBox').classList.toggle('hidden',mode!=='tp');$('nSeg').classList.toggle('hidden',mode==='full'||mode==='pp');$('ppBox').classList.toggle('hidden',mode!=='pp');$('ySeg').classList.toggle('hidden',mode==='pp');$('lSeg').classList.toggle('hidden',!(mode==='ch'&&RJ));if(mode==='pp'&&!$('ppSel').options.length)fillPP();
+  $('chBox').classList.toggle('hidden',mode!=='ch');$('subBox').classList.toggle('hidden',mode!=='sub');$('tqBox').classList.toggle('hidden',mode!=='tp');$('nSeg').classList.toggle('hidden',mode==='full'||mode==='pp');$('ppBox').classList.toggle('hidden',mode!=='pp');$('ySeg').classList.toggle('hidden',mode==='pp');$('lSeg').classList.toggle('hidden',!(mode==='ch'&&RJ&&!HIDE_OLD));if(mode==='pp'&&!$('ppSel').options.length)fillPP();
   if(mode==='full'){$('pool').textContent=`75 questions (25 each: 20 MCQ + 5 numerical) from all safe-zone chapters · 180 min`}
   else if(mode==='pp'){const p=pool();$('pool').textContent=p.length?`${p.length} safe-zone questions of this shift · ${Math.round(p.length*SEC/60)} min · target ≥ 70 marks`:'This shift is locked until 17 Jan (kept unseen for your final test).'}
   else{const p=pool(),n=nPick&&nPick<p.length?nPick:p.length;$('pool').textContent=(mode==='rep'?'Questions that NTA repeated (same question or same template), from the Repeat PYQs section of every chapter doc. ':mode==='tp'?(()=>{const s=tqIds(),lk=QS.filter(q=>s.has(q.id)&&q.y>=yMin&&isLocked(q)).length;return 'Only questions that match your safe-zone templates. '+(lk?`${lk} more are in the locked past papers. `:'')})():'')+`${p.length} available · this test: ${n} questions · ${Math.round(n*SEC/60)} min`}
@@ -561,6 +561,8 @@ $('resetAll').onclick=()=>modal('Delete all past tests of this profile? Stars, t
 
 /* ---------- Rajendra: 27-day safe-zone plan ---------- */
 const RJ=WHO!=='ab';
+/* Old-strategy options (Past paper, Layers) are only hidden; data and code are kept. Set to false to show them again. */
+const HIDE_OLD=true;
 const CORE=new Set('coo atm poc kin bio per sol sem units ray els dua emw wop d3 seq mat bin pnc'.split(' '));
 const LOCKED=new Set(['2024 · 30 Jan Shift 2','2024 · 29 Jan Shift 2','2026 · 02 Apr Shift 1','2026 · 02 Apr Shift 2','2026 · 04 Apr Shift 1','2026 · 04 Apr Shift 2','2026 · 05 Apr Shift 1','2026 · 05 Apr Shift 2','2026 · 06 Apr Shift 1','2026 · 06 Apr Shift 2','2026 · 08 Apr Shift 2']);
 const todayStr=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
@@ -650,7 +652,7 @@ function setWho(w){try{localStorage.setItem('air1_who',w)}catch(e){}if(w!==WHO)l
 if(WHO==='ab')$('mNote').classList.remove('hidden');
 $('who').textContent=(NAMES[WHO]||'Choose')+' ⇄';$('who').onclick=()=>pickWho(false);
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
-if(!RJ)$('ppBtn').classList.add('hidden');
+if(!RJ||HIDE_OLD)$('ppBtn').classList.add('hidden');
 if(!WHO){WHO='raj';show('test');pickWho(true)}else show('test');
 if(WHO&&LS.get('exam',null))modal('You have an unfinished test. Resume it?',[['Resume','pri',()=>{ex=LS.get('exam',null);openExam()}],['Later','',null]]);
 }
