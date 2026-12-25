@@ -75,6 +75,7 @@ nav.tabs button[aria-current=page] svg{color:var(--red)}
       <label class="fld"><span class="muted">Chapter</span><select id="tqCh" class="sel"></select></label>
       <div id="tqC" class="cl"></div>
       <label class="fld"><span class="muted">Or choose by template</span><select id="tqT" class="sel"></select></label>
+      <button class="red hidden" id="tqGo" style="width:100%;margin:4px 0 0"></button>
     </div>
     <label class="fld hidden" id="ppBox"><span class="muted">Real shift (only your safe-zone questions, JEE timing)</span><select id="ppSel" class="sel"></select></label>
     <div class="row seg hidden" role="group" aria-label="Layer" id="lSeg"><button data-l="0" aria-pressed="true">All layers</button><button data-l="1" aria-pressed="false">Layer 1</button><button data-l="2" aria-pressed="false">Layer 2</button><button data-l="3" aria-pressed="false">Layer 3</button></div>
@@ -239,7 +240,6 @@ details summary::-webkit-details-marker{display:none}
 .refm .nt th{background:#eef1f5}.refm .nt th,.refm .nt td{border-color:#ccd}
 .nb .trk{font-size:14.5px;background:color-mix(in srgb,var(--bl) 12%,transparent);border-radius:8px;padding:6px 8px}
 .code{font-size:12px;font-weight:700;color:var(--bl);white-space:nowrap}
-.cl{display:grid;gap:6px}.cl button.cr{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;width:100%;margin:0;min-height:44px;font-weight:600}.cl .cr b{white-space:nowrap}
 .cq{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.cq .rk{font-weight:700;min-width:1.4em}.cq .gon{margin:0;padding:8px 12px;font-size:13px}.cq p{margin:2px 0 0;font-size:13px}
 .ni{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;padding:8px 0;border-top:1px solid var(--line)}
 .ni:first-of-type{border-top:0}
@@ -344,9 +344,9 @@ $('chSel').onchange=()=>{fillTpl();renderSetup()};$('tpSel').onchange=renderSetu
 const TQ=window.TPLQ||{},TQN=k=>TQ[k].reduce((a,t)=>a+t[1].length,0);
 const CQ=window.CONQ||{};let tqCon='';const cqRows=c=>CQ[c]?CQ[c].r.slice().sort((a,b)=>b.q.length-a.q.length):[],cqGet=(c,k)=>CQ[c]&&CQ[c].r.find(r=>r.k===k);
 const tqIds=()=>{const c=$('tqCh').value,t=$('tqT').value;if(c&&tqCon&&cqGet(c,tqCon))return new Set(cqGet(c,tqCon).q);return new Set((c?[c]:Object.keys(TQ)).flatMap(k=>TQ[k].filter((x,i)=>!c||t===''||i===+t).flatMap(x=>x[1])))};
-function drawTqC(){const c=$('tqCh').value,b=$('tqC');if(!c||!CQ[c]){b.innerHTML=c?'':'<p class="muted" style="margin:0">Choose a chapter to practice one concept at a time.</p>';return}
-  const on=k=>$('tqT').value===''&&tqCon===k;b.innerHTML='<span class="muted">Concept (most questions first)</span>'+[{k:'',n:'All concepts',q:{length:CQ[c].n}},...cqRows(c)].map(r=>`<button class="cr" data-k="${r.k}" aria-pressed="${on(r.k)}"><span>${esc(r.n)}</span><b>${r.q.length} Q</b></button>`).join('');
-  b.querySelectorAll('.cr').forEach(x=>x.onclick=()=>{tqCon=x.dataset.k;$('tqT').value='';setN(tqCon?0:25);drawTqC();renderSetup()})}
+function drawTqC(){const c=$('tqCh').value,b=$('tqC');if(!c||!CQ[c]){b.innerHTML='';return}
+  b.innerHTML='<label class="fld"><span class="muted">Concept (most questions first)</span><select id="tqK" class="sel">'+`<option value="">All concepts (${CQ[c].n} Q)</option>`+cqRows(c).map(r=>`<option value="${r.k}">${esc(r.n)} (${r.q.length} Q)</option>`).join('')+'</select></label>';
+  $('tqK').value=tqCon;$('tqK').onchange=()=>{tqCon=$('tqK').value;$('tqT').value='';setN(tqCon?0:25);renderSetup()}}
 function setN(n){nPick=n;document.querySelectorAll('#nSeg button').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.n===n)))}
 function fillTq(){const c=$('tqCh').value;tqCon='';$('tqT').innerHTML='<option value="">All templates</option>'+(c?TQ[c].map((t,i)=>`<option value="${i}">${esc(t[0])} (${t[1].length} Q)</option>`).join(''):'');drawTqC()}
 $('tqCh').innerHTML=`<option value="">All chapters — ${Object.keys(TQ).reduce((a,k)=>a+TQN(k),0)} Q</option>`+['chem','phy','math'].map(s=>`<optgroup label="${SUBN[s]}">`+CH.filter(c=>TQ[c[0]]&&c[2]===s).sort((a,b)=>Object.keys(TQ).indexOf(a[0])-Object.keys(TQ).indexOf(b[0])).map(c=>`<option value="${c[0]}">${esc(c[1])} — ${TQN(c[0])} Q</option>`).join('')+'</optgroup>').join('');
@@ -365,6 +365,7 @@ function renderSetup(){fixOldHist();
   if(mode==='full'){$('pool').textContent=`75 questions (25 each: 20 MCQ + 5 numerical) from all safe-zone chapters · 180 min`}
   else if(mode==='pp'){const p=pool();$('pool').textContent=p.length?`${p.length} safe-zone questions of this shift · ${Math.round(p.length*SEC/60)} min · target ≥ 70 marks`:'This shift is locked until 17 Jan (kept unseen for your final test).'}
   else{const p=pool(),n=nPick&&nPick<p.length?nPick:p.length;$('pool').textContent=(mode==='rep'?'Questions that NTA repeated (same question or same template), from the Repeat PYQs section of every chapter doc. ':mode==='tp'?(()=>{const s=tqIds(),lk=QS.filter(q=>s.has(q.id)&&q.y>=yMin&&isLocked(q)).length;return 'Only questions that match your safe-zone templates. '+(lk?`${lk} more are in the locked past papers. `:'')})():'')+`${p.length} available · this test: ${n} questions · ${Math.round(n*SEC/60)} min`}
+  {const g=$('tqGo'),c=$('tqCh').value,t=$('tqT').value,nm=mode==='tp'&&c?(tqCon&&cqGet(c,tqCon)?cqGet(c,tqCon).n:t!==''?TQ[c][+t][0]:''):'';g.classList.toggle('hidden',!nm);if(nm){const p=pool().length,n=nPick&&nPick<p?nPick:p;g.disabled=!n;g.textContent=`Start mock · ${nm} (${n} Q)`;g.onclick=()=>$('start').click()}}
   $('resume').classList.toggle('hidden',!LS.get('exam',null));
   renderAna();const H=LS.get('hist',[]);$('histList').innerHTML=H.length?H.map((h,i)=>[h,i]).reverse().map(([h,i])=>`<div class="hrow"><span>${esc(h.d)} · ${esc(h.name)} · <b>${h.score}/${h.max}</b> (${h.c} correct, ${h.w} wrong)</span>${h.res?`<button class="gon" data-hist="${i}">Open solutions →</button>`:'<span class="muted" style="font-size:12px">(taken before tests were saved, cannot reopen)</span>'}</div>`).join(''):'No tests yet.';$('histList').querySelectorAll('[data-hist]').forEach(b=>b.onclick=()=>{const h=LS.get('hist',[])[+b.dataset.hist];if(!h||!h.res)return;if(h.old&&!(h.sec||[]).length){h.sec=['phy','chem','math'].map(sb=>{const xs=h.res.filter(x=>byId[x[0]]&&byId[x[0]].sub===sb);return xs.length?{n:SUBN[sb],sc:4*xs.filter(x=>x[2]==='ok').length-xs.filter(x=>x[2]==='bad').length,cc:xs.filter(x=>x[2]==='ok').length,ww:xs.filter(x=>x[2]==='bad').length,max:4*xs.length}:null}).filter(Boolean);h.used=h.res.reduce((a,x)=>a+(x[3]||0),0)}showResult({old:h.old,name:h.name,d:h.d,c:h.c,w:h.w,u:h.u??0,sec:h.sec||[],score:h.score,max:h.max,used:h.used||0,res:h.res.filter(x=>byId[x[0]]).map(x=>({id:x[0],a:x[1],st:x[2],t:x[3]}))})})}
 function pickFull(){const secs=[],ids=[];['phy','chem','math'].forEach(s=>{const p=basePool().filter(q=>q.sub===s);const mc=shuffle(p.filter(q=>q.t==='mcq')),nu=shuffle(p.filter(q=>q.t==='num'));let a=mc.slice(0,20),b=nu.slice(0,5);if(b.length<5)a=mc.slice(0,25-b.length);const st=ids.length;[...a,...b].forEach(q=>ids.push(q.id));secs.push({n:SUBN[s],a:st,b:ids.length})});return{ids,secs}}
