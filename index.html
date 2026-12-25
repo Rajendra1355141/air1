@@ -310,7 +310,7 @@ const fmt=s=>{s=Math.max(0,s);return [Math.floor(s/3600),Math.floor(s%3600/60),s
 function show(v){const pv=show.cur;show.cur=v;const bR=document.getElementById('backR');if(bR)bR.classList.add('hidden');['test','notes','star','map','todo','info','result'].forEach(x=>$('v-'+x).classList.toggle('hidden',x!==v));
   $('v-exam').classList.add('hidden');$('tabs').classList.remove('hidden');$('topbar').classList.remove('hidden');
   document.querySelectorAll('#tabs button').forEach(x=>{if(x.dataset.v===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
-  if(v==='notes')renderNotes();if(v==='map')drawMap();if(v==='todo')(RJ?renderToday():renderTodo());if(v==='test')renderSetup();if(v==='info')renderInfo();if(v==='star')renderStar();window.scrollTo(0,0)}
+  if(v==='notes')renderNotes();if(v==='map')drawMap();if(v==='todo')renderTodo();if(v==='test')renderSetup();if(v==='info')renderInfo();if(v==='star')renderStar();window.scrollTo(0,0)}
 document.querySelectorAll('#tabs button').forEach(x=>x.addEventListener('click',()=>show(x.dataset.v)));
 function modal(text,btns){$('mText').textContent=text;$('mBtns').innerHTML='';btns.forEach(([l,cls,fn])=>{const e=document.createElement('button');e.textContent=l;if(cls)e.className=cls;e.onclick=()=>{$('modal').classList.add('hidden');fn&&fn()};$('mBtns').appendChild(e)});$('modal').classList.remove('hidden')}
 function segBind(boxSel,attr,fn){document.querySelectorAll(boxSel+' button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(boxSel+' button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));fn(b.dataset[attr])}))}
@@ -639,8 +639,8 @@ function setWho(w){try{localStorage.setItem('air1_who',w)}catch(e){}if(w!==WHO)l
 if(WHO==='ab')$('mNote').classList.remove('hidden');
 $('who').textContent=(NAMES[WHO]||'Choose')+' ⇄';$('who').onclick=()=>pickWho(false);
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
-if(!RJ)$('ppBtn').classList.add('hidden');else{const tb=document.querySelector('#tabs button[data-v="todo"]');tb.lastChild.textContent='Today'}
-if(!WHO){WHO='raj';show('test');pickWho(true)}else show(RJ?'todo':'test');
+if(!RJ)$('ppBtn').classList.add('hidden');
+if(!WHO){WHO='raj';show('test');pickWho(true)}else show('test');
 if(WHO&&LS.get('exam',null))modal('You have an unfinished test. Resume it?',[['Resume','pri',()=>{ex=LS.get('exam',null);openExam()}],['Later','',null]]);
 }
 </script>
