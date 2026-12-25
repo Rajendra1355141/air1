@@ -203,7 +203,7 @@ nav.tabs button[aria-current=page] svg{color:var(--red)}
 .rk1{padding:12px 0;border-top:1px solid var(--line)}.rk1 b{display:block;margin-bottom:3px;line-height:1.4}.rk1 p{margin:0;line-height:1.55}.rk1 p,.rk1 b,.rk1 .fx{overflow-wrap:anywhere}.rk1 .fx{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-weight:700;line-height:1.5}.rk1 small{display:block;color:var(--ink2);margin-top:3px}
 .hid .rk1{cursor:pointer}.hid .rk1:not(.on) .an{display:none}.hid .rk1:not(.on)::after{content:"Tap to see the answer";color:var(--bl);font-size:13px;font-weight:700}
 .rseg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 12px}.rseg button{margin:0;min-height:46px;font-weight:700}.rseg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}#ratBox>.card{margin:12px 0}#ratBox>.card.ns{margin:12px 0}
-.fic{flex:none;width:26px;text-align:center}.fkg{border-top:1px solid var(--line);padding:13px 2px 6px}.fkg b{display:block}.fkg small{color:var(--ink2);font-size:13px}.fks{padding-left:14px;border-left:2px solid var(--line);margin:0 0 10px 4px}.fks .rt:first-child{border-top:0}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0}.fgrid button{margin:0;min-height:58px;padding:9px 10px;font-weight:700;line-height:1.35;text-align:center;overflow-wrap:anywhere}.fgrid button:first-child{grid-column:1/-1}.fgrid button:last-child:nth-child(even){grid-column:1/-1}.fgrid button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.fgrid .ok{color:var(--ok)}.fgrid [aria-pressed=true] .ok{color:inherit}.fkg{border-top:1px solid var(--line);padding:13px 2px 6px}.fkg b{display:block}.fkg small{color:var(--ink2);font-size:13px}.fks{padding-left:14px;border-left:2px solid var(--line);margin:0 0 10px 4px}.fks .rt:first-child{border-top:0}
 .gm{font-size:16.5px;line-height:1.65;overflow-wrap:anywhere}.gm h2{font-size:23px;line-height:1.3;margin:4px 0 16px}.gm h3{font-size:19px;line-height:1.35;margin:30px 0 12px;padding-top:18px;border-top:1px solid var(--line)}.gm p{margin:0 0 16px}.gm strong{color:var(--ink);font-weight:700}
 .gm ul,.gm ol{margin:0 0 16px;padding-left:24px}.gm li{margin:0 0 12px;padding-left:3px}.gm li::marker{color:var(--ink2);font-weight:700}.gm .task-list{list-style:none;padding-left:0}.gm label{display:flex;gap:10px;align-items:flex-start}.gm input{width:20px;height:20px;flex:none;margin:4px 0 0}
 .gm .l{display:block;margin:0 0 9px}.gm .l:last-child{margin-bottom:0}.gm .l.x{display:block;margin:0 0 9px;border-left:3px solid var(--bl);padding-left:11px}
@@ -607,6 +607,7 @@ document.querySelector('#tabs [data-v="rat"]').addEventListener('click',()=>{if(
 const FKD=window.FK||{c:[],d:{}},fkMem={};if(ABX)$('fkBtn').classList.add('hidden');
 let fSub='phy',fCh='',fSec=-1,fBack=0,fBack2=0,fHist=[];
 const fkIc=t=>{const L=[[/sure-shot/i,''],[/ratta|yaad/i,'🧠'],[/trap/i,'⚠️'],[/baar-baar|repeated fact/i,'🔁'],[/repeat/i,'♻️'],[/trick/i,'🪄'],[/word|vocab/i,'📖'],[/must|pata hona/i,'⭐'],[/toolkit|formula sheet|direct result/i,'🧰'],[/question type|pehchan/i,'🔍'],[/pehle ye|prereq/i,'🧱'],[/kaise badlein|translat|formula me/i,'🔄'],[/concept/i,'💡'],[/sub-topic pyq|pyq notes/i,'📝'],[/strategy/i,'🧭'],[/overview/i,'📊'],[/map/i,'🗺️'],[/update|audit/i,'🆕'],[/observation/i,'👀'],[/checklist/i,'✅'],[/appendix/i,'📎'],[/is doc me|sub-topics/i,'📋']];const r=L.find(x=>x[0].test(t));return r?r[1]:'📄'};
+const fLast={},fkNm=t=>t.replace(/^\d+\.\s*/,'').replace(/\s*\([^)]*\)/g,'').replace(/\s+[—–]\s.*$/,'').replace(/:.*$/,'').trim()||t;
 const fkGet=k=>fkMem[k]?Promise.resolve(fkMem[k]):fetch(`f/${k}.json?v=${FKD.v}`).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>fkMem[k]=d);
 const fkDone=k=>Object.keys((LS.get('fk',{}))[k]||{}).length;
 function renderFk(){const B=$('fkBox');if(fCh){fkDraw(B);return}
@@ -623,11 +624,11 @@ function fkDraw(B){const k=fCh,C=FKD.d[k],back=`<button id="fBk" style="margin:0
   if(!fkMem[k]){B.innerHTML=back+`<h2>${esc(C[0])}</h2><p class="muted" id="fkMsg">Opening…</p>`;$('fBk').onclick=()=>{fCh='';renderFk();window.scrollTo(0,fBack)};
     fkGet(k).then(()=>{if(fCh===k)renderFk()}).catch(()=>{if($('fkMsg'))$('fkMsg').innerHTML='Could not open. Check the internet, then <button id="fkRe">try again</button>',$('fkRe').onclick=()=>renderFk()});return}
   const D=fkMem[k],R=(LS.get('fk',{}))[k]||{};
-  if(fSec<0){B.innerHTML=back+`<h2>${esc(C[0])}</h2><p class="muted">${D.length} topics, in the same order as the doc. ${Object.keys(R).length} read.</p><section class="card" style="margin:12px 0">${D.map((x,i)=>`<button class="rt" data-fs="${i}"><span class="fic">${i?fkIc(x[0]):'⚡'}</span><span style="flex:1"><b>${esc(i?x[0]:'Sure-shot')}</b>${i?'':'<small>From your Sure-Shot doc</small>'}</span><span class="rtk">${R[i]?'✓':'›'}</span></button>`).join('')}</section>`;
+  if(fSec<0){B.innerHTML=back+`<h2>${esc(C[0])}</h2><p class="muted">${D.length} topics, in the same order as the doc. ${Object.keys(R).length} read.</p><div class="fgrid">${D.map((x,i)=>`<button data-fs="${i}" aria-pressed="${i===(fLast[k]||0)}">${i?`${fkIc(fkNm(x[0]))} ${esc(fkNm(x[0]))}`:'⚡ Sure-shot'}${R[i]?' <span class="ok">✓</span>':''}</button>`).join('')}</div>`;
     $('fBk').onclick=()=>{fCh='';renderFk();window.scrollTo(0,fBack)};
     B.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{fBack2=window.scrollY;fkGo(+b.dataset.fs)});return}
   const i=fSec,x=D[i],nx=D[i+1],pv=D[i-1];
-  B.innerHTML=`${back}${fHist.length?`<button id="fHb" style="margin:0 0 10px 8px">↩ Back to where you were</button>`:''}<p class="muted" style="margin:0">${esc(C[0])} · ${i+1} of ${D.length}</p><article class="gm"><h2>${i?fkIc(x[0])+' '+esc(x[0]):'⚡ Sure-shot'}</h2>${x[1]||'<p>Nothing is written under this heading in the doc.</p>'}</article>
+  B.innerHTML=`${back}${fHist.length?`<button id="fHb" style="margin:0 0 10px 8px">↩ Back to where you were</button>`:''}<p class="muted" style="margin:0">${esc(C[0])} · ${i+1} of ${D.length}</p><article class="gm"><h2>${i?fkIc(fkNm(x[0]))+' '+esc(x[0]):'⚡ Sure-shot'}</h2>${x[1]||'<p>Nothing is written under this heading in the doc.</p>'}</article>
   <button id="fRd" class="${R[i]?'':'pri'}" style="width:100%;margin:14px 0 8px">${R[i]?'Read ✓ (tap to undo)':'Mark as read'}</button>
   <div class="rseg"><button id="fPv" ${pv?'':'disabled'}>← Previous</button><button id="fNx" ${nx?'':'disabled'}>Next →</button></div>${nx?`<p class="muted" style="text-align:center;margin:0">Next: ${esc(nx[0])}</p>`:''}`;
   $('fBk').onclick=()=>{fSec=-1;fHist=[];renderFk();window.scrollTo(0,fBack2)};
@@ -636,7 +637,7 @@ function fkDraw(B){const k=fCh,C=FKD.d[k],back=`<button id="fBk" style="margin:0
   $('fRd').onclick=()=>{const L=LS.get('fk',{}),o=L[k]||(L[k]={});if(o[i])delete o[i];else o[i]=1;LS.set('fk',L);const y=window.scrollY;renderFk();window.scrollTo(0,y)};
   B.querySelectorAll('.gm [data-g]').forEach(a=>{a.setAttribute('role','link');a.tabIndex=0;a.onclick=()=>{const [s,h]=a.dataset.g.split(':');fHist.push([i,window.scrollY]);fkGo(+s,h,1)};a.onkeydown=e=>{if(e.key==='Enter')a.onclick()}});
   const K=LS.get('fkc',{});B.querySelectorAll('.gm input').forEach((c,n)=>{const id=`${k}.${i}.${n}`;if(id in K)c.checked=!!K[id];c.onchange=()=>{const K=LS.get('fkc',{});K[id]=c.checked?1:0;LS.set('fkc',K)}})}
-function fkGo(s,h,keep){if(!keep)fHist=[];fSec=s;renderFk();const e=h&&document.getElementById(h);e?e.scrollIntoView():window.scrollTo(0,0)}
+function fkGo(s,h,keep){if(!keep)fHist=[];fSec=s;fLast[fCh]=s;renderFk();const e=h&&document.getElementById(h);e?e.scrollIntoView():window.scrollTo(0,0)}
 document.querySelector('#tabs [data-v="fk"]').addEventListener('click',()=>{if(fCh){fCh='';fSec=-1;renderFk()}});
 
 /* ---------- notes ---------- */
